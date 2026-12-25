@@ -12,6 +12,6 @@ const adu = (atas, bawah, mode, kali) => { let m = 0; for (let i = 0; i < kali; 
 const hasil = [[2, 1, 41, .53], [3, 2, 41, .6], [3, 1, 41, .68], [3, 2, 31, .6], [3, 1, 31, .66]].map(([a, b, mode, min]) => { const m = adu(a, b, mode, 160); A.ok(m > min, `${Bot.TINGKAT[a - 1]} lawan ${Bot.TINGKAT[b - 1]} di mode ${mode}: ${m}`); return `${Bot.TINGKAT[a - 1]} menang ${Math.round(m * 100)}% dari ${Bot.TINGKAT[b - 1]} (${mode})`; });
 for (let i = 0; i < 150; i++) main([[1, 2, 3], [2, 2, 2, 2], [3, 1, 3, 2]][i % 3], i % 2 ? 31 : 41, i + 900);
 // nama bot harus sama dengan daftar avatar di art.js
-global.self = global; global.document = { createElement: () => ({ getContext: () => null }) }; require('../art.js'); A.deepEqual(Bot.NAMA, BK.art.FOLK.map(f => f[0])); A.equal(Bot.NAMA.length, B.LOOKS);
+global.self = global; global.document = { createElement: () => ({ getContext: () => null }) }; require('../web/art.js'); A.deepEqual(Bot.NAMA, BK.art.FOLK.map(f => f[0])); A.equal(Bot.NAMA.length, B.LOOKS);
 A.ok(!B.valid({ ...main([1, 2], 41, 5), players: [{ name: 'x', seat: 0, bot: 9 }, { name: 'y', seat: 2 }] }));
 console.log('Bot OK: ' + hasil.join(', '));
