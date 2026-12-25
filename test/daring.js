@@ -14,7 +14,7 @@ const until = async (f, ms, pesan) => { const t = Date.now(); while (!f()) { if 
 module.exports = { URL0, tok, nap, post, listen, until, pakaiWS: v => { ws = v; } };
 if (require.main === module) (async () => {
   const t0 = Date.now(), html = await (await fetch(URL0 + '/')).text(), v = /SELOGO_SERVER="([\w-]+)"/.exec(html)?.[1]; A.ok(v, 'bukan halaman SELOGO'); ws = /SELOGO_WS=true/.test(html);
-  const sw = await (await fetch(URL0 + '/sw.js')).text(), list = JSON.parse(/addAll\((\[.*?\])\)/.exec(sw)[1]); const res = await Promise.all(list.map(f => fetch(`${URL0}/${f.replace('./', '')}`).then(async r => [f, r.status, (await r.arrayBuffer()).byteLength, r.headers.get('cache-control')])));
+  const sw = await (await fetch(URL0 + '/sw.js')).text(), list = JSON.parse(/F=(\[.*?\]);/.exec(sw)[1]); const res = await Promise.all(list.map(f => fetch(`${URL0}/${f.replace('./', '')}`).then(async r => [f, r.status, (await r.arrayBuffer()).byteLength, r.headers.get('cache-control')])));
   for (const [f, s, n, c] of res) { A.equal(s, 200, f); A.ok(n > 100, f); if (/\?v=/.test(f)) A.match(c, /immutable/, f); }
   const og = /og:image" content="([^"]+)"/.exec(html)[1], kartu = await fetch(og.replace(/^https?:\/\/[^/]+/, URL0)); A.ok(og.startsWith('http'), og); A.equal(kartu.status, 200); A.equal(kartu.headers.get('content-type'), 'image/jpeg');
   for (const u of ['/server.js', '/ruang.js', '/api/nope', '/../server.js']) A.equal((await fetch(URL0 + u)).status, 404, u);

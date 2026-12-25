@@ -25,8 +25,10 @@ function page(set = {}, asal = '') { // set = tambahan untuk window, misalnya je
 // Pekerja layanan: game yang sudah pernah dibuka bisa dibuka lagi dan dimainkan satu perangkat tanpa internet.
 function worker() {
   const v = version(), list = ['./', ...FILES.filter(f => !['index.html', 'bagikan.jpg', ...POTRET].includes(f)).map(f => (versioned(f) ? `${f}?v=${v}` : f))];
-  return pack('sw.js', Buffer.from(`const V='selogo-${v}';
-self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(${JSON.stringify(list)})).then(()=>self.skipWaiting())));
+  // Beberapa detik setelah pemasangan, sebagian server masih mengirim versi lama. Karena itu tiap berkas dicek dulu; kalau ada yang beda versi, dicoba lagi lain kali.
+  return pack('sw.js', Buffer.from(`const V='selogo-${v}',F=${JSON.stringify(list)};
+const simpan=async(c,u)=>{const r=await fetch(u);if(!r.ok||(u.includes('?v=')&&!/immutable/.test(r.headers.get('cache-control')))||(u==='./'&&!(await r.clone().text()).includes('${v}')))throw Error(u);await c.put(u,r)};
+self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>Promise.all(F.map(u=>simpan(c,u)))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).slice(0,-1).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin||u.pathname.startsWith('/api/'))return;
 if(e.request.mode==='navigate')e.respondWith(Promise.race([fetch(e.request),new Promise((_,n)=>setTimeout(n,3500))]).catch(()=>caches.match('./')));

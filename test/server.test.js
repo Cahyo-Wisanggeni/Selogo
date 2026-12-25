@@ -93,6 +93,6 @@ const nap = ms => new Promise(r => setTimeout(r, ms));
   A.equal((await fetch(`http://127.0.0.1:${port}/api/create`, { method: 'POST', body: 'bukan json' })).status, 400);
   const html = await (await fetch(`http://127.0.0.1:${port}/`)).text(), v = /SELOGO_SERVER="([\w-]+)"/.exec(html)[1]; A.ok(html.includes(`app.js?v=${v}`)); A.ok(html.includes(`style.css?v=${v}`)); A.match(html, /SELOGO_LAN="(http:\/\/[\d.]+:\d+)?"/);
   const js = await fetch(`http://127.0.0.1:${port}/app.js?v=${v}`); A.match(js.headers.get('cache-control'), /immutable/); A.equal((await fetch(`http://127.0.0.1:${port}/app.js?v=lama`)).headers.get('cache-control'), 'no-cache');
-  const sw = await (await fetch(`http://127.0.0.1:${port}/sw.js`)).text(); A.ok(sw.includes(v)); for (const f of JSON.parse(/addAll\((\[.*?\])\)/.exec(sw)[1])) A.equal((await fetch(`http://127.0.0.1:${port}/${f}`)).status, 200, f);
+  const sw = await (await fetch(`http://127.0.0.1:${port}/sw.js`)).text(); A.ok(sw.includes(v)); for (const f of JSON.parse(/F=(\[.*?\]);/.exec(sw)[1])) A.equal((await fetch(`http://127.0.0.1:${port}/${f}`)).status, 200, f);
   console.log(`Server OK (${steps} langkah lewat HTTP)`); process.exit(0);
 })().catch(e => { console.error(e); process.exit(1); });
