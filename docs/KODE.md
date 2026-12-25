@@ -10,7 +10,7 @@ Aturan main ada di `engine.js`, cara bot berpikir ada di `bot.js`. Keduanya dipa
 | `bot.js` | Dari kartu yang terlihat di satu kursi menjadi satu langkah |
 | `ruang.js` | Ruang online: gabung, keluar, melewati giliran. Kartu lawan disaring di sini sebelum dikirim |
 | `server.js` | Server untuk Node.js |
-| `cloudflare/`, `wrangler.jsonc` | Server untuk Cloudflare Workers, satu Durable Object per ruang. `aset/` berisi video demo |
+| `cloudflare/`, `wrangler.jsonc` | Server untuk Cloudflare Workers, satu Durable Object per ruang |
 | `berkas.js` | Kompresi, nomor versi, dan simpanan luring untuk kedua server |
 
 ## Tampilan, di `web/`
