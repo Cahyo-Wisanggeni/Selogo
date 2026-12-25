@@ -91,7 +91,7 @@ input::placeholder{color:#7d6256;font-weight:500}
 .latar{position:absolute;left:0;right:0;top:-3px;transform:translateY(-50%);display:flex;justify-content:center;gap:18px;z-index:4;pointer-events:none}
 .latar button{pointer-events:auto;width:48px;height:48px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 3px #fff,0 0 0 6px var(--marun),0 4px 0 6px var(--gelap);transition:transform .15s,box-shadow .15s}.latar svg{display:block;width:100%;height:100%}
 .latar button:hover{transform:scale(1.08)}.latar button:active{transform:scale(.94)}.latar [aria-checked=true]{box-shadow:0 0 0 3px #fff,0 0 0 7px var(--kuning),0 0 0 10px var(--marun),0 4px 0 10px var(--gelap)}
-.foot{display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin:0 -8px;--claude-color:#2a1410}
+.foot{display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin:0 -8px}
 input[type=range]{min-height:44px;padding:0;border:0;background:none;accent-color:var(--teal)}
 .check{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;font-weight:800;min-height:48px;cursor:pointer}
 .check input{appearance:none;-webkit-appearance:none;width:54px;min-height:32px;height:32px;padding:0;border:0;border-radius:99px;background:#cdb9ab;position:relative;transition:background .2s;box-shadow:inset 0 2px 3px #0003;cursor:pointer}
@@ -373,7 +373,7 @@ dialog ul{margin:6px 0 0;padding-left:20px;display:grid;gap:5px}
  .latar{position:fixed;width:auto;margin:0;left:calc(50% + 11px);right:auto;top:50%;transform:translate(-50%,-50%);flex-direction:column;gap:20px}
  .poster{position:sticky;top:0;height:100vh;padding-top:8px}
  #logo{width:min(78%,278px)}
- .setup{border-width:0 0 0 6px;border-radius:28px 0 0 28px;min-height:100vh;margin:0;padding:20px 22px 16px 40px;box-shadow:inset 4px 0 0 #fff,inset 6px 0 0 var(--emas)}
+ .setup{animation:none;border-width:0 0 0 6px;border-radius:28px 0 0 28px;min-height:100vh;margin:0;padding:20px 22px 16px 40px;box-shadow:inset 4px 0 0 #fff,inset 6px 0 0 var(--emas)}
  #lobby,.tiga #lobby{padding:0;justify-items:end;align-items:stretch}.room{width:54%;border-width:0 0 0 6px;border-radius:28px 0 0 28px;min-height:100vh;align-content:start}
  .tiga .result{padding:0 0 0 44%}.tiga .result .papan{border-width:0 0 0 6px;border-radius:28px 0 0 28px;min-height:100%}
 }
