@@ -1,0 +1,44 @@
+// Simulasi giliran acak: tiap kartu selalu ada di tepat satu tempat, dan permainan selalu selesai.
+// node test/sim.test.js <bagian> <jumlah permainan>; `npm test` menjalankan beberapa bagian sekaligus.
+const B = require('../engine.js'); const A = require('assert');
+const part = +process.argv[2] || 0, games = +process.argv[3] || 1500;
+const mk = i => [part + 1, i + 1, 77, 1234567];
+function bot(seed) { let x = seed * 2654435761 >>> 0; return n => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x % n; }; }
+function play(i, watch) {
+  const n = 2 + i % 3, mode = i % 2 ? 41 : 31, r = bot(i + part * 1e5 + 1), pick = a => a[r(a.length)];
+  let s = B.create({ mode, sessions: 3, seed: mk(i), players: Array.from({ length: n }, (_, k) => ({ id: k, name: 'P' + k, seat: k })) }), k = 0, chain = 0;
+  while (s.phase !== 'over') {
+    A.ok(++k < 3000, 'tidak selesai');
+    if (watch) {
+      const all = [...s.stock, ...s.open, ...s.hands.flat()]; A.equal(all.length, 52); A.equal(new Set(all).size, 52);
+      s.hands.forEach((h, p) => A.ok(h.length === 4 || (p === s.turn && h.length === 5) || (p === s.actor && h.length === 3 && s.ctx?.k === 'A')));
+      if (s.phase === 'draw') chain = 0; else A.ok(++chain < 60, 'rantai skill terlalu panjang');
+      turns++;
+    }
+    if (watch && s.players.length > 2 && !r(260)) { // ada yang keluar di tengah permainan
+      const out = r(s.players.length), id = s.players[out].id, was = s, left = s.players.filter(q => q.id !== id), top = s.open.at(-1); s = B.quit(s, out); quits++;
+      A.ok(B.valid(s), 'state rusak setelah ada yang keluar'); A.deepEqual(s.players, left); A.equal(s.v, was.v + 1); A.equal(s.open.at(-1), top); A.equal(s.ev.at(-1).k, 'out');
+      s.players.forEach((q, j) => { const o = was.players.findIndex(x => x.id === q.id); A.deepEqual([...s.hands[j]].sort(), [...was.hands[o]].sort()); s.results.forEach((x, k2) => { A.equal(x.totals[j], was.results[k2].totals[o]); }); });
+      for (const x of s.results) { A.equal(x.ranks[x.win], 1); A.equal(x.totals.length, s.players.length); }
+      if (was.actor >= 0 && was.actor !== out) A.equal(s.players[s.actor].id, was.players[was.actor].id, 'yang sedang bermain tidak boleh berganti'); if (was.turn !== out && was.actor >= 0) A.equal(s.players[s.turn].id, was.players[was.turn].id);
+      for (const e of s.log) A.ok(e.k === 'out' || s.players[e.p]); continue;
+    }
+    const p = s.actor, h = s.hands[p]; let a;
+    switch (s.phase) {
+      case 'end': { const w = s.results.at(-1).win; s = B.apply(s, { t: 'next' }); if (s.phase === 'draw') A.equal(s.turn, w); continue; }
+      case 'draw': a = { t: B.takeable(s.open.at(-1)) && r(5) < 2 ? 'open' : 'stock' }; break;
+      case 'discard': a = { t: 'discard', c: pick(h) }; break;
+      case 'two': a = r(5) ? { t: 'take', c: pick(s.open.filter(B.takeable)) } : { t: 'skip' }; break;
+      case 'ace': a = { t: 'drop', c: pick(h.filter(B.isAce)) }; break;
+      case 'target': a = s.ctx.k === '3' && !r(5) ? { t: 'skip' } : { t: 'target', to: pick(s.players.map((_, j) => j).filter(j => j !== p)) }; break;
+      case 'pick': a = { t: 'pick', i: r(s.hands[s.ctx.to].length) }; break;
+      case 'peek': a = { t: pick(['accept', 'ignore']) }; break;
+    }
+    s = B.apply(s, { ...a, p }); A.ok(s, 'langkah sah ditolak');
+  }
+  return s;
+}
+let turns = 0, quits = 0;
+for (let i = 0; i < games; i++) play(i, true);
+for (let i = 0; i < 60; i++) { const a = play(i), b = play(i); a.gid = b.gid = 0; A.deepEqual(a, b); } // seed sama, hasil sama
+console.log(`Bagian ${part}: ${games} permainan, ${turns} langkah, ${quits} kali ada yang keluar OK`);

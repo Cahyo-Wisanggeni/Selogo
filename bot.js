@@ -1,0 +1,121 @@
+// Otak bot SELOGO. Dari apa yang boleh dilihat kursinya (hasil `view` di engine.js) menjadi satu langkah, jadi bot tidak bisa mengintip.
+// Dipakai bersama oleh browser, server.js, dan cloudflare/worker.js.
+(function (root) {
+  const node = typeof module !== 'undefined' && module.exports, B = node ? require('./engine.js') : root.Selogo;
+  const NAMA = ['Nadin', 'Kirana', 'Bagas', 'Luna', 'Raka', 'Dito', 'Kiki', 'Tama']; // urutannya sama dengan FOLK di art.js
+  const TINGKAT = ['Santai', 'Biasa', 'Jago'];
+  const DEK = B.SUITS.flatMap(s => B.RANKS.map(r => r + s)), KODE = Object.fromEntries(DEK.map(c => [c, [B.SUITS.indexOf(B.suit(c)), B.value(c)]]));
+
+  // Nilai skor bagi bot. Tepat di target berarti langsung menang; di Maks 31, lewat batas berarti jatuh.
+  const nilai = (t, mode) => (t === mode ? 90 : mode === 31 && t > 31 ? -10 - (t - 31) : t);
+  const jumlah = [0, 0, 0, 0], banyak = [0, 0, 0, 0];
+  // Nilai tangan. Kalau isinya 5 kartu, dihitung setelah membuang yang paling tidak berguna.
+  function harga(H, mode) {
+    jumlah.fill(0); banyak.fill(0); let semua = 0, puncak = -1e9;
+    for (const c of H) { const [s, v] = KODE[c]; jumlah[s] += v; banyak[s]++; semua += v; }
+    if (H.length < 5) { for (let s = 0; s < 4; s++) if (banyak[s]) puncak = Math.max(puncak, 2 * jumlah[s] - semua); return H.length ? nilai(puncak, mode) : 0; }
+    for (const c of H) {
+      const [b, v] = KODE[c]; let t = -1e9;
+      for (let s = 0; s < 4; s++) { const k = s === b ? 1 : 0; if (banyak[s] > k) t = Math.max(t, 2 * (jumlah[s] - v * k) - semua + v); }
+      puncak = Math.max(puncak, nilai(t, mode));
+    }
+    return puncak;
+  }
+  const tanpa = (H, c) => { const i = H.indexOf(c); return [...H.slice(0, i), ...H.slice(i + 1)]; };
+  // Rata-rata nilai tangan kalau mendapat satu kartu acak dari yang belum terlihat.
+  const harapan = (H, sisa, mode) => { if (!sisa.length) return harga(H, mode); let t = 0; for (const c of sisa) t += harga([...H, c], mode); return t / sisa.length; };
+
+  // Yang bisa diingat pemain teliti dari riwayat: isi tumpukan terbuka, dan kartu yang diambil lawan terang-terangan.
+  function ingat(v) {
+    let buangan = []; const pegang = v.players.map(() => []);
+    for (const e of v.log) {
+      if (e.k === 'spin' || e.k === 'lead') { buangan = []; pegang.forEach(p => { p.length = 0; }); } else if (e.k === 'drop' || e.k === 'ace') { buangan.push(e.c); pegang[e.p] = pegang[e.p].filter(c => c !== e.c); } else if (e.k === 'take') { buangan = buangan.filter(c => c !== e.c); pegang[e.p].push(e.c); }
+    }
+    return { buangan, pegang };
+  }
+
+  // Satu langkah untuk pemain `aku`. tingkat: 1 santai, 2 biasa, 3 jago. acak: pengganti Math.random untuk uji.
+  function langkah(v, aku, tingkat = 2, acak = Math.random) {
+    const { mode, phase } = v, H = v.hands[aku], n = v.players.length, atas = v.open[v.open.length - 1], jago = tingkat >= 3, santai = tingkat <= 1;
+    const tahu = jago ? ingat(v) : { buangan: atas ? [atas] : [], pegang: v.players.map(() => []) }, sisa = DEK.filter(c => !H.includes(c) && !tahu.buangan.includes(c) && !tahu.pegang.some(p => p.includes(c)));
+    const giliran = Math.floor(v.stock.length / n); // sisa giliranku; makin dekat akhir, skor sekarang makin penting daripada peluang
+    // Skor 41 hanya bisa dari As ditambah tiga kartu bernilai 10 yang selogo. Bot jago memperkirakan berapa kartu lagi sampai lengkap,
+    // dengan menghitung kartu kunci yang masih mungkin muncul.
+    const kunci = jago && mode === 41 && B.SUITS.map(s => ({ s, as: sisa.includes('A' + s) ? 1 : .2, puluh: ['10', 'J', 'Q', 'K'].filter(r => sisa.includes(r + s)).length })), U = sisa.length || 1;
+    const lama = (as, a, m, r) => { if (!a && !m) return 0; const guna = (a ? as : 0) + (m ? r : 0); return guna ? (U + (a ? as * lama(as, 0, m, r) : 0) + (m && r ? r * lama(as, a, m - 1, r - 1) : 0)) / guna : 3 * U; };
+    function jarak(h) {
+      let t1 = 9 * U, t2 = 9 * U;
+      for (const { s, as, puluh } of kunci) { let a = 1, m = 3; for (const c of h) if (B.suit(c) === s) { const w = KODE[c][1]; if (w === 11) a = 0; else if (w === 10 && m) m--; } const t = lama(as, a, m, puluh); if (t < t1) { t2 = t1; t1 = t; } else if (t < t2) t2 = t; }
+      return t1 * (1 - .15 * t1 / t2);
+    }
+    // Pas 31 hanya bisa dari empat kartu selogo. Peluangnya: kartu yang langsung melengkapi, ditambah pasangan kartu yang melengkapi dalam dua kali ambil.
+    const seLogo = jago && mode === 31 && B.SUITS.map(s => sisa.filter(c => B.suit(c) === s).map(B.value)), g = Math.min(7, giliran);
+    function peluang(h) {
+      let pas = 0, dua = 0; for (const c of sisa) if (harga([...h, c], mode) >= 90) pas++;
+      B.SUITS.forEach((s, k) => {
+        const M = h.filter(c => B.suit(c) === s).map(B.value), R = seLogo[k], perlu = new Set(); for (let i = 0; i < M.length; i++) for (let j = i + 1; j < M.length; j++) perlu.add(31 - M[i] - M[j]);
+        if (perlu.size) for (let i = 0; i < R.length; i++) for (let j = i + 1; j < R.length; j++) if (perlu.has(R[i] + R[j])) dua++;
+      });
+      return Math.min(1, 1 - (1 - pas / U) ** g + .6 * g * (g - 1) * dua / U ** 2);
+    }
+    const timbang = h => { // nilai 3 atau 4 kartu yang akan dipegang
+      const t = harga(h, mode); if (!jago || t >= 90) return t;
+      if (kunci) return giliran < 1 ? t : 60 - 60 * Math.min(1, jarak(h) / (2.6 * U)) + t * Math.max(.04, .5 - giliran * .09);
+      return giliran < 1 ? t : 75 * peluang(h) + t * Math.max(.25, 1 - giliran * .12);
+    };
+    const lima = h => (h.length < 5 ? timbang(h) : Math.max(...h.map(c => timbang(tanpa(h, c))))); // nilai tangan yang masih harus membuang
+    const contoh = sisa.length > 26 ? sisa.filter((_, i) => i % 2 === v.v % 2) : sisa; // separuh saja sudah cukup teliti
+    const rata = h => contoh.reduce((t, c) => t + lima([...h, c]), 0) / (contoh.length || 1), ganti = () => (jago ? rata(H) : harapan(H, sisa, mode)); // perkiraan hasil kalau mengambil dari tumpukan tertutup
+    const pilih = (list, f) => { let b = null, m = -1e9; for (const x of list) { const t = f(x); if (t > m) { m = t; b = x; } } return [b, m]; };
+    const siapa = () => { // lawan yang ditunjuk: bot jago mengincar yang kelihatan paling dekat menang
+      const lawan = v.players.map((_, i) => i).filter(i => i !== aku); if (!jago) return lawan[Math.floor(acak() * lawan.length)];
+      return pilih(lawan, i => { const k = tahu.pegang[i], s = B.score(k).total; return s + v.results.filter(r => r.ranks[i] === 1).length * 4 + acak() * 6; })[0];
+    };
+
+    if (phase === 'draw') {
+      if (!B.takeable(atas)) return { t: 'stock' };
+      const ambil = harga([...H, atas], mode), punya = harga(H, mode); if (ambil >= 90) return { t: 'open' };
+      if (santai) return { t: ambil > punya + 5 && acak() < .75 ? 'open' : 'stock' };
+      return { t: (jago ? lima([...H, atas]) > ganti() + 1 : ambil > ganti()) ? 'open' : 'stock' };
+    }
+
+    if (phase === 'discard') {
+      const menang = H.find(c => harga(tanpa(H, c), mode) >= 90); if (menang) return { t: 'discard', c: menang };
+      if (santai) { const urut = [...H].sort((a, b) => harga(tanpa(H, b), mode) - harga(tanpa(H, a), mode)); return { t: 'discard', c: urut[acak() < .4 ? 1 : 0] }; }
+      const isi = (jago ? tahu.buangan : []).filter(B.takeable), berikut = (aku + 1) % n;
+      return { t: 'discard', c: pilih(H, c => {
+        const h = tanpa(H, c), r = B.rank(c); let t = timbang(h);
+        if (r === '2' && v.open.length > 1) t = jago && isi.length ? Math.max(t, ...isi.map(o => lima([...h, o]))) + 1 : t + 5; // boleh memilih kartu dari tumpukan terbuka
+        else if (r === '3') t = Math.max(t, jago ? rata(h) : harapan(h, sisa, mode)) + 2; // mendapat kartu lawan, atau kartu tertutup kalau tidak cocok
+        else if (jago && B.takeable(c)) t -= .12 * B.value(c) + (tahu.pegang[berikut].some(x => B.suit(x) === B.suit(c)) ? .35 * B.value(c) : 0); // jangan menyuapi pemain berikutnya
+        return t + acak() * .01;
+      })[0] };
+    }
+
+    if (phase === 'two') {
+      const boleh = v.open.filter(B.takeable), [c, t] = pilih(boleh, x => (santai ? harga([...H, x], mode) + acak() * 12 : lima([...H, x])));
+      return c && t > (santai ? harga(H, mode) : timbang(H)) ? { t: 'take', c } : { t: 'skip' };
+    }
+
+    if (phase === 'ace') { const as = H.filter(B.isAce); return { t: 'drop', c: santai ? as[Math.floor(acak() * as.length)] : pilih(as, c => (jago ? timbang(tanpa(H, c)) : harapan(tanpa(H, c), sisa, mode)))[0] }; }
+    if (phase === 'target') return { t: 'target', to: siapa() };
+
+    if (phase === 'pick') {
+      const L = v.hands[v.ctx.to]; if (v.ctx.k !== 'A') return { t: 'pick', i: Math.floor(acak() * L.length) };
+      const [i, t] = pilih(L.map((_, k) => k), k => lima([...H, L[k]]) + (jago ? .3 * (harga(L, mode) - harga(tanpa(L, L[k]), mode)) : 0) + (santai ? acak() * 10 : 0));
+      return t > ganti() ? { t: 'pick', i } : { t: 'ignore' };
+    }
+    if (phase === 'peek') {
+      if (v.ctx.k === 'A') return { t: 'accept' }; // sudah dipilih karena memang menguntungkan
+      const t = harga([...H, v.ctx.c], mode); return { t: t >= 90 || (santai ? t > harga(H, mode) : (jago ? lima([...H, v.ctx.c]) : t) + 1 > ganti()) ? 'accept' : 'ignore' };
+    }
+    return null;
+  }
+
+  // Lama bot "berpikir" di ruang online (ms). Cukup untuk menampilkan langkah sebelumnya di layar semua orang.
+  const TAMPIL = { spin: 6600, lead: 5200, draw: 900, take: 900, two: 1000, drop: 800, ace: 2100, aim: 1100, steal: 2400, ignore: 1600, out: 1500 };
+  const jeda = s => s.ev.reduce((t, e) => t + (TAMPIL[e.k] || 0) + (e.k === 'drop' && /^[23]/.test(e.c) ? 1100 : 0), 550) + (s.v * 7919) % 650;
+
+  const api = { NAMA, TINGKAT, langkah, jeda, harga };
+  if (node) module.exports = api; else root.SelogoBot = api;
+})(typeof self !== 'undefined' ? self : globalThis);

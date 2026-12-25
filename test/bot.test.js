@@ -1,0 +1,17 @@
+// Bot: langkahnya selalu sah, permainannya selalu selesai, tingkat yang lebih tinggi memang lebih kuat, dan tidak pernah memakai kartu yang seharusnya tidak terlihat.
+const A = require('assert'), B = require('../engine.js'), Bot = require('../bot.js');
+function main(tingkat, mode, seed, n = tingkat.length) {
+  let s = B.create({ mode, sessions: 1, seed: [seed, seed * 7 + 1, 99, 5], players: tingkat.map((bot, i) => ({ id: 'b' + i, name: 'B' + i, seat: B.seats(n)[i], look: i, bot })) }), k = 0; A.ok(B.valid(s));
+  while (s.phase !== 'over') {
+    const v = B.view(s, s.actor); for (const [p, h] of v.hands.entries()) if (p !== s.actor && !(s.phase === 'pick' && s.ctx.k === 'A' && s.ctx.to === p)) A.ok(h.every(c => c === ''), 'bot hanya boleh menerima kartu yang terlihat dari kursinya');
+    const a = Bot.langkah(v, s.actor, s.players[s.actor].bot), x = a && B.apply(s, { ...a, p: s.actor }); A.ok(x, `langkah tidak sah di ${s.phase}: ${JSON.stringify(a)}`); s = x; A.ok(++k < 2500, 'permainan bot tidak selesai');
+  }
+  return s;
+}
+const adu = (atas, bawah, mode, kali) => { let m = 0; for (let i = 0; i < kali; i++) { const t = i % 2 ? [atas, bawah] : [bawah, atas], s = main(t, mode, i + 1); if (t[s.results[0].win] === atas) m++; } return m / kali; };
+const hasil = [[2, 1, 41, .53], [3, 2, 41, .6], [3, 1, 41, .68], [3, 2, 31, .6], [3, 1, 31, .66]].map(([a, b, mode, min]) => { const m = adu(a, b, mode, 160); A.ok(m > min, `${Bot.TINGKAT[a - 1]} lawan ${Bot.TINGKAT[b - 1]} di mode ${mode}: ${m}`); return `${Bot.TINGKAT[a - 1]} menang ${Math.round(m * 100)}% dari ${Bot.TINGKAT[b - 1]} (${mode})`; });
+for (let i = 0; i < 150; i++) main([[1, 2, 3], [2, 2, 2, 2], [3, 1, 3, 2]][i % 3], i % 2 ? 31 : 41, i + 900);
+// nama bot harus sama dengan daftar avatar di art.js
+global.self = global; global.document = { createElement: () => ({ getContext: () => null }) }; require('../art.js'); A.deepEqual(Bot.NAMA, BK.art.FOLK.map(f => f[0])); A.equal(Bot.NAMA.length, B.LOOKS);
+A.ok(!B.valid({ ...main([1, 2], 41, 5), players: [{ name: 'x', seat: 0, bot: 9 }, { name: 'y', seat: 2 }] }));
+console.log('Bot OK: ' + hasil.join(', '));

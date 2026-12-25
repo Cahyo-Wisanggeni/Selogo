@@ -1,0 +1,137 @@
+// Dua jalur online dengan antarmuka yang sama: server.js milik sendiri, atau data bersama claude.ai.
+(function (root) {
+  const BK = root.BK = root.BK || {}, B = root.Selogo, BOT = root.SelogoBot;
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+
+  function server({ token: TOKEN, room, onRoom, onGone, onSig, onLink }) {
+    let code = null, es = null, rev = -1, seen = 0;
+    const got = r => { onLink(true); if (r && r.code === code && r.rev > rev) { rev = r.rev; r.got = performance.now(); onRoom(r); } };
+    async function post(op, body = {}) {
+      let res, j;
+      try { res = await fetch('api/' + op, { method: 'POST', body: JSON.stringify({ token: TOKEN, code, ...body }) }); j = await res.json(); } catch { if (code) onLink(false); throw { say: 'Tidak bisa menghubungi server. Cek koneksimu.' }; }
+      if (!res.ok) throw { say: j.err || 'Server menolak permintaan.', gone: res.status === 409 };
+      return j.room;
+    }
+    const sync = () => post('sync').then(got, e => { if (e.gone) { stop(); onGone(e.say); } });
+    const stop = () => { es?.close(); es = null; code = null; onLink(true); };
+    // server.js mengabari lewat EventSource, Cloudflare lewat WebSocket. Pesannya sama persis.
+    function listen() {
+      es?.close(); seen = performance.now(); const q = `api/events?code=${code}&token=${TOKEN}`, it = es = root.SELOGO_WS ? new WebSocket(location.origin.replace(/^http/, 'ws') + '/' + q) : new EventSource(q); let over = false;
+      it.onopen = () => onLink(true);
+      it.onmessage = e => { seen = performance.now(); if (e.data === 'pong') return onLink(true); const j = JSON.parse(e.data); if (j.hb) onLink(true); else if (j.sig) onSig(j.sig); else got(j); };
+      it.onerror = it.onclose = () => { if (it !== es) return; onLink(false); if (it.readyState < 2 || over) return; over = true; setTimeout(() => { if (code && it === es) sync().then(() => code && it === es && listen()); }, 1500); };
+    }
+    if (root.SELOGO_WS) setInterval(() => { if (es?.readyState === 1) es.send('ping'); }, 10e3);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && code) { if (es?.readyState !== 1) listen(); sync(); } });
+    const again = () => { if (code) { listen(); sync(); } };
+    addEventListener('offline', () => { if (code) onLink(false); }); addEventListener('online', again);
+    setInterval(() => { if (code && !document.hidden && performance.now() - seen > 24e3) { onLink(false); again(); } }, 4000); // tidak ada detak: sambungan mati diam-diam
+    const enter = r => { code = r.code; rev = -1; listen(); got(r); };
+    return {
+      create: async (name, look) => enter(await post('create', { name, look })),
+      join: async (c, name, look) => enter(await post('join', { code: c, name, look })),
+      back: async c => { code = c; try { enter(await post('sync')); } catch (e) { code = null; throw e; } },
+      set: p => post('set', p).then(got), start: () => post('start').then(got), end: () => post('end').then(got),
+      act: a => post('act', { a, v: room().game.v }).then(got), pass: () => post('pass').then(got),
+      bot: buang => post('bot', { buang }).then(got), look: k => post('look', { look: k }).then(got), say: k => post('say', { k }), poke: id => post('poke', { id }),
+      leave: () => { const p = post('leave').catch(() => {}); stop(); return p; },
+    };
+  }
+
+  function shared(db, { token, toast, onRoom, onGone, onSig }) {
+    let ref = null, code = null, un = null, doc = null, F = null, chain = Promise.resolve(), moved = 0, heard;
+    const me = token.slice(0, 12), LOOKS = Array.from({ length: B.LOOKS }, (_, k) => k);
+    const mentah = d => Object.entries(d?.players || {}).filter(([, p]) => p && !p.left).sort((a, b) => a[1].at - b[1].at).slice(0, 4).map(([id, p]) => ({ id, name: String(p.name || 'Pemain').slice(0, 14), on: true, look: p.look, ...(p.bot ? { bot: true } : {}) }));
+    const rapikan = ps => { const used = []; for (const p of [...ps.filter(p => !p.bot), ...ps.filter(p => p.bot)]) { if (!LOOKS.includes(p.look) || used.includes(p.look)) { p.look = LOOKS.find(k => !used.includes(k)); if (p.bot) p.name = BOT.NAMA[p.look]; } used.push(p.look); } return ps; }; // avatar unik: orang didahulukan, lalu yang masuk lebih dulu
+    const alive = d => rapikan(mentah(d));
+    const emit = () => {
+      const ps = alive(doc), i = F ? F.players.findIndex(p => p.id === me) : -1; for (const p of ps) p.main = !!F && F.players.some(q => q.id === p.id);
+      onRoom({ code, status: !F ? 'lobby' : i < 0 ? 'wait' : 'play', mode: doc.mode === 31 ? 31 : 41, sessions: Math.min(20, Math.max(1, doc.sessions | 0)), level: tingkat(), note: doc.note || '', me, host: orang()[0]?.id, players: ps, since: performance.now() - moved, got: performance.now(), gone: [], game: i < 0 ? null : B.view(F, i) }); bot();
+    };
+    const orang = () => alive(doc).filter(p => !p.bot), tingkat = () => ([1, 2, 3].includes(doc.level) ? doc.level : 2);
+    // Tidak ada server di sini, jadi langkah bot dijalankan perangkat host. Kalau host menghilang, pemain berikutnya mengambil alih beberapa detik kemudian.
+    let botT = 0, botV = '';
+    function bot() {
+      const a = F && F.actor >= 0 && F.players[F.actor]; if (!a || !a.bot) { clearTimeout(botT); botV = ''; return; }
+      const kunci = F.gid + F.v; if (botV === kunci) return; botV = kunci; clearTimeout(botT); const urut = Math.max(0, orang().findIndex(p => p.id === me));
+      botT = setTimeout(() => {
+        if (!F || F.gid + F.v !== kunci) return; const x = BOT.langkah(B.view(F, F.actor), F.actor, a.bot), s = (x && B.apply(F, { ...x, p: F.actor })) || B.pass(F); if (!s) return;
+        delete s.players[F.actor].skip; F = s; moved = performance.now(); emit(); push();
+      }, BOT.jeda(F) + urut * 7000);
+    }
+    const fail = e => { throw { say: e?.code === 'invalid_argument' ? 'Akunmu belum boleh bermain online di halaman ini. Minta pemiliknya mengundangmu sebagai Editor.' : e?.say || 'Data ruang tidak bisa dijangkau. Coba lagi.' }; };
+    const write = fn => (chain = chain.catch(() => {}).then(async () => {
+      for (let i = 0; ; i++) try { return await fn(); } catch (e) { if (i > 3 || e?.code === 'invalid_argument') fail(e); await wait(400 * 2 ** i + Math.random() * 300); }
+    }));
+    const stop = () => { un?.(); un = null; ref = null; code = null; doc = F = null; heard = undefined; clearTimeout(botT); botV = ''; };
+    const signal = o => write(() => ref?.update({ sig: { n: Math.random().toString(36).slice(2), by: me, say: null, poke: null, ...o } })).catch(() => {});
+    function listen() {
+      let late = setTimeout(() => toast('Ruang belum bisa dijangkau. Masih dicoba.'), 10000);
+      un = ref.onSnapshot(s => {
+        if (!s.exists) { if (!s.metadata.fromCache) { stop(); onGone('Ruang sudah ditutup.'); } return; }
+        if (!s.metadata.fromCache) { clearTimeout(late); late = 0; }
+        doc = s.data();
+        if (!s.metadata.fromCache && !alive(doc).some(p => p.id === me)) { stop(); onGone('Kamu sudah tidak ada di ruang ini.'); return; }
+        if (doc.status !== 'play') F = null;
+        else try { const g = JSON.parse(doc.game); if (B.valid(g) && (!F || g.gid !== F.gid || g.v >= F.v)) { if (!F || g.v !== F.v) moved = performance.now(); F = g; } } catch { /* data rusak: tetap pakai yang lama */ }
+        const lost = F && F.phase !== 'over' && !s.metadata.fromCache && isHost() ? F.players.findIndex(p => !p.bot && !alive(doc).some(q => q.id === p.id)) : -1;
+        if (lost >= 0) { // ada yang keluar tepat saat orang lain melangkah, jadi catatannya tertimpa: tuan rumah merapikan
+          const who = F.players[lost].name, n = B.quit(F, lost);
+          if (n) { F = n; moved = performance.now(); push(); } else write(() => ref?.update({ status: 'lobby', game: '', note: who + ' keluar, permainan dihentikan' })).catch(() => {});
+        }
+        const sig = doc.sig; if (sig && sig.n !== heard) { if (heard !== undefined) onSig({ by: sig.by, say: Number.isInteger(sig.say) && sig.say >= 0 && sig.say < 8 ? sig.say : undefined, poke: sig.poke || undefined }); heard = sig.n; } else heard ??= '';
+        emit();
+      }, () => { clearTimeout(late); stop(); onGone('Sambungan ke ruang terputus.'); });
+    }
+    const isHost = () => orang()[0]?.id === me;
+    const push = () => write(() => F && ref.update({ status: 'play', game: JSON.stringify(F), note: '' })).catch(() => { toast('Langkahmu belum terkirim. Masih dicoba.'); if (F) setTimeout(() => F && push(), 5000); });
+    async function join(c, name, look) {
+      const r = db.doc('rooms/' + c), s = await r.get().catch(fail);
+      if (!s.exists) throw { say: 'Ruang tidak ditemukan. Cek lagi kodenya.', gone: true };
+      const d = s.data(), ps = alive(d), mine = ps.some(p => p.id === me);
+      if (!mine) {
+        if (!name) throw { gone: true };
+        const b1 = ps.length >= 4 && ps.filter(p => p.bot).pop(); if (ps.length >= 4 && !b1) throw { say: 'Ruang sudah penuh, maksimal 4 pemain.' }; // teman selalu didahulukan: satu bot mengalah
+        await write(() => r.update({ players: { ...(b1 ? { [b1.id]: { left: true } } : {}), [me]: { name, look, at: Date.now(), left: false } } }));
+      }
+      ref = r; code = c; listen();
+    }
+    return {
+      async create(name, look) {
+        let c, s;
+        do { c = Array.from({ length: 4 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random() * 24 | 0]).join(''); s = await db.doc('rooms/' + c).get().catch(fail); } while (s.exists);
+        const at = Date.now(); await write(() => db.doc('rooms/' + c).set({ at, status: 'lobby', mode: 41, sessions: 1, level: 2, game: '', note: '', players: { [me]: { name, look, at, left: false } } }));
+        ref = db.doc('rooms/' + c); code = c; listen();
+        db.collection('rooms').where('at', '<', Date.now() - 2 * 864e5).limit(10).get().then(q => q.docs.forEach(d => db.doc('rooms/' + d.id).delete().catch(() => {})), () => {}); // ruang lama
+      },
+      join, back: c => join(c, ''),
+      set: async p => { if (isHost()) await write(() => ref.update(p)); },
+      bot: async buang => {
+        if (!isHost() || F) return; const ps = alive(doc); if (buang) return ps.some(p => p.bot && p.id === buang) && write(() => ref.update({ players: { [buang]: { left: true } } }));
+        if (ps.length >= 4) return; const kosong = LOOKS.filter(k => !ps.some(p => p.look === k)), beda = kosong.filter(k => !ps.some(p => p.name.toLowerCase() === BOT.NAMA[k].toLowerCase())), look = (beda.length ? beda : kosong)[Math.random() * (beda.length || kosong.length) | 0];
+        await write(() => ref.update({ players: { ['bot' + Math.random().toString(36).slice(2, 10)]: { name: BOT.NAMA[look], look, bot: true, at: Date.now(), left: false } } }));
+      },
+      start: async () => {
+        const ps = alive(doc), at = B.seats(ps.length);
+        if (!isHost() || ps.length < 2) return;
+        F = B.create({ mode: doc.mode, sessions: doc.sessions, players: ps.map((p, i) => ({ id: p.id, name: p.name, seat: at[i], look: p.look, ...(p.bot ? { bot: tingkat() } : {}) })) }); moved = performance.now();
+        emit(); push();
+      },
+      act: async a => {
+        if (a.t === 'next' && !isHost()) return;
+        const s = B.apply(F, { ...a, p: F.players.findIndex(p => p.id === me) });
+        if (s) { F = s; moved = performance.now(); emit(); push(); }
+      },
+      look: k => write(() => ref.update({ players: { [me]: { look: k } } })), say: k => signal({ say: k }), poke: id => signal({ poke: id }),
+      pass: async () => { if (!F || F.actor < 0 || performance.now() - moved < (F.players[F.actor].skip ? 8e3 : isHost() ? 60e3 : 120e3)) return; const s = B.pass(F); if (s) { F = s; moved = performance.now(); emit(); push(); } },
+      end: () => { const over = F?.phase === 'over', n = alive(doc).find(p => p.id === me)?.name; return write(() => ref.update({ status: 'lobby', game: '', note: over ? '' : n + ' menghentikan permainan' })); },
+      leave: async () => {
+        const r = ref, ps = alive(doc), n = ps.find(p => p.id === me)?.name, i = F && F.phase !== 'over' ? F.players.findIndex(p => p.id === me) : -1, rest = i >= 0 && B.quit(F, i);
+        stop();
+        if (ps.filter(p => !p.bot).length <= 1) await r.delete().catch(() => {}); // tinggal bot: ruangnya ditutup
+        else await r.update({ players: { [me]: { left: true } }, ...(i < 0 ? {} : rest ? { game: JSON.stringify(rest) } : { status: 'lobby', game: '', note: n + ' keluar, permainan dihentikan' }) }).catch(() => {});
+      },
+    };
+  }
+  BK.nets = { server, shared };
+})(self);

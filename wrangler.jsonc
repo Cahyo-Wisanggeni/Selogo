@@ -1,0 +1,16 @@
+// Pemasangan ke Cloudflare Workers (gratis, selalu menyala). Dipakai saat repo ini disambungkan di dasbor Cloudflare, atau lewat terminal: npx wrangler deploy
+{
+  "name": "selogo",
+  "main": "cloudflare/dist/worker.js",
+  "compatibility_date": "2026-01-01",
+  "workers_dev": true,
+  "build": { "command": "node cloudflare/rakit.js" },
+  // Semua berkas sudah disusun oleh rakit.js, jadi tidak perlu dibungkus lagi.
+  "no_bundle": true,
+  "find_additional_modules": true,
+  "base_dir": "cloudflare/dist",
+  "rules": [{ "type": "ESModule", "globs": ["**/*.js"] }, { "type": "Data", "globs": ["**/*.bin"] }],
+  // Satu objek untuk satu ruang.
+  "durable_objects": { "bindings": [{ "name": "RUANG", "class_name": "Ruang" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Ruang"] }]
+}

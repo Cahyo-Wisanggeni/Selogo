@@ -1,0 +1,5 @@
+// Menjalankan semua tes aturan bersamaan.
+const { spawn } = require('child_process'), path = require('path');
+const jobs = [['rules.test.js'], ['shuffle.test.js'], ['server.test.js'], ['bot.test.js'], ...[0, 1, 2, 3].map(i => ['sim.test.js', String(i), '500'])];
+let bad = 0;
+Promise.all(jobs.map(([f, ...a]) => new Promise(ok => spawn(process.execPath, [path.join(__dirname, f), ...a], { stdio: 'inherit' }).on('exit', c => { if (c) { bad++; console.error('GAGAL: ' + f, ...a); } ok(); })))).then(() => { console.log(bad ? `${bad} tes gagal` : 'Semua tes lolos'); process.exit(bad ? 1 : 0); });
