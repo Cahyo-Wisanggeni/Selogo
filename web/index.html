@@ -5,7 +5,7 @@
 <title>SELOGO</title>
 <meta name="claude:search" content="SELOGO, a 3D card game for 1 to 4 people in Indonesian, close to the classic 41 card game. Four soft clay-style characters sit around a low square table under a pastel sky. Players draw and discard toward a same-suit hand worth 41, or 31 without going over; cards 2, 3 and a pair of aces trigger skills. A one-minute guided practice teaches it, and each card shows the score it would leave. Play solo against bots at three levels, on one shared screen, or online with a room code, with quick phrases, nudges and eight avatars to pick from, on a phone or a laptop.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#c9583b">
+<meta name="theme-color" content="#d6966f">
 <!--server-->
 <link rel="preload" href="lilita.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
 <link rel="preload" href="figtree.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
@@ -49,7 +49,7 @@
       <button class="btn big khusus" type="button" data-do="join" id="ikut">Gabung sekarang</button>
       <button class="btn big biasa" type="button" data-do="mkroom" id="mk">Buat ruang baru</button>
       <div class="or biasa">atau</div>
-      <div class="join biasa"><input id="code" aria-label="Kode ruang" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" placeholder="KODE"><button class="btn teal" type="button" data-do="join" id="jo">Gabung</button></div>
+      <div class="join biasa"><input id="code" aria-label="Kode ruang" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" placeholder="KODE"><button class="btn kedua" type="button" data-do="join" id="jo">Gabung</button></div>
       <p class="err" id="neterr" role="alert" hidden></p>
       <p class="hint tutup" id="nethint" hidden></p>
       <button class="link khusus" type="button" data-do="uninvite">Buat ruang sendiri</button>
@@ -90,10 +90,18 @@
   </div>
 </div></dialog>
 <dialog id="d-menu" class="papan"><div><div class="row"><h2>Setelan</h2><button class="btn alt" data-do="close">Tutup</button></div>
-  <label class="field" for="vol">Efek suara<input type="range" id="vol" min="0" max="100" step="5"></label>
-  <label class="field" for="mus">Musik<input type="range" id="mus" min="0" max="100" step="5"></label>
+  <div class="dua"><label class="field" for="vol">Efek suara<input type="range" id="vol" min="0" max="100" step="5"></label>
+  <label class="field" for="mus">Musik<input type="range" id="mus" min="0" max="100" step="5"></label></div>
+  <div class="opsi"><span>Latar</span><div class="latar" role="radiogroup" aria-label="Latar"></div></div>
+  <div class="daftar">
+    <label class="check" for="bantu">Bantuan hitung<input type="checkbox" id="bantu"></label>
+    <label class="check" for="cepat">Animasi cepat<input type="checkbox" id="cepat"></label>
+    <label class="check" for="calm">Kurangi efek gerak<input type="checkbox" id="calm"></label>
+    <label class="check" for="flat">Tampilan ringan<input type="checkbox" id="flat"></label>
+    <label class="check" for="penuh" id="l-penuh" hidden>Layar penuh<input type="checkbox" id="penuh"></label>
+  </div>
   <div class="acts"><button class="btn alt" data-do="rules">Cara main</button><button class="btn alt" id="menuquit" data-do="quit">Keluar permainan</button></div></div></dialog>
-<dialog id="d-info" class="tulis"><div><div class="row"><h2>Skor</h2><button class="btn alt" data-do="close">Tutup</button></div><div class="info" id="info"></div></div></dialog>
+<dialog id="d-info" class="papan"><div><div class="row"><h2>Skor</h2><button class="btn alt" data-do="close">Tutup</button></div><div class="info" id="info"></div></div></dialog>
 <dialog id="d-quit" class="papan"><div><h2>Keluar?</h2><p id="quitmsg"></p><div class="acts" id="quitacts"></div></div></dialog>
 <dialog id="d-avatar" class="papan" aria-label="Pilih avatar"><div class="cermin-isi"><div id="tampil" aria-live="polite"></div><div class="galeri" id="galeri" role="radiogroup" aria-label="Avatar"></div><div class="acts"><button class="btn big" data-do="close">Pakai ini</button><button class="btn alt" data-do="acak"><svg aria-hidden="true"><use href="#i-dadu"/></svg>Acak</button></div></div></dialog>
 <dialog id="d-qr" class="papan"><div class="qrbesar"><h2>Pindai untuk gabung</h2><div id="qrisi"></div><button class="btn alt" data-do="close">Tutup</button></div></dialog>

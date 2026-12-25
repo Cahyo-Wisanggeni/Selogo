@@ -21,7 +21,7 @@
     L: [62.1, 'M5.7 -8.4V-97.3Q5.7 -100.3 20.2 -100.3Q34.7 -100.3 34.7 -97.3V-27.3H56.7Q59.3 -27.3 60.3 -20.6Q60.7 -17.3 60.7 -13.9Q60.7 -10.4 60.3 -6.9Q59.1 0.0 56.6 0.0H12.6Q9.4 0.0 7.6 -2.6Q5.7 -5.1 5.7 -8.4Z'],
     G: [88.7, 'M60.0 -29.9 60.3 -49.3Q60.3 -51.3 64.4 -51.9Q68.6 -52.6 71.3 -52.6L76.9 -52.1Q82.3 -51.3 82.3 -49.1L81.7 -4.4Q78.9 -2.4 70.2 -0.5Q61.6 1.4 50.4 1.4Q29.7 1.4 17.0 -12.0Q4.3 -25.4 4.3 -51.4Q4.3 -73.6 16.7 -87.4Q29.1 -101.3 51.1 -101.3Q61.1 -101.3 69.2 -99.4Q77.3 -97.4 80.3 -94.1Q80.4 -93.0 80.4 -89.9Q80.4 -86.7 78.3 -80.9Q76.1 -75.1 73.4 -72.3Q70.7 -69.4 69.5 -69.4Q68.3 -69.4 66.9 -70.5Q65.6 -71.6 61.6 -72.8Q57.6 -74.0 53.9 -74.0Q45.0 -74.0 39.5 -68.3Q34.0 -62.6 34.0 -50.6Q34.0 -38.6 39.6 -32.4Q45.3 -26.1 52.6 -26.1Q60.0 -26.1 60.0 -29.9Z'],
   };
-  const TONE = { S: '#1f1c2b', H: '#d3202e', C: '#0a7467', D: '#d96f00' }; // empat warna supaya logo tidak tertukar
+  const TONE = { S: '#2b2836', H: '#c3393b', C: '#207963', D: '#cf7d24' }; // empat warna supaya logo tidak tertukar
   const SHAPE = {
     S: 'M16 1.500C12.500 8.500 2.500 13 2.500 20.300a6.900 6.900 0 0 0 11.600 5C13.700 27.600 12.300 29.300 10 30.500h12c-2.300-1.200-3.700-2.900-4.100-5.200a6.900 6.900 0 0 0 11.600-5C29.500 13 19.500 8.500 16 1.500z',
     H: 'M16 30C9.500 23.500 1.500 18 1.500 10.300A7.800 7.800 0 0 1 16 6.900a7.800 7.800 0 0 1 14.500 3.400C30.500 18 22.500 23.500 16 30z',
@@ -41,18 +41,18 @@
   ROW[9] = [...[75, 125].flatMap(x => [62, 115, 169, 222].map(y => [x, y])), [100, 142]]; ROW[10] = [...ROW[9].slice(0, 8), [100, 88], [100, 196]];
 
   const SEAL = {
-    2: '<path d="M-9 1h13v10H-9z" fill="#fff"/><path d="M-6-4H7V7" fill="none" stroke="#fff" stroke-width="2.600"/><path d="M1-13l6 6H3v5h-4v-5h-4z" fill="#ffd34d" transform="translate(-1 1)"/>',
-    3: '<path d="M-13-5c5-3 9-2 13 0 4-2 8-3 13 0 1 9-3 13-7 13-3 0-4-3-6-3s-3 3-6 3c-4 0-8-4-7-13z" fill="#fff"/><path d="M-9-1q4-3 6.500 1-3 3-6.500-1zM9-1q-4-3-6.500 1 3 3 6.500-1z" fill="#5a1309"/>',
-    A: '<path d="M-14 0Q0-15 14 0 0 15-14 0z" fill="#fff"/><circle r="5.600" fill="#5a1309"/><circle cx="-1.800" cy="-1.800" r="1.800" fill="#fff"/>',
+    2: '<path d="M-9 1h13v10H-9z" fill="#fff"/><path d="M-6-4H7V7" fill="none" stroke="#fff" stroke-width="2.600"/><path d="M1-13l6 6H3v5h-4v-5h-4z" fill="#f8c451" transform="translate(-1 1)"/>',
+    3: '<path d="M-13-5c5-3 9-2 13 0 4-2 8-3 13 0 1 9-3 13-7 13-3 0-4-3-6-3s-3 3-6 3c-4 0-8-4-7-13z" fill="#fff"/><path d="M-9-1q4-3 6.500 1-3 3-6.500-1zM9-1q-4-3-6.500 1 3 3 6.500-1z" fill="#46342b"/>',
+    A: '<path d="M-14 0Q0-15 14 0 0 15-14 0z" fill="#fff"/><circle r="5.600" fill="#46342b"/><circle cx="-1.800" cy="-1.800" r="1.800" fill="#fff"/>',
   };
-  const seal = (k, x, y, z = 1) => `<g transform="translate(${x} ${y}) scale(${z})"><path d="${Array.from({ length: 24 }, (_, i) => { const a = i / 24 * 6.2832, r = i % 2 ? 22 : 25; return (i ? 'L' : 'M') + (Math.cos(a) * r).toFixed(1) + ' ' + (Math.sin(a) * r).toFixed(1); }).join('')}z" fill="#c98a12"/><circle r="21" fill="#ffc928"/><path d="M-21 0a21 21 0 0 1 42 0z" fill="#ffe07a"/><circle r="17.500" fill="#a92c18"/>${SEAL[k]}</g>`;
+  const seal = (k, x, y, z = 1) => `<g transform="translate(${x} ${y}) scale(${z})"><path d="${Array.from({ length: 24 }, (_, i) => { const a = i / 24 * 6.2832, r = i % 2 ? 22 : 25; return (i ? 'L' : 'M') + (Math.cos(a) * r).toFixed(1) + ' ' + (Math.sin(a) * r).toFixed(1); }).join('')}z" fill="#d19438"/><circle r="21" fill="#f8c451"/><path d="M-21 0a21 21 0 0 1 42 0z" fill="#fee29f"/><circle r="17.500" fill="#46342b"/>${SEAL[k]}</g>`;
 
   const PANEL = 'M78 14H172a14 14 0 0 1 14 14V256a14 14 0 0 1-14 14H28a14 14 0 0 1-14-14V130a12 12 0 0 1 12-12H54a12 12 0 0 0 12-12V26a12 12 0 0 1 12-12z';
   const LOOK = { // panel, baju, baju gelap, kulit, kulit gelap
-    S: ['#2a3a47', '#d9432a', '#a02a16', '#c98a55', '#a66a3a'], H: ['#d23127', '#0e6a70', '#094c52', '#e2ae78', '#c0854e'],
-    C: ['#0d8273', '#f0a81c', '#c27d0c', '#b57a48', '#8f5a30'], D: ['#f2990f', '#8a1d12', '#5f110a', '#d9a066', '#b67a42'],
+    S: ['#3f4858', '#bc6449', '#96452f', '#c98a55', '#a66a3a'], H: ['#af4d43', '#316d7a', '#18505c', '#e2ae78', '#c0854e'],
+    C: ['#367865', '#e8b45e', '#c58b41', '#b57a48', '#8f5a30'], D: ['#dda658', '#874131', '#672b1e', '#d9a066', '#b67a42'],
   };
-  const GOLD = '#f8c93f', GOLD2 = '#c98a1b', HAIR = '#1b1310';
+  const GOLD = '#f1c86c', GOLD2 = '#ca9246', HAIR = '#1b1310';
   function court(r, s) {
     const [bg, cloth, cloth2, skin, skin2] = LOOK[s], id = r + s, cx = 116;
     const rays = Array.from({ length: 14 }, (_, i) => { const a = i / 14 * 6.2832; return `M${cx} 142L${(cx + 230 * Math.cos(a)).toFixed(0)} ${(142 + 230 * Math.sin(a)).toFixed(0)}L${(cx + 230 * Math.cos(a + .22)).toFixed(0)} ${(142 + 230 * Math.sin(a + .22)).toFixed(0)}z`; }).join('');
@@ -65,26 +65,26 @@
     if (r === 'K') {
       const crown = `<path d="M78 124C70 118 58 124 62 138c2 8 12 8 12 0 6 4 10-4 8-10z" fill="${GOLD}"/><path d="M154 124c8-6 20 0 16 14-2 8-12 8-12 0-6 4-10-4-8-10z" fill="${GOLD2}"/>
         <path d="M80 112C80 84 92 78 98 62c4-10 10-16 18-26 8 10 14 16 18 26 6 16 18 22 18 50z" fill="${GOLD}"/><path d="M116 36c8 10 14 16 18 26 6 16 18 22 18 50h-18c2-26-4-50-18-76z" fill="${GOLD2}"/>
-        <path d="M91 82q25-10 50 0M99 62q17-7 34 0" fill="none" stroke="#fff3b8" stroke-width="4" stroke-linecap="round"/><circle cx="116" cy="33" r="7" fill="${GOLD}"/><circle cx="116" cy="33" r="3" fill="#d3202e"/>
-        <path d="M76 116q40-22 80 0l-2 14q-38-18-76 0z" fill="${GOLD}"/><path d="M76 116q40-22 80 0l-1 5q-39-20-78 0z" fill="#fff3b8"/><ellipse cx="116" cy="112" rx="8" ry="9" fill="#d3202e"/><ellipse cx="113.500" cy="109" rx="2.500" ry="3" fill="#fff" opacity=".8"/><circle cx="96" cy="115" r="3.600" fill="${bg}"/><circle cx="136" cy="115" r="3.600" fill="${bg}"/>`;
+        <path d="M91 82q25-10 50 0M99 62q17-7 34 0" fill="none" stroke="#fff3b8" stroke-width="4" stroke-linecap="round"/><circle cx="116" cy="33" r="7" fill="${GOLD}"/><circle cx="116" cy="33" r="3" fill="#c3393b"/>
+        <path d="M76 116q40-22 80 0l-2 14q-38-18-76 0z" fill="${GOLD}"/><path d="M76 116q40-22 80 0l-1 5q-39-20-78 0z" fill="#fff3b8"/><ellipse cx="116" cy="112" rx="8" ry="9" fill="#c3393b"/><ellipse cx="113.500" cy="109" rx="2.500" ry="3" fill="#fff" opacity=".8"/><circle cx="96" cy="115" r="3.600" fill="${bg}"/><circle cx="136" cy="115" r="3.600" fill="${bg}"/>`;
       fig = `<path d="M10 290C12 240 48 222 98 210l18 20 18-20c44 10 62 32 64 80z" fill="${cloth}"/><path d="M134 210c44 10 62 32 64 80h-44c4-34 0-62-20-80z" fill="${cloth2}"/>
-        ${neck}<path d="M86 210q30 44 60 0l14 5q-44 66-88 0z" fill="${GOLD}"/><path d="M146 210l14 5q-18 28-44 32l-1-15q18-2 31-22z" fill="${GOLD2}"/><circle cx="116" cy="240" r="6" fill="#d3202e"/><circle cx="96" cy="230" r="3.500" fill="${bg}"/><circle cx="136" cy="230" r="3.500" fill="${bg}"/>
+        ${neck}<path d="M86 210q30 44 60 0l14 5q-44 66-88 0z" fill="${GOLD}"/><path d="M146 210l14 5q-18 28-44 32l-1-15q18-2 31-22z" fill="${GOLD2}"/><circle cx="116" cy="240" r="6" fill="#c3393b"/><circle cx="96" cy="230" r="3.500" fill="${bg}"/><circle cx="136" cy="230" r="3.500" fill="${bg}"/>
         ${ears}${head}${eye(101)}${eye(131)}<path d="M91 128q10-8 20-1M121 127q10-7 20 1" fill="none" stroke="${HAIR}" stroke-width="5.500" stroke-linecap="round"/>${nose}
         <path d="M116 168c-9-8-20 0-34-9 2 18 24 24 34 14 10 10 32 4 34-14-14 9-25 1-34 9z" fill="${HAIR}"/>${s === 'S' || s === 'C' ? `<path d="M108 182q8 5 16 0l-8 20z" fill="${HAIR}"/>` : `<path d="M109 181q7 4 14 0" fill="none" stroke="#8c2a1c" stroke-width="3.500" stroke-linecap="round"/>`}${crown}`;
     } else if (r === 'Q') {
-      const pins = [-34, -17, 0, 17, 34].map(a => { const x = cx + 70 * Math.sin(a / 57.3), y = 112 - 72 * Math.cos(a / 57.3); return `<path d="M${cx} 100L${x.toFixed(1)} ${y.toFixed(1)}" stroke="${GOLD2}" stroke-width="3"/>${[0, 72, 144, 216, 288].map(b => `<circle cx="${(x + 5.500 * Math.sin(b / 57.3)).toFixed(1)}" cy="${(y - 5.500 * Math.cos(b / 57.3)).toFixed(1)}" r="4.400" fill="${GOLD}"/>`).join('')}<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.200" fill="#d3202e"/>`; }).join('');
+      const pins = [-34, -17, 0, 17, 34].map(a => { const x = cx + 70 * Math.sin(a / 57.3), y = 112 - 72 * Math.cos(a / 57.3); return `<path d="M${cx} 100L${x.toFixed(1)} ${y.toFixed(1)}" stroke="${GOLD2}" stroke-width="3"/>${[0, 72, 144, 216, 288].map(b => `<circle cx="${(x + 5.500 * Math.sin(b / 57.3)).toFixed(1)}" cy="${(y - 5.500 * Math.cos(b / 57.3)).toFixed(1)}" r="4.400" fill="${GOLD}"/>`).join('')}<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.200" fill="#c3393b"/>`; }).join('');
       fig = `${pins}<ellipse cx="116" cy="112" rx="52" ry="44" fill="${HAIR}"/><path d="M80 90q14-16 34-16" fill="none" stroke="#5b4238" stroke-width="5" stroke-linecap="round"/>
         <path d="M10 290C12 244 50 224 98 212l18 34 18-34c44 12 62 34 64 78z" fill="${cloth}"/><path d="M134 212c44 12 62 34 64 78h-44c2-34-2-60-20-78z" fill="${cloth2}"/><path d="M99 206h34l5 8-22 40-22-40z" fill="${skin}"/>
         <path d="M94 212l22 42 22-42" fill="none" stroke="${GOLD}" stroke-width="5" stroke-linejoin="round"/>${neck}<path d="M98 208q18 18 36 0M96 217q20 22 40 0" fill="none" stroke="${GOLD}" stroke-width="5" stroke-linecap="round"/>
         ${head}<path d="M79 138C78 104 92 90 116 90s38 14 37 48c-2-12-7-17-12-15-3-8-8-10-12-5-3-6-8-10-13 6-5-16-10-12-13-6-4-5-9-3-12 5-5-2-10 3-12 15z" fill="${HAIR}" stroke="${GOLD}" stroke-width="2.200"/>
         ${eye(100, `<path d="M90 141q8-10 19-3" fill="none" stroke="${HAIR}" stroke-width="4" stroke-linecap="round"/>`)}${eye(132, `<path d="M142 141q-8-10-19-3" fill="none" stroke="${HAIR}" stroke-width="4" stroke-linecap="round"/>`)}${nose}
-        <circle cx="91" cy="158" r="7" fill="#e2503c" opacity=".35"/><circle cx="141" cy="158" r="7" fill="#e2503c" opacity=".35"/><path d="M105 171q6-6 11-2 5-4 11 2-11 12-22 0z" fill="#c3202c"/><path d="M107 171q9 3 18 0" stroke="#8c1420" stroke-width="1.800" fill="none"/>
+        <circle cx="91" cy="158" r="7" fill="#e2503c" opacity=".35"/><circle cx="141" cy="158" r="7" fill="#e2503c" opacity=".35"/><path d="M105 171q6-6 11-2 5-4 11 2-11 12-22 0z" fill="#c3393b"/><path d="M107 171q9 3 18 0" stroke="#822b2e" stroke-width="1.800" fill="none"/>
         <circle cx="80" cy="162" r="5" fill="${GOLD}"/><path d="M80 166l5 13H75z" fill="${GOLD}"/><circle cx="152" cy="162" r="5" fill="${GOLD2}"/><path d="M152 166l5 13h-10z" fill="${GOLD2}"/>`;
     } else {
-      const petals = [0, 72, 144, 216, 288].map(b => `<ellipse cx="0" cy="-8" rx="6" ry="8.500" fill="${s === 'H' || s === 'S' ? '#fff' : '#e8382b'}" transform="rotate(${b})"/>`).join('');
+      const petals = [0, 72, 144, 216, 288].map(b => `<ellipse cx="0" cy="-8" rx="6" ry="8.500" fill="${s === 'H' || s === 'S' ? '#fff' : '#ce5249'}" transform="rotate(${b})"/>`).join('');
       fig = `<path d="M10 290C12 244 48 224 98 212q18 12 36 0c44 12 62 32 64 78z" fill="${cloth}"/><g stroke="${cloth2}" stroke-width="5" opacity=".9">${[30, 46, 62, 78, 94, 110, 126, 142, 158, 174].map(x => `<path d="M${x} ${x < 60 ? 236 : 214}V290"/>`).join('')}</g><path d="M134 212c44 12 62 32 64 78h-40c2-34-4-60-24-78z" fill="#000" opacity=".16"/>
         ${neck}<path d="M94 206q22 20 44 0l4 12q-26 22-52 0z" fill="${GOLD}"/><path d="M116 226v60" stroke="${GOLD}" stroke-width="5"/>${ears}${head}
-        ${eye(101)}${eye(131)}<path d="M92 128q9-6 18 0M122 128q9-6 18 0" fill="none" stroke="${HAIR}" stroke-width="4.500" stroke-linecap="round"/>${nose}<path d="M101 168q15 7 30 0-3 14-15 14t-15-14z" fill="#8c1420"/><path d="M103 169q13 5 26 0l-2 5q-11 3-22 0z" fill="#fff"/>
+        ${eye(101)}${eye(131)}<path d="M92 128q9-6 18 0M122 128q9-6 18 0" fill="none" stroke="${HAIR}" stroke-width="4.500" stroke-linecap="round"/>${nose}<path d="M101 168q15 7 30 0-3 14-15 14t-15-14z" fill="#822b2e"/><path d="M103 169q13 5 26 0l-2 5q-11 3-22 0z" fill="#fff"/>
         <path d="M134 74l16-30 4 26 22-12-14 34z" fill="${cloth}"/><path d="M154 70l22-12-14 34-12-10z" fill="${cloth2}"/>
         <path d="M77 128C72 84 92 66 116 66s46 16 40 62c-10-16-24-20-40-8-16-12-29-8-39 8z" fill="${cloth}"/><path d="M130 68c20 6 30 24 26 60-7-11-16-16-26-15 6-14 6-30 0-45z" fill="${cloth2}"/><path d="M78 124c10-14 23-17 38-5 15-12 29-9 39 5" fill="none" stroke="${GOLD}" stroke-width="5"/>
         <g fill="${GOLD}"><circle cx="94" cy="92" r="4"/><circle cx="110" cy="82" r="4"/><circle cx="112" cy="101" r="4"/><circle cx="130" cy="88" r="4"/><circle cx="142" cy="103" r="4"/></g><g transform="translate(78 134)">${petals}<circle r="4" fill="${GOLD}"/></g>`;
@@ -96,15 +96,17 @@
   const kawung = (id, size, fill) => `<pattern id="${id}" width="${size}" height="${size}" patternUnits="userSpaceOnUse"><g fill="${fill}" transform="scale(${size / 40})">${[[10, 10, -45], [30, 10, 45], [10, 30, 45], [30, 30, -45]].map(([x, y, a]) => `<ellipse cx="${x}" cy="${y}" rx="4.600" ry="11" transform="rotate(${a} ${x} ${y})"/>`).join('')}<circle cx="20" cy="20" r="2"/><circle r="2"/><circle cx="40" r="2"/><circle cy="40" r="2"/><circle cx="40" cy="40" r="2"/></g></pattern>`;
   function face(c) {
     if (c === 'blank') return '';
-    if (c === 'back') return `${kawung('kw', 36, '#f0b52e')}<rect x="10" y="10" width="180" height="264" rx="12" fill="#8c1d14"/><rect x="18" y="18" width="164" height="248" rx="7" fill="url(#kw)"/><rect x="18" y="18" width="164" height="248" rx="7" fill="none" stroke="#f0b52e" stroke-width="4"/>
-      <circle cx="100" cy="142" r="46" fill="#8c1d14"/><circle cx="100" cy="142" r="42" fill="#f0b52e"/><circle cx="100" cy="142" r="36" fill="#8c1d14"/>${pip('S', 100, 141, 44, '#ffd968')}`;
+    if (c === 'back') { const [a, b] = PUNGGUNG[punggung.i]; return `${kawung('kw', 36, b)}<rect x="10" y="10" width="180" height="264" rx="12" fill="${a}"/><rect x="18" y="18" width="164" height="248" rx="7" fill="url(#kw)"/><rect x="18" y="18" width="164" height="248" rx="7" fill="none" stroke="${b}" stroke-width="4"/>
+      <circle cx="100" cy="142" r="46" fill="${a}"/><circle cx="100" cy="142" r="42" fill="${MADU}"/><circle cx="100" cy="142" r="36" fill="${a}"/>${pip('S', 100, 141, 44, MADU)}`; }
     const r = c.slice(0, -1), s = c.slice(-1), t = TONE[s];
     if ('JQK'.includes(r)) return court(r, s) + corner(r, s, t);
     const ends = corner(r, s, t) + `<g transform="rotate(180 100 142)">${corner(r, s, t)}</g>`;
     if (r === 'A') return ends + pip(s, 104, 148, 112, t) + `<g fill="#fff" opacity=".92" transform="translate(104 ${s === 'H' ? 140 : s === 'S' ? 157 : s === 'C' ? 150 : 148}) scale(.9)">${[45, 135, 225, 315].map(a => `<ellipse cy="-13" rx="5.500" ry="12" transform="rotate(${a})"/>`).join('')}<circle r="3" fill="${GOLD}"/></g>` + seal('A', 34, 246);
     return ends + ROW[r].map(([x, y]) => pip(s, x, y, +r < 4 ? 48 : +r < 7 ? 41 : +r < 9 ? 36 : 32, t, y > 142)).join('') + (r === '2' || r === '3' ? seal(r, 34, 246) : '');
   }
-  const cardSVG = c => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 284" width="200" height="284"><rect x=".5" y=".5" width="199" height="283" rx="17" fill="#fffdf8" stroke="#cdbfae"/>${face(c)}</svg>`;
+  const cardSVG = c => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 284" width="200" height="284"><rect x=".5" y=".5" width="199" height="283" rx="17" fill="#fffdf8" stroke="#d5ccc4"/>${face(c)}</svg>`;
+  // punggung kartu mengikuti latar: dasar dan coraknya
+  const MADU = '#f8c451', PUNGGUNG = [['#7f3626', '#c37f60'], ['#412d7e', '#8271c2'], ['#134c72', '#5795b5'], ['#1c4f32', '#65946a']]; function punggung(i) { punggung.i = i; delete urls.back; } punggung.i = 0;
   const urls = {}, sideURL = () => uri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 284 200" width="284" height="200"><rect width="284" height="200" rx="17" fill="#fffdf8"/><g transform="translate(284 0) rotate(90)">${face('back')}</g></svg>`); // punggung kartu rebah untuk pemain kiri dan kanan
   const uri = svg => 'data:image/svg+xml,' + encodeURIComponent(svg).replace(/%20/g, ' ').replace(/%3D/g, '=').replace(/%3A/g, ':').replace(/%2F/g, '/').replace(/%22/g, "'");
   const cardURL = c => urls[c] ||= uri(cardSVG(c));
@@ -114,25 +116,22 @@
   function logo() {
     const huruf = [['S', 30, -7, 6], ['E', 103, 5, -4], ['L', 171.5, -4, 4], ['G', 335, -5, 5]], keping = [288, 473], j = 'stroke-linejoin="round"';
     const at = f => huruf.map(([c, x, a, y]) => `<path transform="translate(${x} ${y + 142}) rotate(${a} ${GLYPH[c][0] / 2} -50)" d="${GLYPH[c][1]}" ${f}/>`).join(''), chip = f => keping.map(x => `<circle cx="${x}" cy="86" r="51" ${f}/>`).join(''), semua = at('') + chip('');
-    return `<svg class="logo" viewBox="2 0 548 196" role="img" aria-label="SELOGO"><defs><linearGradient id="lg" x2="0" y2="1"><stop offset="0" stop-color="#ffe88a"/><stop offset=".5" stop-color="#ffc928"/><stop offset="1" stop-color="#ff9d12"/></linearGradient><clipPath id="lk">${at('')}</clipPath></defs>
-      <g transform="translate(0 12)" fill="#4a0f08" stroke="#4a0f08" stroke-width="30" ${j}>${semua}</g><g fill="#7c1c10" stroke="#7c1c10" stroke-width="30" ${j}>${semua}</g><g fill="#fff" stroke="#fff" stroke-width="13" ${j}>${semua}</g>
-      <g transform="translate(0 5)" fill="#c25a00">${at('')}</g><g fill="url(#lg)">${at('')}</g><g clip-path="url(#lk)"><path d="M0 0H556V74Q420 100 278 84T0 96z" fill="#fff" opacity=".34"/></g>
-      ${keping.map(x => `<circle cx="${x}" cy="91" r="51" fill="#7c1c10"/><circle cx="${x}" cy="86" r="51" fill="#d9432a"/><g fill="#fff">${Array.from({ length: 8 }, (_, i) => `<path d="M${x - 7} 35h14l-2 15h-10z" transform="rotate(${i * 45} ${x} 86)"/>`).join('')}</g><circle cx="${x}" cy="86" r="35" fill="#fff"/><circle cx="${x}" cy="86" r="31" fill="none" stroke="#d9432a" stroke-width="2.5"/>${pip('S', x, 85, 44, TONE.S)}`).join('')}</svg>`;
+    return `<svg class="logo" viewBox="2 0 548 196" role="img" aria-label="SELOGO"><defs><linearGradient id="lg" x2="0" y2="1"><stop offset="0" stop-color="#fce7a6"/><stop offset=".5" stop-color="#f8c451"/><stop offset="1" stop-color="#eb9e41"/></linearGradient><clipPath id="lk">${at('')}</clipPath></defs>
+      <g transform="translate(0 12)" style="fill:var(--logo2,#4b1f15);stroke:var(--logo2,#4b1f15)" stroke-width="30" ${j}>${semua}</g><g style="fill:var(--logo1,#6b2f20);stroke:var(--logo1,#6b2f20)" stroke-width="30" ${j}>${semua}</g><g fill="#fff" stroke="#fff" stroke-width="13" ${j}>${semua}</g>
+      <g transform="translate(0 5)" fill="#ba7331">${at('')}</g><g fill="url(#lg)">${at('')}</g><g clip-path="url(#lk)"><path d="M0 0H556V74Q420 100 278 84T0 96z" fill="#fff" opacity=".34"/></g>
+      ${keping.map(x => `<circle cx="${x}" cy="91" r="51" style="fill:var(--logo1,#6b2f20)"/><circle cx="${x}" cy="86" r="51" style="fill:var(--logo3,#a94e36)"/><g fill="#fff">${Array.from({ length: 8 }, (_, i) => `<path d="M${x - 7} 35h14l-2 15h-10z" transform="rotate(${i * 45} ${x} 86)"/>`).join('')}</g><circle cx="${x}" cy="86" r="35" fill="#fff"/><circle cx="${x}" cy="86" r="31" fill="none" style="stroke:var(--logo3,#a94e36)" stroke-width="2.5"/>${pip('S', x, 85, 44, TONE.S)}`).join('')}</svg>`;
   }
 
-  /* ---------- avatar: nama, kalimat khas, warna latar. Nomornya sama dengan CAST di tokoh.js dan wajah-N.webp ---------- */
-  const FOLK = [
-    ['Nadin', 'Belahannya rapi, buangannya lebih rapi.', '#c0c6ff'], ['Kirana', 'Rambutnya berombak, kartunya bikin panik.', '#fef083'], ['Bagas', 'Kantongnya satu, isinya trik semua.', '#b99aff'], ['Luna', 'Sanggulnya tinggi, targetnya juga.', '#ffdc8c'],
-    ['Raka', 'Janggut lebat, strategi lebih lebat.', '#8deab0'], ['Dito', 'Kacamata bulat, hitungan tepat.', '#c2e6ff'], ['Kiki', 'Cepolnya dua, peluangnya juga dua.', '#ffae80'], ['Tama', 'Kancingnya satu, gayanya seribu.', '#ffc7f4'],
-  ];
+  /* ---------- avatar: nama dan warna latarnya (terang dan pekatnya seragam). Nomornya sama dengan CAST di tokoh.js dan wajah-N.webp ---------- */
+  const FOLK = [['Nadin', '#d1d6fe'], ['Kirana', '#e3daad'], ['Bagas', '#e4cff8'], ['Luna', '#f2d3ae'], ['Raka', '#bbe5c8'], ['Dito', '#b2e1fa'], ['Kiki', '#fccdb9'], ['Tama', '#f7cae2']];
 
   /* ---------- latar: urutannya sama dengan SUASANA di world.js dan [data-latar] di style.css ---------- */
   const LATAR = ['Senja', 'Malam', 'Pantai', 'Sawah'], bulatan = [
-    '<path fill="#ffb98f" d="M0 0h64v64H0z"/><path fill="#ffe0b8" d="M0 30h64v34H0z"/><circle cx="34" cy="27" r="12" fill="#fff8e4"/><path fill="#ee8a6e" d="M0 40q9-16 20-2 14-14 24 0 9-10 20-2v28H0z"/><path fill="#ff9c74" d="M0 46h64v18H0z"/>',
-    '<path fill="#1a0f52" d="M0 0h64v64H0z"/><path fill="#5b2a8c" d="M0 34h64v30H0z"/><circle cx="42" cy="19" r="10" fill="#fff0bd"/><g fill="#fff"><circle cx="13" cy="13" r="1.6"/><circle cx="24" cy="23" r="1.2"/><circle cx="8" cy="27" r="1.2"/><circle cx="57" cy="32" r="1.3"/></g><path d="M0 34q32 18 64 0" fill="none" stroke="#2a1361" stroke-width="2"/><g><circle cx="11" cy="40" r="4" fill="#ffd24a"/><circle cx="25" cy="44" r="4" fill="#ff6fa8"/><circle cx="39" cy="44" r="4" fill="#6fe3ff"/><circle cx="53" cy="40" r="4" fill="#ff9a3c"/></g><path fill="#33247f" d="M0 50h64v14H0z"/>',
-    '<path fill="#5ccbfa" d="M0 0h64v64H0z"/><circle cx="46" cy="16" r="9" fill="#fffbe0"/><path fill="#14a0d0" d="M0 31h64v18H0z"/><path fill="#ffe2a4" d="M0 46q16-7 32 0t32 0v18H0z"/><path fill="none" stroke="#fff" stroke-width="3" d="M0 44q16-7 32 0t32 0"/><path fill="none" stroke="#b9793f" stroke-width="4" d="M15 52q-1-16 5-26"/><path fill="#1f9a5a" d="M20 26q-14-9-18 3 9-4 18-1-6 5-6 12 5-7 9-9 8 1 11 8 1-10-8-13 5-5 11-3-8-8-17 3z"/>',
-    '<path fill="#8fdcc4" d="M0 0h64v64H0z"/><circle cx="16" cy="18" r="8" fill="#fffbd2"/><path fill="#5fb393" d="M14 44L38 11q3 3 6 0l20 28v10H14z"/><path fill="#f4fff2" d="M33 18l5-7q3 3 6 0l5 7-4 1-4 3-4-3z"/><path fill="#8fd65c" d="M0 38q20-10 64-1v27H0z"/><path fill="#56b04c" d="M0 45q26-9 64 0v19H0z"/><path fill="#379040" d="M0 53q30-8 64 0v11H0z"/>',
+    '<path fill="#f4c6aa" d="M0 0h64v64H0z"/><path fill="#fae4ca" d="M0 30h64v34H0z"/><circle cx="34" cy="27" r="12" fill="#fff8e4"/><path fill="#d6917a" d="M0 40q9-16 20-2 14-14 24 0 9-10 20-2v28H0z"/><path fill="#e9af91" d="M0 46h64v18H0z"/>',
+    '<path fill="#1d1349" d="M0 0h64v64H0z"/><path fill="#413177" d="M0 34h64v30H0z"/><circle cx="42" cy="19" r="10" fill="#fff0bd"/><g fill="#fff"><circle cx="13" cy="13" r="1.6"/><circle cx="24" cy="23" r="1.2"/><circle cx="8" cy="27" r="1.2"/><circle cx="57" cy="32" r="1.3"/></g><path d="M0 34q32 18 64 0" fill="none" stroke="#1e1447" stroke-width="2"/><g><circle cx="11" cy="40" r="4" fill="#f8c451"/><circle cx="25" cy="44" r="4" fill="#f9eac6"/><circle cx="39" cy="44" r="4" fill="#f1af64"/><circle cx="53" cy="40" r="4" fill="#f9da98"/></g><path fill="#2d2462" d="M0 50h64v14H0z"/>',
+    '<path fill="#a2d6f0" d="M0 0h64v64H0z"/><circle cx="46" cy="16" r="9" fill="#fffbe0"/><path fill="#5099bc" d="M0 31h64v18H0z"/><path fill="#efdebb" d="M0 46q16-7 32 0t32 0v18H0z"/><path fill="none" stroke="#fff" stroke-width="3" d="M0 44q16-7 32 0t32 0"/><path fill="none" stroke="#9b785b" stroke-width="4" d="M15 52q-1-16 5-26"/><path fill="#428a6f" d="M20 26q-14-9-18 3 9-4 18-1-6 5-6 12 5-7 9-9 8 1 11 8 1-10-8-13 5-5 11-3-8-8-17 3z"/>',
+    '<path fill="#c0e5d3" d="M0 0h64v64H0z"/><circle cx="16" cy="18" r="8" fill="#fffbd2"/><path fill="#87b7a1" d="M14 44L38 11q3 3 6 0l20 28v10H14z"/><path fill="#f4fff2" d="M33 18l5-7q3 3 6 0l5 7-4 1-4 3-4-3z"/><path fill="#a4c88a" d="M0 38q20-10 64-1v27H0z"/><path fill="#77a86c" d="M0 45q26-9 64 0v19H0z"/><path fill="#4f8553" d="M0 53q30-8 64 0v11H0z"/>',
   ], latar = i => `<svg viewBox="0 0 64 64" aria-hidden="true">${bulatan[i]}</svg>`;
 
-  root.BK = Object.assign(root.BK || {}, { art: { TONE, SHAPE, GLYPH, cardSVG, cardURL, sideURL, logo, FOLK, LATAR, latar, uri, seal: (k, z = 60) => `<svg viewBox="-26 -26 52 52" width="${z}" height="${z}" aria-hidden="true">${seal(k, 0, 0)}</svg>` } });
+  root.BK = Object.assign(root.BK || {}, { art: { TONE, SHAPE, GLYPH, cardSVG, cardURL, sideURL, logo, FOLK, LATAR, latar, punggung, uri, seal: (k, z = 60) => `<svg viewBox="-26 -26 52 52" width="${z}" height="${z}" aria-hidden="true">${seal(k, 0, 0)}</svg>` } });
 })(self);

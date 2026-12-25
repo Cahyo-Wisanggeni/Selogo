@@ -57,7 +57,7 @@
     const rings = {}; for (const k of ['stock', 'open']) { rings[k] = plane(PILE * 1.2 * 1.06, PILE * 1.65 * 1.06, { map: ringTex, opacity: 0 }); rings[k].position.x = PX[k]; pile.add(rings[k]); }
     const beamTex = W.paint(256, 128, (x, w, h) => { const g = x.createRadialGradient(w / 2, h, 0, w / 2, h, w / 2); g.addColorStop(0, 'rgba(255,214,90,.95)'); g.addColorStop(.4, 'rgba(255,190,50,.4)'); g.addColorStop(1, 'rgba(255,190,50,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); });
     const beam = new T.Group(), glow = plane(1.5, .62, { map: beamTex, opacity: 0, blending: T.AdditiveBlending }); glow.position.set(0, .004, .62); beam.add(glow); world.add(beam);
-    const mark = new T.Sprite(new T.SpriteMaterial({ map: W.paint(128, 128, x => { x.lineJoin = 'round'; x.beginPath(); x.moveTo(26, 40); x.lineTo(102, 40); x.lineTo(64, 92); x.closePath(); x.strokeStyle = '#7c1c10'; x.lineWidth = 36; x.stroke(); x.strokeStyle = x.fillStyle = '#ffcf33'; x.lineWidth = 20; x.stroke(); x.fill(); }), transparent: true, depthWrite: false, toneMapped: false, fog: false })); mark.scale.setScalar(.2); mark.renderOrder = 4; mark.visible = false; world.add(mark); const pins = [0, 1, 2, 3].map(() => { const m = mark.clone(); world.add(m); return m; }); let aimed = [];
+    const mark = new T.Sprite(new T.SpriteMaterial({ map: W.paint(128, 128, x => { x.lineJoin = 'round'; x.beginPath(); x.moveTo(26, 40); x.lineTo(102, 40); x.lineTo(64, 92); x.closePath(); x.strokeStyle = '#ffffff'; x.lineWidth = 34; x.stroke(); x.strokeStyle = x.fillStyle = '#f8c451'; x.lineWidth = 20; x.stroke(); x.fill(); }), transparent: true, depthWrite: false, toneMapped: false, fog: false })); mark.scale.setScalar(.2); mark.renderOrder = 4; mark.visible = false; world.add(mark); const pins = [0, 1, 2, 3].map(() => { const m = mark.clone(); world.add(m); return m; }); let aimed = [];
     // uap minuman dan debu halus
     const puffs = [[-.7, -.7], [.72, .7]].flatMap(([x, z], a) => [0, 1, 2].map(b => { const s = new T.Sprite(new T.SpriteMaterial({ map: mat.glow, color: '#ffffff', transparent: true, opacity: 0, depthWrite: false })); s.userData = { x, z, k: b / 3 }; world.add(s); return s; }));
     const motes = (() => { const n = 46, P = new Float32Array(n * 3); for (let i = 0; i < n; i++) { P[i * 3] = Math.sin(i * 7.1) * 2.6; P[i * 3 + 1] = .1 + ((i * .37) % 1) * 1.9; P[i * 3 + 2] = Math.cos(i * 4.3) * 2.2; } const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(P, 3)); const m = new T.Points(g, new T.PointsMaterial({ map: mat.glow, color: rasa.debu[0], size: rasa.debu[1], transparent: true, opacity: rasa.debu[2], depthWrite: false, blending: T.AdditiveBlending })); rig.add(m); return m; })();
@@ -68,7 +68,7 @@
     // latar polos di belakang avatar yang sedang dipilih, warnanya ikut avatarnya
     const latar = new T.Mesh(new T.CircleGeometry(1, 56), new T.MeshBasicMaterial({ fog: false, toneMapped: false })), warna = new T.Color('#c0c6ff'); latar.userData.k = 0; latar.visible = false; world.add(latar);
     const jar = W.bottle(mat); jar.visible = false; world.add(jar);
-    const bits = (() => { const n = 130, m = new T.InstancedMesh(new T.PlaneGeometry(.075, .05), new T.MeshStandardMaterial({ side: T.DoubleSide, roughness: .5 }), n), c = new T.Color(); for (let i = 0; i < n; i++) m.setColorAt(i, c.set(['#ffc928', '#ffffff', '#1c808a', '#d9432a', '#f0903a'][i % 5])); m.count = n; m.visible = false; m.frustumCulled = false; world.add(m); return { m, t: -1, at: v3() }; })();
+    const bits = (() => { const n = 130, m = new T.InstancedMesh(new T.PlaneGeometry(.075, .05), new T.MeshStandardMaterial({ side: T.DoubleSide, roughness: .5 }), n), c = new T.Color(); const warnai = () => { for (let i = 0; i < n; i++) m.setColorAt(i, c.set(['#f8c451', '#ffffff', rasa.pokok, '#f5e3b8', rasa.tepi][i % 5])); m.instanceColor.needsUpdate = true; }; warnai(); m.count = n; m.visible = false; m.frustumCulled = false; world.add(m); return { m, t: -1, at: v3(), warnai }; })();
 
     /* ---------- karakter: dibuat saat avatarnya pertama kali dipakai ---------- */
     const folks = [];
@@ -194,12 +194,12 @@
       aims(list) { if (list.join() === aimed.join()) return; aimed = list; for (const s of list) mood(at(s), 'oh', 1500); stir(300); },
       // Ganti suasana: yang baru disusun di belakang layar, gambar terakhir ditahan sebentar, lalu memudar.
       async suasana(i, lembut = true) {
-        if (i === kini || !W.SUASANA[i]) return; kini = i; const t = W.SUASANA[i], baru = await bangun(t), calon = new T.Group().add(baru[0], baru[1], baru[2].root, baru[2].tepian);
+        if (i === kini || !W.SUASANA[i]) return; kini = i; const t = W.SUASANA[i], baru = await bangun(t), kartu = await C.punggung(R), calon = new T.Group().add(baru[0], baru[1], baru[2].root, baru[2].tepian);
         try { await R.compileAsync(calon, cam, S); } catch { /* browser lama: disiapkan saat gambar pertama */ } // shader dipesan dulu, supaya tidak ikut terbuang bersama suasana lama
         const lama = kini === i ? [tanah, props, hut.root, hut.tepian] : [baru[0], baru[1], baru[2].root, baru[2].tepian];
         if (kini === i) {
           let foto = null; if (lembut && !quiet && !dead3 && !document.hidden) { foto = document.createElement('canvas'); foto.className = 'pudar'; foto.width = Math.min(1400, canvas.width); foto.height = Math.round(foto.width * canvas.height / canvas.width); R.render(S, cam); foto.getContext('2d').drawImage(canvas, 0, 0, foto.width, foto.height); canvas.after(foto); }
-          rasa = t; world.remove(tanah, props); rig.remove(hut.root, hut.tepian); susun(baru); cahaya(); pendar(); motes.material.color.set(t.debu[0]); motes.material.size = t.debu[1]; motes.material.opacity = t.debu[2]; seen = 0; stir(1200); if (dead3) R.shadowMap.needsUpdate = true;
+          rasa = t; world.remove(tanah, props); rig.remove(hut.root, hut.tepian); susun(baru); kartu(); cahaya(); pendar(); bits.warnai(); motes.material.color.set(t.debu[0]); motes.material.size = t.debu[1]; motes.material.opacity = t.debu[2]; seen = 0; stir(1200); if (dead3) R.shadowMap.needsUpdate = true;
           if (foto) requestAnimationFrame(() => requestAnimationFrame(() => { foto.style.opacity = 0; setTimeout(() => foto.remove(), 480); }));
         }
         for (const o of lama) o.traverse(m => { if (!m.isSprite) m.geometry?.dispose(); if (m.material && m.material !== mat.liat && m.material !== mat.gloss) { if (m.material.map && m.material.map !== mat.glow) m.material.map.dispose(); m.material.dispose(); } m.dispose?.(); }); // memori GPU suasana lama dilepas
@@ -211,7 +211,7 @@
       mirror(look, rect, ms) {
         const tampil = () => { const was = at(0), f = folk(look); meja = null; api.people([{ seat: 0, look }]); setFan(f, 0); api.turn(null); if (was !== f) greet(f); };
         cermin = look; if (W.siap(look)) tampil(); else tunggu([look], () => { if (cermin === look && shot?.name === 'cermin') tampil(); });
-        warna.set(BK.art.FOLK[look][2]); if (latar.userData.k < .05) latar.material.color.copy(warna); return view({ name: 'cermin', rect, seat: 0 }, ms);
+        warna.set(BK.art.FOLK[look][1]); if (latar.userData.k < .05) latar.material.color.copy(warna); return view({ name: 'cermin', rect, seat: 0 }, ms);
       },
       moodAll(name, ms) { folks.forEach(f => f.on && mood(f, name, ms)); },
       tilt(x, y) { lean.x = x; lean.y = y; },

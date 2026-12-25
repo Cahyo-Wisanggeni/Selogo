@@ -93,4 +93,4 @@ Sebelum mengubah aturan, jalankan `npm test`. Ia memainkan 2.000 permainan acak 
 - [Peta kode](docs/KODE.md): berkas mana mengurus apa
 - [Arah seni](docs/SENI.md): warna, bentuk, dan gerak
 
-three.js memakai lisensi MIT, huruf Lilita One, Figtree, dan Patrick Hand memakai OFL. Teksnya ada di [LISENSI-PIHAK-LAIN.txt](LISENSI-PIHAK-LAIN.txt).
+three.js memakai lisensi MIT, huruf Lilita One dan Figtree memakai OFL. Teksnya ada di [LISENSI-PIHAK-LAIN.txt](LISENSI-PIHAK-LAIN.txt).

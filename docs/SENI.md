@@ -4,28 +4,37 @@ Pegangan supaya gambar, animasi, dan suara baru tetap satu keluarga.
 
 **Dunia.** Satu pendopo, empat latar. Empat pemain duduk lesehan mengelilingi meja kotak, ditemani dua cangkir kopi, sepiring donat, tanaman pot, dan si oyen. Tikarnya hanya bergaris sederhana supaya tokohnya yang menonjol.
 
-| Latar | Warna yang mendominasi | Taplak | Yang langsung dikenali |
-| --- | --- | --- | --- |
-| Senja | Koral dan krem | Teal | Matahari besar dan siluet palem |
-| Malam | Ungu tua, cahaya kuning dan merah muda | Magenta | Lampion, lampu hias, bianglala, warung |
-| Pantai | Biru langit dan putih | Biru | Perahu layar, papan selancar, tikar bergaris |
-| Sawah | Hijau dan kuning padi | Merah | Terasering, padi, saung, gunung |
+**Palet.** Satu resep dipakai di semua latar, jadi layarnya selalu serasi walau suasananya berjauhan:
 
-Latar harus bisa dibedakan dari gambar sekecil perangko. Warna, cahaya, dan kabutnya ada di `SUASANA` (`web/world.js`) bersama lukisan langit dan motif tikarnya, warna layarnya di `:root[data-latar]` (`web/style.css`), nama dan medalinya di `LATAR` (`web/art.js`). Foto berandanya (`web/potret-*.webp`) tampil sebelum dunia 3D siap, jadi ikut diganti kalau latarnya berubah.
+1. **Netral bernada latar.** Kertas, alas, garis, dan teks memakai warna latarnya dalam kadar sangat tipis. Tidak ada abu-abu atau krem yang berdiri sendiri.
+2. **Satu warna utama per latar** untuk yang sedang terpilih, judul, tombol kedua, tepi logo, taplak, dan punggung kartu.
+3. **Kuning madu hanya untuk aksi**: tombol yang harus ditekan dan pemain yang sedang giliran. Sama di semua latar.
+4. **Merah hanya untuk galat** dan skor yang lewat batas.
+
+| Latar | Warna utama | Suasana | Yang langsung dikenali |
+| --- | --- | --- | --- |
+| Senja | Terakota `#a94e36` | Aprikot dan krem | Matahari besar dan siluet palem |
+| Malam | Nila `#7c67d0` | Ungu tua, lampu serba hangat, antarmuka gelap | Lampion, bianglala, warung |
+| Pantai | Biru laut `#246b97` | Biru muda, putih, dan pasir | Perahu layar, papan selancar, tikar bergaris |
+| Sawah | Hijau daun `#2f6a44` | Hijau lembut dan jerami | Terasering, padi, saung, gunung |
+
+Terang dan pekatnya disusun di ruang warna OKLCH, sehingga warna utama tiap latar sama kuatnya. Teks selalu punya kontras minimal 4,5 banding 1. Bidang luas dibuat redup, warna pekat disimpan untuk tokoh, kartu, dan tombol.
+
+Warna antarmukanya ada di `:root[data-latar]` (`web/style.css`), warna dunia, cahaya, dan kabutnya di `SUASANA` (`web/world.js`), punggung kartu dan medalinya di `web/art.js`. Latar harus bisa dibedakan dari gambar sekecil perangko. Foto berandanya (`web/potret-*.webp`) tampil sebelum dunia 3D siap, jadi ikut diganti kalau latarnya berubah.
 
 | Hal | Aturan |
 | --- | --- |
 | Bentuk | Seperti tanah liat: gemuk, halus, tanpa sudut tajam, tanpa motif. Bahu lebar, kepala bulat, wajah sederhana (mata oval hitam, alis pendek tebal, pipi oranye). Tiap avatar dikenali dari rambut dan bajunya |
-| Warna | Tokoh dan benda: kuning `#ffd530`, oranye `#ff7a10`, biru `#4a5ef2`, biru langit `#8fcbff`, dan putih, selalu polos dan sama di semua latar. Antarmuka: tomat `#d9432a` untuk merek, teal `#0e5a64` untuk informasi, kuning `#ffc928` hanya untuk yang bisa ditekan atau sedang giliran, marun `#7c1c10` untuk bingkai, putih untuk kartu dan papan |
-| Logo kartu | Waru `#1f1c2b`, hati `#d3202e`, keriting `#0a7467`, wajik `#d96f00`. Empat warna supaya plus dan minus tidak tertukar |
+| Tokoh | Kuning `#f7d766`, oranye `#ef8646`, biru `#566cd6`, biru langit `#8fcbff`, dan putih, selalu polos dan sama di semua latar |
+| Logo kartu | Waru hitam, hati merah, keriting hijau, wajik oranye. Empat warna supaya plus dan minus tidak tertukar |
 | Cahaya | Studio: isian terang dari segala arah dan satu lampu lembut dari kiri atas. Tanpa pemetaan nada, jadi warna tampil persis seperti yang dipilih. Lekukan jadi lebih pekat, bukan abu-abu |
-| Bingkai | Papan putih, tepi marun, garis emas tipis di dalam, sama dengan bingkai kartu J, Q, K |
+| Papan | Kertas polos bersudut bulat dengan bayangan lembut, tanpa bingkai |
 | Kata | Sesedikit mungkin: giliran siapa, skor, dan tombolnya. Kalau gambar sudah menjelaskan, tidak perlu ditulis |
-| Huruf | Lilita One untuk judul dan angka besar, Figtree untuk teks, Patrick Hand untuk papan tulis |
+| Huruf | Lilita One untuk judul dan angka besar, Figtree untuk teks |
 | Gerak | Tangan karet yang bisa melar, kartu terasa berbobot, semua kembali diam. Efek besar hanya untuk skill dan kemenangan |
 
 **Avatar.** Delapan tokoh memakai rangka dan gerakan yang sama. Resepnya di `web/tokoh.js`: rambut, kepala, dan badan ditulis sebagai gabungan bola, telur, dan batang yang dilebur halus, lalu dijadikan permukaan. Nama dan warna latarnya di `web/art.js`, jumlahnya di `engine.js` (`LOOKS`). Wajah kecilnya (`wajah-*.webp`) dipotret dari model 3D dengan `alat/wajah.js`, jadi harus dibuat ulang kalau modelnya berubah. Di layar pilih avatar, latarnya polos mengikuti warna tokohnya.
 
 **Anggaran.** Sekitar 60 sampai 150 panggilan gambar dan 70 sampai 200 ribu segitiga per bingkai, termasuk bayangan. Kualitas turun sendiri kalau perangkat kewalahan: resolusi, lalu bayangan, lalu pindah ke meja 2D. Persiapan 3D dan pembentukan avatar dicicil supaya halaman tidak pernah membeku lebih dari sekitar sepertiga detik di HP lambat.
 
-**Asal bahan.** Semua gambar, model, tekstur, musik, dan efek suara dibuat dari kode di folder ini. Bagian dari pihak lain: three.js r187 (MIT) serta huruf Lilita One, Figtree, dan Patrick Hand (SIL Open Font License 1.1). Teks lisensinya di `LISENSI-PIHAK-LAIN.txt`.
+**Asal bahan.** Semua gambar, model, tekstur, musik, dan efek suara dibuat dari kode di folder ini. Bagian dari pihak lain: three.js r187 (MIT) serta huruf Lilita One dan Figtree (SIL Open Font License 1.1). Teks lisensinya di `LISENSI-PIHAK-LAIN.txt`.
