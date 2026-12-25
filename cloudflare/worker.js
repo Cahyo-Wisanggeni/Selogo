@@ -11,6 +11,7 @@ export default {
   async fetch(req, env) {
     const url = new URL(req.url), name = url.pathname === '/' ? 'index.html' : url.pathname.slice(1), pintu = c => env.RUANG.get(env.RUANG.idFromName(c));
     if (name === 'api/events') { const c = kode(url.searchParams.get('code')); return c ? pintu(c).fetch(req) : json({ err: HILANG }, 404); }
+    if (name === 'demo.mp4' && env.ASET) return video(req, env);
     if (!name.startsWith('api/')) return berkas(req, name, url);
 
     const op = name.slice(4); if (req.method !== 'POST' || (op !== 'create' && !Object.hasOwn(ops, op))) return json({ err: 'Tidak ada' }, 404);
@@ -31,6 +32,16 @@ function berkas(req, name, url) {
   if (name === 'index.html') return new Response(new TextDecoder().decode(f.data).replaceAll('__ASAL__', url.origin), { headers: h });
   if (!f.gz) return new Response(f.data, { headers: h });
   return new Response(f.data, { headers: { ...h, 'content-encoding': 'gzip' }, encodeBody: 'manual' }); // sudah dikompres saat dirakit
+}
+
+// Pemutar video, terutama di iPhone, meminta berkasnya sepotong demi sepotong, sedangkan aset statis selalu dikirim utuh.
+async function video(req, env) {
+  const a = await env.ASET.fetch(req.url), m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.get('range') || ''); if (!a.ok) return a;
+  const isi = await a.arrayBuffer(), n = isi.byteLength, h = { 'content-type': 'video/mp4', 'accept-ranges': 'bytes', 'cache-control': 'public, max-age=86400', 'x-content-type-options': 'nosniff' };
+  if (!m || (!m[1] && !m[2])) return new Response(isi, { headers: h });
+  const dari = m[1] ? +m[1] : Math.max(0, n - m[2]), sampai = m[1] && m[2] ? Math.min(+m[2], n - 1) : n - 1;
+  if (dari > sampai) return new Response(null, { status: 416, headers: { ...h, 'content-range': `bytes */${n}` } });
+  return new Response(isi.slice(dari, sampai + 1), { status: 206, headers: { ...h, 'content-range': `bytes ${dari}-${sampai}/${n}` } });
 }
 
 export class Ruang {

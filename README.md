@@ -12,9 +12,9 @@ Kumpulkan empat kartu selogo sampai nilainya pas 41. Buat ruang, kirim tautannya
 
 Gratis dan tidak perlu daftar. Alamatnya [selogo.mainkartu.workers.dev](https://selogo.mainkartu.workers.dev).
 
-<p><a href="docs/demo.mp4"><img src="docs/demo.webp" width="100%" alt="Rekaman permainan: Andi mengambil J hati, membuang kartu 3, mencuri Q hati dari Citra tanpa melihat, lalu menang pas 41"></a></p>
+<p><a href="https://selogo.mainkartu.workers.dev/demo.mp4"><img src="docs/demo.webp" width="100%" alt="Rekaman permainan: Andi mengambil J hati, membuang kartu 3, mencuri Q hati dari Citra tanpa melihat, lalu menang pas 41"></a></p>
 
-Rekaman asli dari gamenya, hanya kocokannya dipilih yang cepat selesai. [Tonton lengkap dengan suaranya](docs/demo.mp4), 38 detik.
+Rekaman asli dari gamenya, hanya kocokannya dipilih yang cepat selesai. [Tonton lengkap dengan suaranya](https://selogo.mainkartu.workers.dev/demo.mp4), 38 detik.
 
 ## Aturannya
 
