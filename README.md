@@ -55,9 +55,9 @@ Kalau tumpukan tertutup habis duluan, skor tertinggi yang menang. Sudah bosan 41
 
 ## Empat latar
 
-<p><img src="docs/latar.webp" width="100%" alt="Empat latar permainan: Senja yang koral, Malam ungu dengan lampion, Pantai biru dengan tikar bergaris, dan Sawah hijau"></p>
+<p><img src="docs/latar.webp" width="100%" alt="Empat latar permainan: Senja yang hangat, Malam ungu dengan lampion, Pantai biru dengan tikar bergaris, dan Sawah hijau"></p>
 
-Pilih di beranda, atau ganti di tengah permainan dari tombol di atas meja. Latarmu hanya berlaku di layarmu, jadi satu meja bisa berisi orang yang sedang di pantai dan orang yang sedang di pasar malam.
+Pilih di beranda, atau ganti di tengah permainan dari tombol di atas meja. Latarmu hanya berlaku di layarmu, jadi satu meja bisa berisi orang yang sedang di pantai dan orang yang sedang di pasar malam. Malam sekaligus jadi mode gelapnya.
 
 ## Pilih wajahmu
 

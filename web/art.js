@@ -123,7 +123,7 @@
   }
 
   /* ---------- avatar: nama dan warna latarnya (terang dan pekatnya seragam). Nomornya sama dengan CAST di tokoh.js dan wajah-N.webp ---------- */
-  const FOLK = [['Nadin', '#d1d6fe'], ['Kirana', '#e3daad'], ['Bagas', '#e4cff8'], ['Luna', '#f2d3ae'], ['Raka', '#bbe5c8'], ['Dito', '#b2e1fa'], ['Kiki', '#fccdb9'], ['Tama', '#f7cae2']];
+  const FOLK = [['Nadin', '#d1d6fe'], ['Kirana', '#f4e7ab'], ['Bagas', '#e4cff8'], ['Luna', '#fad8ac'], ['Raka', '#bbe5c8'], ['Dito', '#b2e1fa'], ['Kiki', '#fccdb9'], ['Tama', '#f7cae2']];
 
   /* ---------- latar: urutannya sama dengan SUASANA di world.js dan [data-latar] di style.css ---------- */
   const LATAR = ['Senja', 'Malam', 'Pantai', 'Sawah'], bulatan = [
