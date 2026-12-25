@@ -1,6 +1,6 @@
 // SELOGO di Cloudflare Workers. Halaman dilayani langsung dari Worker; tiap ruang hidup di satu Durable Object.
 // Objek itu memegang kartunya, menyimpannya di disk setiap ada perubahan, dan boleh tidur saat semua pemain diam.
-import { ruang, BERKAS, VERSI } from './isi.js'; // dibuat oleh rakit.js
+import { ruang, BERKAS, VERSI, VIDEO } from './isi.js'; // dibuat oleh rakit.js
 const { IDLE, SEPI, Oops, code: kodeBaru, okToken, create, view, ops, otomatis, jalan } = ruang;
 
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' } });
@@ -37,7 +37,7 @@ function berkas(req, name, url) {
 // Video demo untuk README. Berkasnya tinggal di repo; GitHub mengirimnya sebagai unduhan, jadi di sini diteruskan sebagai video.
 // Permintaan sepotong-sepotong ikut diteruskan, karena pemutar di iPhone membutuhkannya.
 async function video(req) {
-  const minta = req.headers.get('range'), r = await fetch('https://raw.githubusercontent.com/Cahyo-Wisanggeni/Selogo/main/docs/demo.mp4', { headers: minta ? { range: minta } : {}, cf: { cacheEverything: true, cacheTtlByStatus: { '200-299': 86400, '300-599': 0 } } });
+  const minta = req.headers.get('range'), r = await fetch(`https://raw.githubusercontent.com/Cahyo-Wisanggeni/Selogo/${VIDEO}/docs/demo.mp4`, { headers: minta ? { range: minta } : {}, cf: { cacheEverything: true, cacheTtlByStatus: { '200-299': 86400, '300-599': 0 } } });
   if (!r.ok && r.status !== 416) return new Response('Tidak ada', { status: 404 });
   const h = new Headers({ 'content-type': 'video/mp4', 'accept-ranges': 'bytes', 'cache-control': 'public, max-age=86400', 'x-content-type-options': 'nosniff' });
   for (const k of ['content-length', 'content-range']) if (r.headers.has(k)) h.set(k, r.headers.get(k));
