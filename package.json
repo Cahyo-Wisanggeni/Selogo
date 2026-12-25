@@ -1,6 +1,6 @@
 {
   "name": "selogo",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "SELOGO, game kartu 41 untuk 1 sampai 4 pemain di HP dan laptop, lengkap dengan bot",
   "main": "server.js",
