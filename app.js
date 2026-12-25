@@ -359,7 +359,7 @@ function below(s, old) { // siapa yang duduk di sisi bawah, dan apakah kartunya 
 async function turnTo(s, old, side, my, cut) {
   const first = s.ev.find(e => e.k === 'spin'), deal = first || s.ev.find(e => e.k === 'lead'), live = !document.hidden && queue.length < 2, move = live && !calm();
   const less = old && old.players.length !== s.players.length; // ada yang keluar
-  if (old && move && s.v === old.v + 1 && !deal && !less) await (deep() ? act3(s.ev, old, s) : animate(s.ev)).catch(e => console.warn(e));
+  if (old && move && s.v === old.v + 1 && !deal && !less) await (deep() ? act3(s.ev, old, s) : animate(s.ev, s)).catch(e => console.warn(e));
   if (cut()) return; if (old && live) for (const e of s.ev) ramai(e, s);
   if (move && ['two', 'target', 'ace'].includes(s.phase) && s.actor === V) await wait(Math.max(0, (banner.end || 0) - performance.now())); // lembar pilihan muncul setelah spanduk lewat
   if (cut()) return;
@@ -383,7 +383,7 @@ async function turnTo(s, old, side, my, cut) {
   fresh = performance.now(); draw(); mood();
   for (const e of s.ev) if (e.k === 'out' && old) toast(`${e.who} keluar. Permainan tetap lanjut.`, 4500);
   if (last && !news && deep()) pose(0);
-  if (live && calm()) for (const e of s.ev) cue(e);
+  if (live && calm()) for (const e of s.ev) cue(e, s);
   if ((kind === 'net' || sendiri(s)) && s.actor === V && (!old || old.actor !== V || old.turn !== s.turn)) { sound.play('turn'); buzz(40); }
 }
 function ramai(e, s) { // bot ikut nyeletuk saat ada kartu yang dicuri; sama di semua layar karena dihitung dari nomor langkahnya
@@ -391,12 +391,12 @@ function ramai(e, s) { // bot ikut nyeletuk saat ada kartu yang dicuri; sama di 
 }
 // Ketuk layar saat kartu orang lain sedang bergerak: animasinya dipercepat sampai selesai.
 addEventListener('pointerdown', () => { if (busy && where === 'game') D3?.rush(3.2); });
-function cue(e) {
+function cue(e, s) { // spanduk skill hanya kalau skill-nya benar jalan: buangan yang langsung menang, atau 2 tanpa kartu yang bisa diambil, cukup bunyi biasa
   if (e.k === 'steal') sound.play('steal'); else if (['draw', 'take', 'two', 'ignore'].includes(e.k)) sound.play('draw');
   const who = G?.players[e.p]?.name;
   const act = (k, key, t, sub) => { feel('medium', key); banner(e.p, k, t, sub); };
-  if (e.k === 'ace') act('A', 'ace', '2 As!', `${who} boleh mengintip kartu lawan`);
-  if (e.k === 'drop') { const r = B.rank(e.c); if (r === '2') act('2', 'skill', 'Skill 2', `${who} boleh mengorek tumpukan terbuka`); else if (r === '3') act('3', 'skill', 'Skill 3', `${who} boleh mengambil kartu lawan`); else feel('small', 'drop'); }
+  if (e.k === 'ace' && s.actor < 0) feel('small', 'drop'); else if (e.k === 'ace') act('A', 'ace', '2 As!', `${who} boleh mengintip kartu lawan`);
+  if (e.k === 'drop') { const r = B.rank(e.c); if (r === '2' && s.phase === 'two') act('2', 'skill', 'Skill 2', `${who} boleh mengorek tumpukan terbuka`); else if (r === '3' && s.phase === 'target') act('3', 'skill', 'Skill 3', `${who} boleh mengambil kartu lawan`); else feel('small', 'drop'); }
 }
 /* 3D: pembukaan dan tiap langkah */
 async function intro(s, first, my) {
@@ -420,7 +420,7 @@ async function act3(ev, old, s) {
   const cardEl = c => $(`#me [data-c="${c}"]`), gone = el => { const r = el.getBoundingClientRect(); el.closest('.slot').classList.add('hid'); return r; };
   D3.hot({});
   for (const e of ev) {
-    cue(e);
+    cue(e, s);
     if (e.k === 'draw') await pull(e.p, 'stock');
     if (e.k === 'take') await pull(e.p, 'open', { c: e.c, left: s.open.length, next: s.open[s.open.length - 1] });
     if (e.k === 'two') await pull(e.p, 'open', { left: s.open.length, next: s.open[s.open.length - 1] });
@@ -444,14 +444,14 @@ async function roll(to, my) {
   }
   await rest(700);
 }
-async function animate(ev) {
+async function animate(ev, s) {
   const cards = p => (p === V ? $('#me .hand') : $('.cards', seatEl(p))), pile = k => $(`[data-pile=${k}]`);
   for (const e of ev) {
-    if (e.k !== 'drop' && e.k !== 'ace') cue(e);
+    if (e.k !== 'drop' && e.k !== 'ace') cue(e, s);
     if (e.k === 'draw' || e.k === 'ignore') await fly(pile('stock'), cards(e.p));
     if (e.k === 'take') await fly(pile('open'), cards(e.p), e.c);
     if (e.k === 'two') await fly(pile('open'), cards(e.p));
-    if (e.k === 'drop' || e.k === 'ace') { const src = e.p === V && $(`#me [data-c="${e.c}"]`), box = src && src.getBoundingClientRect(); if (src) src.style.visibility = 'hidden'; await fly(box || cards(e.p), pile('open'), e.c); cue(e); }
+    if (e.k === 'drop' || e.k === 'ace') { const src = e.p === V && $(`#me [data-c="${e.c}"]`), box = src && src.getBoundingClientRect(); if (src) src.style.visibility = 'hidden'; await fly(box || cards(e.p), pile('open'), e.c); cue(e, s); }
     if (e.k === 'steal') { await fly(cards(e.q), cards(e.p)); await fly(pile('stock'), cards(e.q)); }
   }
 }
