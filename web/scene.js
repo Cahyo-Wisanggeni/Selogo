@@ -17,7 +17,8 @@
     const R = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
     R.toneMapping = T.NoToneMapping; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap; R.shadowMap.autoUpdate = false;
     const mat = W.mats(), C = W.cards(), S = new T.Scene(), world = new T.Group(), rig = new T.Group();
-    S.background = new T.Color('#f29b76'); S.fog = new T.Fog('#ffc49c', 9, 24); S.add(world, rig);
+    let kini = Math.max(0, Math.min(W.SUASANA.length - 1, opt.suasana | 0)), rasa = W.SUASANA[kini]; // suasana yang sedang tampil: warna, cahaya, langit, dan benda di sekitar meja
+    S.background = new T.Color(); S.fog = new T.Fog('#ffffff', 9, 24); S.add(world, rig);
 
     const rest = () => new Promise(r => setTimeout(r)); // beri napas di antara pekerjaan berat supaya tombol tetap responsif
     const gl = R.getContext(), done = async () => { // tunggu GPU selesai tanpa menahan halaman
@@ -32,14 +33,16 @@
       card('#fffaf0', 7, [-4, 6, 4], 5, 5); card('#ffd9bd', 2.4, [0, 2, -8], 16, 5); card('#fff6ec', 2.4, [7, 5, 1], 4, 6); card('#cfe6ff', 1.4, [6, 0, 6], 5, 5); card('#ffffff', 5, [0, 9, 0], 3, 3);
       const pm = new T.PMREMGenerator(R); S.environment = pm.fromScene(e, .04).texture; pm.dispose();
     }
-    S.environmentIntensity = .25;
-    const hemi = new T.HemisphereLight('#ffffff', '#ffdccf', 1.95), key = new T.DirectionalLight('#fff9f0', 1.6), back = new T.DirectionalLight('#ffe0c6', .25); // ambien kuat, bayangan lembut: warnanya tampil persis seperti yang dipilih
-    key.position.set(-2.7, 4, 4.7); back.position.set(2.4, 2.6, -6); rig.add(hemi, key, back);
+    const hemi = new T.HemisphereLight(), key = new T.DirectionalLight(), back = new T.DirectionalLight(); // ambien kuat, bayangan lembut: warnanya tampil persis seperti yang dipilih
+    back.position.set(2.4, 2.6, -6); rig.add(hemi, key, back);
+    function cahaya() { const [b, k, a, z] = rasa.kabut; S.background.set(b); S.fog.color.set(k); S.fog.near = a; S.fog.far = z; S.environmentIntensity = rasa.env; hemi.color.set(rasa.hemi[0]); hemi.groundColor.set(rasa.hemi[1]); hemi.intensity = rasa.hemi[2]; key.color.set(rasa.utama[0]); key.intensity = rasa.utama[1]; key.position.set(...rasa.utama[2]); back.color.set(rasa.belakang[0]); back.intensity = rasa.belakang[1]; }
+    cahaya();
     key.castShadow = true; key.shadow.mapSize.setScalar(small ? 1024 : 2048); Object.assign(key.shadow.camera, { left: -2.6, right: 2.6, top: 2.7, bottom: -2.7, near: 1, far: 13 }); key.shadow.bias = -.0006; key.shadow.normalBias = .018; key.shadow.radius = 3.5;
 
     /* ---------- isi dunia ---------- */
-    await rest(); world.add(W.ground(mat)); await rest(); const props = W.props(mat); world.add(props); await rest(); const oyen = W.cat(mat); world.add(oyen.root);
-    const hut = W.hut(mat); rig.add(hut.root); await rest();
+    let tanah, props, hut; const bangun = async t => { // dicicil: tiap lukisan dan bentuk dikirim ke GPU satu per satu, jadi layar tidak membeku
+      const tex = []; for (const n of [t.langit, t.jauh, t.dekat]) { const x = W.lukis(n); await rest(); R.initTexture(x); tex.push(x); await done(); } const a = W.ground(mat, t); await rest(); const b = W.props(mat, t); await rest(); const c = W.hut(mat, t, tex); await rest(); return [a, b, c]; }, susun = q => { [tanah, props, hut] = q; world.add(tanah, props); rig.add(hut.root, hut.tepian); };
+    await rest(); susun(await bangun(rasa)); const oyen = W.cat(mat); world.add(oyen.root); await rest();
     const pile = new T.Group(); world.add(pile);
     const cardMesh = (f, b) => { const m = new T.Mesh(C.geo(f || 'back', b || 'back'), C.mat); m.castShadow = m.receiveShadow = true; return m; };
     const heap = (f, b) => { const m = new T.InstancedMesh(C.geo(f, b), C.mat, 60); m.count = 0; m.castShadow = m.receiveShadow = true; m.frustumCulled = false; pile.add(m); return m; };
@@ -57,10 +60,11 @@
     const mark = new T.Sprite(new T.SpriteMaterial({ map: W.paint(128, 128, x => { x.lineJoin = 'round'; x.beginPath(); x.moveTo(26, 40); x.lineTo(102, 40); x.lineTo(64, 92); x.closePath(); x.strokeStyle = '#7c1c10'; x.lineWidth = 36; x.stroke(); x.strokeStyle = x.fillStyle = '#ffcf33'; x.lineWidth = 20; x.stroke(); x.fill(); }), transparent: true, depthWrite: false, toneMapped: false, fog: false })); mark.scale.setScalar(.2); mark.renderOrder = 4; mark.visible = false; world.add(mark); const pins = [0, 1, 2, 3].map(() => { const m = mark.clone(); world.add(m); return m; }); let aimed = [];
     // uap minuman dan debu halus
     const puffs = [[-.7, -.7], [.72, .7]].flatMap(([x, z], a) => [0, 1, 2].map(b => { const s = new T.Sprite(new T.SpriteMaterial({ map: mat.glow, color: '#ffffff', transparent: true, opacity: 0, depthWrite: false })); s.userData = { x, z, k: b / 3 }; world.add(s); return s; }));
-    const motes = (() => { const n = 46, P = new Float32Array(n * 3); for (let i = 0; i < n; i++) { P[i * 3] = Math.sin(i * 7.1) * 2.6; P[i * 3 + 1] = .1 + ((i * .37) % 1) * 1.9; P[i * 3 + 2] = Math.cos(i * 4.3) * 2.2; } const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(P, 3)); const m = new T.Points(g, new T.PointsMaterial({ map: mat.glow, color: '#fff0c8', size: .045, transparent: true, opacity: .5, depthWrite: false, blending: T.AdditiveBlending })); rig.add(m); return m; })();
+    const motes = (() => { const n = 46, P = new Float32Array(n * 3); for (let i = 0; i < n; i++) { P[i * 3] = Math.sin(i * 7.1) * 2.6; P[i * 3 + 1] = .1 + ((i * .37) % 1) * 1.9; P[i * 3 + 2] = Math.cos(i * 4.3) * 2.2; } const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(P, 3)); const m = new T.Points(g, new T.PointsMaterial({ map: mat.glow, color: rasa.debu[0], size: rasa.debu[1], transparent: true, opacity: rasa.debu[2], depthWrite: false, blending: T.AdditiveBlending })); rig.add(m); return m; })();
     const hero = new T.Group(); ['AS', 'KS', 'QS', 'JS'].forEach((c, i) => { const m = cardMesh(c), a = (1.5 - i) * .24; m.position.set(-Math.sin(a) * .62, Math.cos(a) * .62, i * .012); m.quaternion.copy(euler(0, 0, a)); m.scale.setScalar(.4); hero.add(m); }); hero.position.set(0, -.5, 1.42); hero.rotation.x = -.2; rig.add(hero);
     // sinar berputar di belakang pemenang, sama seperti latar kartu J, Q, K
     const rays = new T.Mesh(new T.CircleGeometry(3.4, 40), new T.MeshBasicMaterial({ transparent: true, depthWrite: false, fog: false, opacity: 0, map: W.paint(1024, 1024, (x, w) => { x.translate(w / 2, w / 2); for (let i = 0; i < 16; i++) { x.rotate(Math.PI / 8); const g = x.createLinearGradient(0, 0, 0, -w / 2); g.addColorStop(0, 'rgba(255,246,205,.9)'); g.addColorStop(.55, 'rgba(255,226,130,.55)'); g.addColorStop(1, 'rgba(255,201,40,0)'); x.fillStyle = g; x.beginPath(); x.moveTo(0, 0); x.lineTo(-w * .044, -w / 2); x.lineTo(w * .044, -w / 2); x.fill(); } }) })); rays.renderOrder = 2; rays.visible = false; world.add(rays);
+    const polos = rays.material.blending, pendar = () => { rays.material.color.set(rasa.sinar || '#ffffff'); rays.material.blending = rasa.sinar ? T.AdditiveBlending : polos; }; pendar();
     // latar polos di belakang avatar yang sedang dipilih, warnanya ikut avatarnya
     const latar = new T.Mesh(new T.CircleGeometry(1, 56), new T.MeshBasicMaterial({ fog: false, toneMapped: false })), warna = new T.Color('#c0c6ff'); latar.userData.k = 0; latar.visible = false; world.add(latar);
     const jar = W.bottle(mat); jar.visible = false; world.add(jar);
@@ -142,8 +146,8 @@
       cam.position.set(V.tx + Math.sin(az) * Math.cos(p) * V.D, V.ty + Math.sin(p) * V.D, V.tz + Math.cos(az) * Math.cos(p) * V.D); cam.lookAt(V.tx, V.ty, V.tz);
       cam.fov = 2 * Math.atan(ch / 2 / V.f) * 180 / Math.PI; cam.aspect = cw / ch; cam.setViewOffset(cw, ch, cw / 2 - V.px, ch / 2 - V.py, cw, ch); cam.updateMatrixWorld();
       const sum = az * 7 + p * 11 + V.D * 13 + V.f + V.px * 17 + V.py * 19 + V.tx * 23 + V.tz * 29; if (sum !== seen) { seen = sum; rev++; } // nama dan tombol ikut pindah setelah kamera benar-benar berubah
-      rig.rotation.y = shot?.name === 'win' ? az : V.az; const low = V.pitch < .72; hut.root.visible = motes.visible = low; hut.lamp.visible = shot?.name !== 'home' && shot?.name !== 'cermin'; hut.roof.visible = cam.position.y < 2.2;
-      for (const p of props.userData.big) { const hide = !low && p.position.x * Math.sin(az) + p.position.z * Math.cos(az) > .6; p.userData.k = lerp(p.userData.k ?? 1, hide ? .001 : 1, quiet ? 1 : .12); p.scale.setScalar(p.userData.k); p.visible = p.userData.k > .01; }
+      rig.rotation.y = shot?.name === 'win' ? az : V.az; const low = V.pitch < .72; hut.root.visible = low; motes.visible = low || !!rasa.kunang; hut.lamp.visible = shot?.name !== 'home' && shot?.name !== 'cermin'; hut.roof.visible = cam.position.y < 2.2;
+      for (const p of props.userData.big) { const hide = !low && p.position.x * Math.sin(az) + p.position.z * Math.cos(az) > .6; p.userData.k0 ??= p.scale.x; p.userData.k = lerp(p.userData.k ?? 1, hide ? .001 : 1, quiet ? 1 : .12); p.scale.setScalar(p.userData.k * p.userData.k0); p.visible = p.userData.k > .01; }
     }
     const spot = p => { const q = p.clone().project(cam); return { x: (q.x + 1) / 2 * cw, y: (1 - q.y) / 2 * ch }; };
     // pose 3D yang terlihat persis menempati kotak DOM (kartu di tanganku)
@@ -188,6 +192,18 @@
       },
       hot({ stock: a, open: b }) { rings.stock.userData.on = !!a; rings.open.userData.on = !!b; stir(200); },
       aims(list) { if (list.join() === aimed.join()) return; aimed = list; for (const s of list) mood(at(s), 'oh', 1500); stir(300); },
+      // Ganti suasana: yang baru disusun di belakang layar, gambar terakhir ditahan sebentar, lalu memudar.
+      async suasana(i, lembut = true) {
+        if (i === kini || !W.SUASANA[i]) return; kini = i; const t = W.SUASANA[i], baru = await bangun(t), calon = new T.Group().add(baru[0], baru[1], baru[2].root, baru[2].tepian);
+        try { await R.compileAsync(calon, cam, S); } catch { /* browser lama: disiapkan saat gambar pertama */ } // shader dipesan dulu, supaya tidak ikut terbuang bersama suasana lama
+        const lama = kini === i ? [tanah, props, hut.root, hut.tepian] : [baru[0], baru[1], baru[2].root, baru[2].tepian];
+        if (kini === i) {
+          let foto = null; if (lembut && !quiet && !dead3 && !document.hidden) { foto = document.createElement('canvas'); foto.className = 'pudar'; foto.width = Math.min(1400, canvas.width); foto.height = Math.round(foto.width * canvas.height / canvas.width); R.render(S, cam); foto.getContext('2d').drawImage(canvas, 0, 0, foto.width, foto.height); canvas.after(foto); }
+          rasa = t; world.remove(tanah, props); rig.remove(hut.root, hut.tepian); susun(baru); cahaya(); pendar(); motes.material.color.set(t.debu[0]); motes.material.size = t.debu[1]; motes.material.opacity = t.debu[2]; seen = 0; stir(1200); if (dead3) R.shadowMap.needsUpdate = true;
+          if (foto) requestAnimationFrame(() => requestAnimationFrame(() => { foto.style.opacity = 0; setTimeout(() => foto.remove(), 480); }));
+        }
+        for (const o of lama) o.traverse(m => { if (!m.isSprite) m.geometry?.dispose(); if (m.material && m.material !== mat.liat && m.material !== mat.gloss) { if (m.material.map && m.material.map !== mat.glow) m.material.map.dispose(); m.material.dispose(); } m.dispose?.(); }); // memori GPU suasana lama dilepas
+      },
       slack(ms) { idle = ms; },
       hover(k, on) { rings[k].userData.up = on; stir(300); },
       view, spot, fromRect, mood: (seat, name, ms) => mood(at(seat), name, ms), nap,
@@ -297,6 +313,7 @@
       for (const p of puffs) { const u = p.userData, k = (t * .22 + u.k) % 1; p.position.set(u.x + Math.sin(t * .9 + u.k * 9 + k * 4) * .04 * (1 + k), .2 + k * .36, u.z + Math.cos(t * .7 + u.k * 5) * .02); p.scale.setScalar(.06 + k * .2); p.material.opacity = Math.sin(k * Math.PI) * .24; p.visible = !quiet; }
       { const u = latar.userData; u.k += ((shot?.name === 'cermin' ? 1 : 0) - u.k) * (quiet ? 1 : 1 - Math.exp(-dt * 7)); latar.visible = u.k > .01; if (latar.visible) { latar.material.color.lerp(warna, quiet ? 1 : 1 - Math.exp(-dt * 8)); latar.position.set(0, .45, SEAT + .9); latar.quaternion.copy(cam.quaternion); latar.scale.setScalar(u.k * 8); } }
       const star = shot?.name === 'win' && folks.find(f => f.dance), ro = rays.material; ro.opacity += ((star ? .8 : 0) - ro.opacity) * Math.min(1, dt * 4 + (quiet ? 1 : 0)); rays.visible = ro.opacity > .01; if (star) { mp.copy(star.home).setY(.42); rays.position.copy(mp).sub(cam.position).setLength(mp.distanceTo(cam.position) + 1.7).add(cam.position); rays.quaternion.copy(cam.quaternion).multiply(mq.setFromEuler(me2.set(0, 0, t * .16))); }
+      for (const o of hut.tepian.children) if (o.userData.ombak !== undefined) o.position.z = Math.sin(t * .8 - o.userData.ombak * .7) * .13; // ombak datang dan pergi
       motes.rotation.y = t * .02; motes.position.y = Math.sin(t * .2) * .1;
       oyen.tail.forEach((j, k) => { j.rotation.y = Math.sin(t * 1.5 - k * .55) * (.12 + k * .05); j.rotation.x = k ? .1 : .2; }); oyen.eyes.scale.y = (t * .37 % 1) < .03 ? .1 : 1; oyen.head.rotation.y = Math.sin(t * .35) * .4; oyen.head.rotation.z = Math.sin(t * .5) * .05;
       const hk = hero.userData.k = lerp(hero.userData.k ?? 0, shot?.name === 'home' ? 1 : 0, quiet ? 1 : 1 - Math.exp(-dt * 9)); hero.visible = hk > .02; hero.scale.setScalar(Math.max(.01, hk)); hero.position.y = -.5 + Math.sin(t * 1.1) * .012; hero.rotation.z = Math.sin(t * .7) * .015; hut.lamp.rotation.z = Math.sin(t * .8) * .02;

@@ -31,7 +31,7 @@
     ace: t => { [330, 415, 494, 659, 831].forEach((f, i) => { note(fx, f, t + i * .06, .3, .24); note(fx, f * 2, t + i * .06, .2, .07, 'sine'); }); noise(fx, 700, t, .45, .2, .6, 'bandpass', 7000); },
     steal: t => { note(fx, 300, t, .16, .3, 'triangle', 760); note(fx, 760, t + .15, .2, .26, 'triangle', 380); noise(fx, 1500, t, .2, .3, .7, 'bandpass', 4200); },
     flip: t => { noise(fx, 3000, t, .05, .5, 1); note(fx, 700, t + .03, .1, .14, 'sine', 940); }, join: t => { note(fx, 523, t, .12, .22); note(fx, 784, t + .09, .2, .24); },
-    omong: t => { note(fx, 660 * wobble(), t, .07, .2, 'sine', 880); note(fx, 880, t + .07, .09, .16, 'sine', 700); }, colek: t => { [0, .16, .32].forEach((d, i) => { wood(t + d, 760 + i * 90, .6); }); note(fx, 1175, t + .46, .25, .2); },
+    colek: t => { [0, .16, .32].forEach((d, i) => { wood(t + d, 760 + i * 90, .6); }); note(fx, 1175, t + .46, .25, .2); },
     win: t => { [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => { note(fx, f, t + i * .11, i === 6 ? .8 : .22, .3); note(fx, f / 2, t + i * .11, .24, .14, 'sine'); }); [0, .22, .44, .55, .66].forEach(d => wood(t + d, 700, .32)); noise(fx, 5000, t + .66, .8, .16, .5, 'highpass'); },
     end: t => { [587, 523, 440, 392].forEach((f, i) => note(fx, f, t + i * .15, i === 3 ? .6 : .26, .26)); },
   };

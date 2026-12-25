@@ -33,7 +33,7 @@
       back: async c => { code = c; try { enter(await post('sync')); } catch (e) { code = null; throw e; } },
       set: p => post('set', p).then(got), start: () => post('start').then(got), end: () => post('end').then(got),
       act: a => post('act', { a, v: room().game.v }).then(got), pass: () => post('pass').then(got),
-      bot: buang => post('bot', { buang }).then(got), look: k => post('look', { look: k }).then(got), say: k => post('say', { k }), poke: id => post('poke', { id }),
+      bot: buang => post('bot', { buang }).then(got), look: k => post('look', { look: k }).then(got), poke: id => post('poke', { id }),
       leave: () => { const p = post('leave').catch(() => {}); stop(); return p; },
     };
   }
@@ -64,7 +64,7 @@
       for (let i = 0; ; i++) try { return await fn(); } catch (e) { if (i > 3 || e?.code === 'invalid_argument') fail(e); await wait(400 * 2 ** i + Math.random() * 300); }
     }));
     const stop = () => { un?.(); un = null; ref = null; code = null; doc = F = null; heard = undefined; clearTimeout(botT); botV = ''; };
-    const signal = o => write(() => ref?.update({ sig: { n: Math.random().toString(36).slice(2), by: me, say: null, poke: null, ...o } })).catch(() => {});
+    const signal = o => write(() => ref?.update({ sig: { n: Math.random().toString(36).slice(2), by: me, poke: null, ...o } })).catch(() => {});
     function listen() {
       let late = setTimeout(() => toast('Ruang belum bisa dijangkau. Masih dicoba.'), 10000);
       un = ref.onSnapshot(s => {
@@ -79,7 +79,7 @@
           const who = F.players[lost].name, n = B.quit(F, lost);
           if (n) { F = n; moved = performance.now(); push(); } else write(() => ref?.update({ status: 'lobby', game: '', note: who + ' keluar, permainan dihentikan' })).catch(() => {});
         }
-        const sig = doc.sig; if (sig && sig.n !== heard) { if (heard !== undefined) onSig({ by: sig.by, say: Number.isInteger(sig.say) && sig.say >= 0 && sig.say < 8 ? sig.say : undefined, poke: sig.poke || undefined }); heard = sig.n; } else heard ??= '';
+        const sig = doc.sig; if (sig && sig.n !== heard) { if (heard !== undefined) onSig({ by: sig.by, poke: sig.poke || undefined }); heard = sig.n; } else heard ??= '';
         emit();
       }, () => { clearTimeout(late); stop(); onGone('Sambungan ke ruang terputus.'); });
     }
@@ -122,7 +122,7 @@
         const s = B.apply(F, { ...a, p: F.players.findIndex(p => p.id === me) });
         if (s) { F = s; moved = performance.now(); emit(); push(); }
       },
-      look: k => write(() => ref.update({ players: { [me]: { look: k } } })), say: k => signal({ say: k }), poke: id => signal({ poke: id }),
+      look: k => write(() => ref.update({ players: { [me]: { look: k } } })), poke: id => signal({ poke: id }),
       pass: async () => { if (!F || F.actor < 0 || performance.now() - moved < (F.players[F.actor].skip ? 8e3 : isHost() ? 60e3 : 120e3)) return; const s = B.pass(F); if (s) { F = s; moved = performance.now(); emit(); push(); } },
       end: () => { const over = F?.phase === 'over', n = alive(doc).find(p => p.id === me)?.name; return write(() => ref.update({ status: 'lobby', game: '', note: over ? '' : n + ' menghentikan permainan' })); },
       leave: async () => {

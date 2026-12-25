@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://selogo.mainkartu.workers.dev"><img src="docs/sampul.webp" width="100%" alt="Sampul SELOGO: tiga pemain duduk mengelilingi meja kartu, di depan mereka terbuka As, K, Q, dan J waru"></a>
+  <a href="https://selogo.mainkartu.workers.dev"><img src="docs/sampul.webp" width="100%" alt="Sampul SELOGO: satu meja kartu yang sama dibelah empat latar, dari pasar malam, senja, pantai, sampai sawah"></a>
 </p>
 
 # SELOGO, kartu 41 dari HP masing-masing
@@ -33,7 +33,7 @@ Lalu ada tiga kartu yang bikin ribut.
   </tr>
   <tr>
     <td><img src="docs/skill-3.webp" width="100" alt="Kartu 3 hati di depan kartu tertutup"></td>
-    <td><b>Buang 3: ambil kartu orang.</b><br>Tunjuk lawan, tarik satu kartunya tanpa melihat. Kalau cocok, simpan. Kalau tidak, kembalikan dan ambil dari tumpukan tertutup.</td>
+    <td><b>Buang 3: ambil kartu orang.</b><br>Tunjuk lawan, tarik satu kartunya tanpa melihat. Cocok? Tekan <b>Ambil</b>. Tidak? Tekan <b>Abaikan</b>, lalu ambil dari tumpukan tertutup.</td>
   </tr>
   <tr>
     <td><img src="docs/skill-as.webp" width="100" alt="As waru dan As wajik"></td>
@@ -53,15 +53,21 @@ Kalau tumpukan tertutup habis duluan, skor tertinggi yang menang. Sudah bosan 41
 
 **Satu layar.** Satu HP dioper keliling meja. Kursi yang kosong boleh diisi bot.
 
+## Empat latar
+
+<p><img src="docs/latar.webp" width="100%" alt="Empat latar permainan: Senja yang koral, Malam ungu dengan lampion, Pantai biru dengan tikar bergaris, dan Sawah hijau"></p>
+
+Pilih di beranda, atau ganti di tengah permainan dari tombol di atas meja. Latarmu hanya berlaku di layarmu, jadi satu meja bisa berisi orang yang sedang di pantai dan orang yang sedang di pasar malam.
+
 ## Pilih wajahmu
 
 <p><img src="docs/tokoh.webp" width="100%" alt="Delapan avatar: Nadin, Kirana, Bagas, Luna, Raka, Dito, Kiki, dan Tama"></p>
 
-Raka janggutnya lebat, strateginya lebih lebat. Kiki cepolnya dua, peluangnya juga dua. Sisanya kenalan sendiri di layar pilih avatar.
+Di satu ruang tidak ada wajah yang kembar.
 
 ## Di balik mejanya
 
-Game ini tidak punya berkas model 3D maupun berkas suara. Delapan tokoh tadi dibentuk dari rumus di browsermu (`web/tokoh.js`, 28 KB). Musik dan efek suaranya dibunyikan nada demi nada saat dimainkan (`web/sound.js`, 8 KB). Semua kartunya juga digambar dari kode.
+Game ini tidak punya berkas model 3D maupun berkas suara. Delapan tokoh dan empat latarnya dibentuk dari rumus di browsermu (`web/tokoh.js` dan `web/world.js`). Musik dan efek suaranya dibunyikan nada demi nada saat dimainkan (`web/sound.js`, 8 KB). Semua kartunya juga digambar dari kode.
 
 Tidak ada framework dan tidak ada paket npm. Satu-satunya pustaka adalah three.js, dan itu sudah ikut di repo.
 

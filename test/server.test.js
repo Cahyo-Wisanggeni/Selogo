@@ -36,10 +36,9 @@ const nap = ms => new Promise(r => setTimeout(r, ms));
     for (const k of [l[1], -1, B.LOOKS, 1.5, '3', null]) await post('look', 0, { code: c, look: k }); A.equal((await looks())[0], kosong[0]);
     const lain = (await post('create', 8, { name: 'Sari', look: 4 })).room; A.equal(lain.players[0].look, 4); const m = (await post('join', 9, { code: lain.code, name: 'Rara', look: 7 })).room.players[1]; A.equal(m.look, 7);
     const n = (await post('join', 7, { code: lain.code, name: 'Kembar', look: 4 })).room.players[2]; A.notEqual(n.look, 4); A.notEqual(n.look, 7); for (const k of [8, 9, 7]) await post('leave', k, { code: lain.code }); A.equal((await post('sync', 8, { code: lain.code })).code, 409); }
-  // celetukan sampai ke semua, dibatasi kecepatannya, dan isinya hanya nomor yang dikenal
-  await post('say', 1, { code: c, k: 2 }); await post('say', 1, { code: c, k: 3 }); await post('say', 2, { code: c, k: 99 }); await post('say', 2, { code: c, k: '<b>' }); await nap(40);
-  A.equal(subs[3].sig.length, 1); A.equal(subs[3].sig[0].say, 2); A.equal(subs[3].sig[0].by, subs[1].last.me); A.ok(!JSON.stringify(subs[3].sig).includes(tok(1)));
-  await post('poke', 1, { code: c, id: subs[2].last.me }); await nap(30); A.equal(subs[0].sig.at(-1).poke, subs[2].last.me);
+  // colekan sampai ke semua, dibatasi kecepatannya, hanya untuk pemain di ruang ini, dan tidak membocorkan token; celetukan sudah tidak ada
+  A.equal((await post('say', 1, { code: c, k: 2 })).code, 404); await post('poke', 1, { code: c, id: 'entah' }); await post('poke', 1, { code: c, id: subs[1].last.me }); await nap(30); A.equal((subs[0].sig || []).length, 0);
+  await post('poke', 1, { code: c, id: subs[2].last.me }); await post('poke', 1, { code: c, id: subs[3].last.me }); await nap(40); A.deepEqual(subs[0].sig, [{ by: subs[1].last.me, poke: subs[2].last.me }]); A.ok(!JSON.stringify(subs[3].sig).includes(tok(1)));
   let rooms = [], r0 = (await post('start', 0, { code: c })).room; A.equal(r0.game.players.length, 4); A.ok(!r0.game.rng); A.deepEqual(r0.game.players.map(p => p.look), r0.players.map(p => p.look));
   { const v = r0.game.v, h = r0.players.findIndex(p => p.id !== r0.game.players[r0.game.actor].id); await post('pass', h, { code: c }); A.equal((await post('sync', 0, { code: c })).room.game.v, v, 'pemain yang tersambung tidak boleh langsung dilewati'); }
   let steps = 0, stale = 0;

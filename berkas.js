@@ -2,7 +2,8 @@
 const fs = require('fs'), path = require('path'), zlib = require('zlib'), { createHash } = require('crypto');
 const TYPES = { html: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8', js: 'text/javascript; charset=utf-8', json: 'application/manifest+json', png: 'image/png', webp: 'image/webp', jpg: 'image/jpeg', woff2: 'font/woff2' };
 const WAJAH = Array.from({ length: require('./engine.js').LOOKS }, (_, i) => `wajah-${i}.webp`);
-const FILES = ['index.html', 'style.css', 'engine.js', 'bot.js', 'art.js', 'sound.js', 'net.js', 'qr.js', 'app.js', 'three.js', 'world.js', 'tokoh.js', 'scene.js', 'manifest.json', 'icon-192.png', 'icon-512.png', 'potret-lebar.webp', 'potret-tegak.webp', 'lilita.woff2', 'figtree.woff2', 'patrick.woff2', 'bagikan.jpg', ...WAJAH];
+const POTRET = ['malam', 'pantai', 'sawah'].flatMap(n => [`potret-${n}-lebar.webp`, `potret-${n}-tegak.webp`]);
+const FILES = ['index.html', 'style.css', 'engine.js', 'bot.js', 'art.js', 'sound.js', 'net.js', 'qr.js', 'app.js', 'three.js', 'world.js', 'tokoh.js', 'scene.js', 'manifest.json', 'icon-192.png', 'icon-512.png', 'potret-lebar.webp', 'potret-tegak.webp', ...POTRET, 'lilita.woff2', 'figtree.woff2', 'patrick.woff2', 'bagikan.jpg', ...WAJAH];
 const BERSAMA = ['engine.js', 'bot.js']; // dipakai juga oleh server, jadi tinggal di folder utama; sisanya di web/
 const sha = b => createHash('sha1').update(b).digest('base64url').slice(0, 14);
 const pack = (name, raw) => ({ raw, gz: /\.(html|css|js|json)$/.test(name) ? zlib.gzipSync(raw, { level: 9 }) : null, tag: '"' + sha(raw) + '"', type: TYPES[name.split('.').pop()] });
@@ -23,7 +24,7 @@ function page(set = {}, asal = '') { // set = tambahan untuk window, misalnya je
 }
 // Pekerja layanan: game yang sudah pernah dibuka bisa dibuka lagi dan dimainkan satu perangkat tanpa internet.
 function worker() {
-  const v = version(), list = ['./', ...FILES.filter(f => !['index.html', 'bagikan.jpg'].includes(f)).map(f => (versioned(f) ? `${f}?v=${v}` : f))];
+  const v = version(), list = ['./', ...FILES.filter(f => !['index.html', 'bagikan.jpg', ...POTRET].includes(f)).map(f => (versioned(f) ? `${f}?v=${v}` : f))];
   return pack('sw.js', Buffer.from(`const V='selogo-${v}';
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(${JSON.stringify(list)})).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).slice(0,-1).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));

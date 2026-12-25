@@ -1,4 +1,4 @@
-// Aturan ruang online: gabung, avatar, bot, giliran, celetukan, melewati yang hilang, keluar.
+// Aturan ruang online: gabung, avatar, bot, giliran, colekan, melewati yang hilang, keluar.
 // Dipakai bersama oleh server.js (Node) dan cloudflare/worker.js. Ruang adalah objek biasa yang bisa disimpan sebagai JSON.
 // Siapa yang sedang tersambung hanya diketahui pemanggilnya, jadi fungsi di sini menerima `on`: pemain => tersambung atau tidak.
 (function (root) {
@@ -37,7 +37,7 @@
     };
   }
 
-  // Tiap perintah mengubah ruang, atau mengembalikan { sig } untuk kabar yang lewat saja (celetukan, colekan).
+  // Tiap perintah mengubah ruang, atau mengembalikan { sig } untuk kabar yang lewat saja (colekan).
   const ops = {
     join(b, r, p) {
       if (p) { if (b.name && !r.game) p.name = clean(b.name); return; }
@@ -59,7 +59,6 @@
       if (buang) r.players = r.players.filter(q => !(q.bot && q.id === buang)); else if (r.players.length < 4) addBot(r);
     },
     look({ look }, r, p) { if (playing(r, p)) return; geser(r, look); if (free(r, look, p)) p.look = look; },
-    say({ k }, r, p) { if (Number.isInteger(k) && k >= 0 && k < 8 && !often(p, 'say', 900)) return { sig: { by: p.id, say: k } }; },
     poke({ id }, r, p) { const q = r.players.find(x => x.id === id); if (q && q !== p && !often(p, 'poke', 4000)) return { sig: { by: p.id, poke: q.id } }; },
     // Terputus 20 detik: boleh dilewati siapa saja. Tersambung tapi diam: host setelah 1 menit, yang lain 2 menit; kalau berulang cukup 8 detik.
     pass(b, r, p, on) {
@@ -88,7 +87,7 @@
       r.players = r.players.filter(q => q !== p); if (!r.players.some(orang)) r.players = []; // tinggal bot: ruangnya ditutup
     },
   };
-  const SEPI = ['sync', 'say', 'poke']; // tidak mengubah ruang, jadi tidak perlu dikabarkan
+  const SEPI = ['sync', 'poke']; // tidak mengubah ruang, jadi tidak perlu dikabarkan
 
   // Langkah yang jalan sendiri: giliran bot, atau giliran pemain terputus yang sudah pernah dilewati (tidak perlu ditunggu lagi sampai ia kembali).
   // Hasilnya berapa milidetik lagi langkah itu boleh jalan, atau null kalau semua menunggu manusia. Tanpa penonton, bot ikut berhenti.

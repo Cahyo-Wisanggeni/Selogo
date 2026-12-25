@@ -126,5 +126,13 @@
     ['Raka', 'Janggut lebat, strategi lebih lebat.', '#8deab0'], ['Dito', 'Kacamata bulat, hitungan tepat.', '#c2e6ff'], ['Kiki', 'Cepolnya dua, peluangnya juga dua.', '#ffae80'], ['Tama', 'Kancingnya satu, gayanya seribu.', '#ffc7f4'],
   ];
 
-  root.BK = Object.assign(root.BK || {}, { art: { TONE, SHAPE, GLYPH, cardSVG, cardURL, sideURL, logo, FOLK, uri, seal: (k, z = 60) => `<svg viewBox="-26 -26 52 52" width="${z}" height="${z}" aria-hidden="true">${seal(k, 0, 0)}</svg>` } });
+  /* ---------- latar: urutannya sama dengan SUASANA di world.js dan [data-latar] di style.css ---------- */
+  const LATAR = ['Senja', 'Malam', 'Pantai', 'Sawah'], bulatan = [
+    '<path fill="#ffb98f" d="M0 0h64v64H0z"/><path fill="#ffe0b8" d="M0 30h64v34H0z"/><circle cx="34" cy="27" r="12" fill="#fff8e4"/><path fill="#ee8a6e" d="M0 40q9-16 20-2 14-14 24 0 9-10 20-2v28H0z"/><path fill="#ff9c74" d="M0 46h64v18H0z"/>',
+    '<path fill="#1a0f52" d="M0 0h64v64H0z"/><path fill="#5b2a8c" d="M0 34h64v30H0z"/><circle cx="42" cy="19" r="10" fill="#fff0bd"/><g fill="#fff"><circle cx="13" cy="13" r="1.6"/><circle cx="24" cy="23" r="1.2"/><circle cx="8" cy="27" r="1.2"/><circle cx="57" cy="32" r="1.3"/></g><path d="M0 34q32 18 64 0" fill="none" stroke="#2a1361" stroke-width="2"/><g><circle cx="11" cy="40" r="4" fill="#ffd24a"/><circle cx="25" cy="44" r="4" fill="#ff6fa8"/><circle cx="39" cy="44" r="4" fill="#6fe3ff"/><circle cx="53" cy="40" r="4" fill="#ff9a3c"/></g><path fill="#33247f" d="M0 50h64v14H0z"/>',
+    '<path fill="#5ccbfa" d="M0 0h64v64H0z"/><circle cx="46" cy="16" r="9" fill="#fffbe0"/><path fill="#14a0d0" d="M0 31h64v18H0z"/><path fill="#ffe2a4" d="M0 46q16-7 32 0t32 0v18H0z"/><path fill="none" stroke="#fff" stroke-width="3" d="M0 44q16-7 32 0t32 0"/><path fill="none" stroke="#b9793f" stroke-width="4" d="M15 52q-1-16 5-26"/><path fill="#1f9a5a" d="M20 26q-14-9-18 3 9-4 18-1-6 5-6 12 5-7 9-9 8 1 11 8 1-10-8-13 5-5 11-3-8-8-17 3z"/>',
+    '<path fill="#8fdcc4" d="M0 0h64v64H0z"/><circle cx="16" cy="18" r="8" fill="#fffbd2"/><path fill="#5fb393" d="M14 44L38 11q3 3 6 0l20 28v10H14z"/><path fill="#f4fff2" d="M33 18l5-7q3 3 6 0l5 7-4 1-4 3-4-3z"/><path fill="#8fd65c" d="M0 38q20-10 64-1v27H0z"/><path fill="#56b04c" d="M0 45q26-9 64 0v19H0z"/><path fill="#379040" d="M0 53q30-8 64 0v11H0z"/>',
+  ], latar = i => `<svg viewBox="0 0 64 64" aria-hidden="true">${bulatan[i]}</svg>`;
+
+  root.BK = Object.assign(root.BK || {}, { art: { TONE, SHAPE, GLYPH, cardSVG, cardURL, sideURL, logo, FOLK, LATAR, latar, uri, seal: (k, z = 60) => `<svg viewBox="-26 -26 52 52" width="${z}" height="${z}" aria-hidden="true">${seal(k, 0, 0)}</svg>` } });
 })(self);

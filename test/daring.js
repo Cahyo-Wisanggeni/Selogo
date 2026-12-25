@@ -24,7 +24,7 @@ if (require.main === module) (async () => {
   for (const n of [1, 2, 3]) A.equal((await post('join', n, { code: code.toLowerCase(), name: 'P' + n, look: 4 })).code, 200); A.equal((await post('join', 4, { code, name: 'Lima' })).code, 409); A.equal((await post('sync', 4, { code })).code, 409);
   const subs = []; for (const n of [0, 1, 2, 3]) subs.push(await listen(n, code)); await until(() => subs[0].last?.players.filter(p => p.on).length === 4, 6000, 'semua tersambung'); A.equal(new Set(subs[0].last.players.map(p => p.look)).size, 4);
   if (ws) { subs[0].ping(); await until(() => subs[0].pong, 4000, 'balasan ping'); }
-  await post('set', 0, { code, mode: 31 }); await post('say', 1, { code, k: 2 }); await until(() => subs[3].sig.length, 4000, 'celetukan sampai'); A.equal(subs[3].sig[0].say, 2);
+  await post('set', 0, { code, mode: 31 }); await post('poke', 1, { code, id: subs[2].last.me }); await until(() => subs[3].sig.length, 4000, 'colekan sampai'); A.equal(subs[3].sig[0].poke, subs[2].last.me);
   let g = (await post('start', 0, { code })).room.game, steps = 0; A.equal(g.players.length, 4); const jeda = [];
   while (g.phase !== 'over') { // tiap langkah dikirim pemain yang sedang giliran, lalu semua orang harus menerima kabarnya
     A.ok(++steps < 700); const n = subs[0].last.players.findIndex(p => p.id === g.players[g.actor].id), w = (await post('sync', n, { code })).room.game, h = w.hands[w.actor], third = w.ctx?.k === '3', best = B.best(h, w.mode).c;

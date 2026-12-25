@@ -27,7 +27,7 @@
 <symbol id="i-bot" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M13 4.600V6h4a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3h4V4.600a1.700 1.700 0 1 1 2 0zM8.600 9.700a1.800 1.800 0 1 0 0 3.600 1.800 1.800 0 0 0 0-3.600zm6.800 0a1.800 1.800 0 1 0 0 3.600 1.800 1.800 0 0 0 0-3.600zM9 15.200h6v1.700H9zM1.300 10.300H3v4.400H1.300zm19.700 0h1.700v4.400H21z"/></symbol><symbol id="i-pena" viewBox="0 0 24 24"><path d="M4 16.500V20h3.500L18.800 8.700l-3.500-3.500zM20.700 6.800a1.200 1.200 0 0 0 0-1.700l-1.800-1.800a1.200 1.200 0 0 0-1.700 0l-1 1 3.500 3.500z"/></symbol>
 <symbol id="i-dadu" viewBox="0 0 24 24"><path d="M6 3h12a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zm2 3.500a1.700 1.700 0 1 0 0 3.400 1.700 1.700 0 0 0 0-3.400zm8 7.600a1.700 1.700 0 1 0 0 3.400 1.700 1.700 0 0 0 0-3.400zm-4-3.800a1.700 1.700 0 1 0 0 3.400 1.700 1.700 0 0 0 0-3.400z"/></symbol>
 <symbol id="i-lanjut" viewBox="0 0 24 24"><path d="M7 4.500v15a1 1 0 0 0 1.500.900l12-7.500a1 1 0 0 0 0-1.800l-12-7.500A1 1 0 0 0 7 4.500z"/></symbol>
-<symbol id="i-topi" viewBox="0 0 24 24"><path d="M12 3L1 9l11 6 9-4.900V17h2V9zM5 12.700V17c0 1.700 3.100 3 7 3s7-1.300 7-3v-4.300l-7 3.800z"/></symbol>
+<symbol id="i-latar" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M5 4h14a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3zm3 3.200a1.900 1.900 0 1 0 0 3.800 1.900 1.900 0 0 0 0-3.800zM4.500 16.700h15L14.600 9.600l-3.900 5.200-2-2.100z"/></symbol>
 </defs></svg>
 
 <div class="potret" aria-hidden="true"></div>
@@ -37,82 +37,66 @@
 <main id="home">
   <section class="poster">
     <h1 id="logo">SELOGO</h1>
-    <p>Kumpulkan empat kartu selogo sampai nilainya pas 41.</p>
   </section>
   <section class="setup papan">
-    <button class="ajak" data-do="practice" id="ajak" hidden><svg aria-hidden="true"><use href="#i-topi"/></svg><span>Baru pertama main?<small>Latihan 1 menit, langsung bisa</small></span></button>
-    <button class="ajak" type="button" id="resume" data-do="resume" hidden><svg aria-hidden="true"><use href="#i-lanjut"/></svg><span>Lanjutkan permainan tadi<small id="tadi"></small></span></button>
+    <div class="latar" id="latar" role="radiogroup" aria-label="Latar"></div>
+    <button class="ajak" type="button" id="resume" data-do="resume" hidden><svg aria-hidden="true"><use href="#i-lanjut"/></svg><span>Lanjutkan permainan</span></button>
     <div class="seg" role="group" aria-label="Cara bermain" id="tabs"><button data-do="tab" data-v="net" id="t-net">Online</button><button data-do="tab" data-v="bot" id="t-bot">Lawan bot</button><button data-do="tab" data-v="local" id="t-local">Satu layar</button></div>
 
     <form class="pane" id="p-net">
       <div class="undangan khusus"><p>Kamu diundang ke ruang</p><strong id="undkode"></strong></div>
-      <div class="field"><label for="myname">Nama dan avatarmu</label><div class="nama"><button type="button" class="ganti" id="wajahku" data-do="face" aria-label="Pilih avatar"></button><input id="myname" maxlength="14" autocomplete="nickname" autocapitalize="words" enterkeyhint="done" placeholder="Nama di meja"></div></div>
+      <div class="field"><div class="nama"><button type="button" class="ganti" id="wajahku" data-do="face" aria-label="Pilih avatar"></button><input id="myname" aria-label="Namamu" maxlength="14" autocomplete="nickname" autocapitalize="words" enterkeyhint="done" placeholder="Namamu"></div></div>
       <button class="btn big khusus" type="button" data-do="join" id="ikut">Gabung sekarang</button>
       <button class="btn big biasa" type="button" data-do="mkroom" id="mk">Buat ruang baru</button>
-      <div class="or biasa">atau gabung ke teman</div>
+      <div class="or biasa">atau</div>
       <div class="join biasa"><input id="code" aria-label="Kode ruang" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" placeholder="KODE"><button class="btn teal" type="button" data-do="join" id="jo">Gabung</button></div>
       <p class="err" id="neterr" role="alert" hidden></p>
-      <p class="hint biasa" id="nethint">2 sampai 4 orang, masing-masing di HP atau laptop sendiri.</p>
-      <button class="link khusus" type="button" data-do="uninvite">Bukan ini, buat ruang sendiri</button>
+      <p class="hint tutup" id="nethint" hidden></p>
+      <button class="link khusus" type="button" data-do="uninvite">Buat ruang sendiri</button>
     </form>
 
     <form class="pane" id="p-bot" hidden>
-      <div class="field"><label for="namaku">Nama dan avatarmu</label><div class="nama"><button type="button" class="ganti" id="wajahbot" data-do="face" aria-label="Pilih avatar"></button><input id="namaku" maxlength="14" autocomplete="nickname" autocapitalize="words" enterkeyhint="done" placeholder="Nama di meja"></div></div>
+      <div class="field"><div class="nama"><button type="button" class="ganti" id="wajahbot" data-do="face" aria-label="Pilih avatar"></button><input id="namaku" aria-label="Namamu" maxlength="14" autocomplete="nickname" autocapitalize="words" enterkeyhint="done" placeholder="Namamu"></div></div>
       <div id="set-bot" class="pane"></div>
       <div class="lekat"><button class="btn big" type="button" data-do="lawanbot" id="lawanbot">Main lawan bot</button></div>
     </form>
 
     <form class="pane" id="p-local" hidden>
-      <div class="field">Pemain di keempat sisi meja<small>Bergantian memegang perangkat ini. Kosongkan kursi yang tidak dipakai, ketuk wajahnya untuk memilih avatar.</small><div class="names" id="names"></div></div>
-      <label class="check" for="isibot"><span>Isi kursi kosong dengan bot<small id="isiket"></small></span><input type="checkbox" id="isibot"></label>
+      <div class="field">Pemain<div class="names" id="names"></div></div>
+      <label class="check" for="isibot"><span>Isi kursi kosong dengan bot</span><input type="checkbox" id="isibot"></label>
       <div id="set-local" class="pane"></div>
       <div class="lekat"><p class="err" id="locerr" role="alert" hidden></p><button class="btn big" type="button" data-do="golocal" id="golocal">Mulai main</button></div>
     </form>
-    <div class="foot"><button class="link" data-do="practice" id="ulang">Latihan</button><button class="link" data-do="rules">Cara main</button><button class="link" data-do="menu">Setelan</button><button class="link" data-do="install" id="pasang" hidden>Pasang di HP</button><claude-people></claude-people><claude-share></claude-share></div>
+    <div class="foot"><button class="link" data-do="practice">Latihan</button><button class="link" data-do="rules">Cara main</button><button class="link" data-do="menu">Setelan</button><button class="link" data-do="install" id="pasang" hidden>Pasang di HP</button><claude-people></claude-people><claude-share></claude-share></div>
   </section>
 </main>
 
 <main id="lobby" hidden></main>
 
 <main id="game" hidden>
-  <header class="top"><span class="brand" id="brand" aria-hidden="true"></span><span class="chips" id="meta"></span><button id="b-suara" data-do="mute"></button><button id="b-info" data-do="info" aria-label="Skor"><svg aria-hidden="true"><use href="#i-skor"/></svg><span>Skor</span></button><button data-do="menu" aria-label="Menu"><svg aria-hidden="true"><use href="#i-menu"/></svg><span>Menu</span></button></header>
-  <div class="play"><div class="stage" id="stage"></div><section class="me" id="me" aria-label="Kartumu"></section><div class="celoteh" id="celoteh" role="group" aria-label="Celetukan" hidden></div><div class="result" id="result" hidden></div></div>
-  <aside id="aside" aria-label="Papan skor dan riwayat"></aside>
+  <header class="top"><span class="brand" id="brand" aria-hidden="true"></span><span class="chips" id="meta"></span><button id="b-suara" data-do="mute"></button><button id="b-latar" data-do="latar" aria-label="Ganti latar"><svg aria-hidden="true"><use href="#i-latar"/></svg></button><button id="b-info" data-do="info" aria-label="Skor" hidden><svg aria-hidden="true"><use href="#i-skor"/></svg><span>Skor</span></button><button data-do="menu" aria-label="Menu"><svg aria-hidden="true"><use href="#i-menu"/></svg><span>Menu</span></button></header>
+  <div class="play"><div class="stage" id="stage"></div><section class="me" id="me" aria-label="Kartumu"></section><div class="result" id="result" hidden></div></div>
 </main>
 
 <dialog id="d-rules" class="papan"><div>
   <div class="row"><h2>Cara main</h2><button class="btn alt" data-do="close">Tutup</button></div>
-  <p class="lead">Susun 4 kartu di tangan sampai nilainya pas 41. Begitu tercapai, kamu langsung menang.</p>
+  <p class="lead">Kumpulkan 4 kartu yang nilainya pas 41.</p>
   <section class="ex"><div id="ex"></div><p id="exsum"></p></section>
-  <div><h3>Nilai kartu</h3><p>2 sampai 10 sesuai angkanya. J, Q, K bernilai 10. As bernilai 11. Logo yang berbeda jadi minus, dan game memilih logo plus yang paling menguntungkanmu.</p></div>
-  <div><h3>Giliran</h3><ul>
-    <li>Pemain pertama diundi, lalu giliran berjalan searah jarum jam. Di sesi berikutnya, pemenang sesi sebelumnya jalan duluan.</li>
-    <li>Ambil 1 kartu dari tumpukan tertutup, atau kartu teratas di tumpukan terbuka. Lalu buang 1 kartu ke tumpukan terbuka. Kartunya juga bisa ditarik ke meja.</li>
-    <li>Kartu 2, 3, dan 4 tidak bisa diambil dari tumpukan terbuka.</li>
-    <li>Setelah skill, kalau kartumu jadi 5, buang 1 lagi. Kalau yang dibuang punya skill, skill itu juga aktif.</li></ul></div>
-  <h3>Kartu bersegel emas punya skill</h3>
+  <ul><li>As 11. J, Q, K 10. Lainnya sesuai angka.</li><li>Logo yang berbeda jadi minus.</li><li>Tiap giliran: ambil 1 kartu, lalu buang 1.</li><li>Kartu 2, 3, dan 4 tidak bisa diambil dari tumpukan terbuka.</li><li>Tumpukan tertutup habis: skor tertinggi menang.</li><li>Maks 31: kejar pas 31. Lewat dari 31 turun ke peringkat bawah.</li></ul>
   <div class="rules">
-    <article><div id="r2"></div><div><h4>Buang kartu 2</h4><p>Lihat tumpukan terbuka dan ambil 1 kartu dari sana, selain 2, 3, dan 4.</p></div></article>
-    <article><div id="r3"></div><div><h4>Buang kartu 3</h4><p>Tunjuk lawan dan ambil 1 kartunya tanpa melihat. Setelah dilihat, pilih Accept: kartu jadi milikmu dan lawan mengambil ganti dari tumpukan tertutup. Atau Ignore: kartu dikembalikan dan kamu yang mengambil dari tumpukan tertutup.</p></div></article>
-    <article><div id="rA"></div><div><h4>Punya 2 As</h4><p>Pasif ini wajib dan langsung aktif, juga di luar giliran. Buang 1 As, tunjuk lawan, lihat semua kartunya, lalu Accept 1 kartu atau Ignore.</p></div></article>
+    <article><div id="r2"></div><div><h4>Buang 2</h4><p>Ambil 1 kartu dari tumpukan terbuka.</p></div></article>
+    <article><div id="r3"></div><div><h4>Buang 3</h4><p>Ambil 1 kartu lawan tanpa melihat. Pilih Ambil atau Abaikan. Yang tidak dapat kartu itu mengambil dari tumpukan tertutup.</p></div></article>
+    <article><div id="rA"></div><div><h4>Punya 2 As</h4><p>Wajib buang 1 As. Lihat semua kartu satu lawan, lalu Ambil atau Abaikan.</p></div></article>
   </div>
-  <div><h3>Akhir sesi</h3><p>Kalau tumpukan tertutup habis sebelum ada yang menang, skor semua pemain dibandingkan dan yang tertinggi menang.</p></div>
-  <div class="laptop"><h3>Pintasan papan ketik</h3><p><kbd>T</kbd> ambil tertutup, <kbd>B</kbd> ambil terbuka, <kbd>1</kbd> sampai <kbd>5</kbd> pilih kartu, <kbd>Enter</kbd> buang atau setuju, <kbd>A</kbd> Accept, <kbd>I</kbd> Ignore, <kbd>L</kbd> lewati.</p></div>
-  <div><h3>Mode Maks 31</h3><p>Cara mainnya sama, tetapi yang dikejar pas 31. Skor di atas 31 jatuh ke peringkat bawah, makin tinggi makin bawah.</p></div>
 </div></dialog>
 <dialog id="d-menu" class="papan"><div><div class="row"><h2>Setelan</h2><button class="btn alt" data-do="close">Tutup</button></div>
-  <div class="dua"><label class="field" for="vol">Efek suara<input type="range" id="vol" min="0" max="100" step="5"></label>
-  <label class="field" for="mus">Musik<input type="range" id="mus" min="0" max="100" step="5"></label></div>
-  <label class="check" for="bantu"><span>Bantuan hitung<small>Tampilkan perkiraan skor di tiap kartu dan pilihan.</small></span><input type="checkbox" id="bantu"></label>
-  <label class="check" for="cepat"><span>Animasi cepat<small>Kartu dan kamera bergerak hampir dua kali lebih cepat.</small></span><input type="checkbox" id="cepat"></label>
-  <label class="check" for="calm"><span>Kurangi efek gerak<small>Tanpa kartu terbang, goyangan, dan hujan kertas.</small></span><input type="checkbox" id="calm"></label>
-  <label class="check" for="flat"><span>Tampilan ringan<small>Meja 2D untuk HP lama atau hemat baterai.</small></span><input type="checkbox" id="flat"></label>
-  <label class="check" for="penuh" id="l-penuh" hidden><span>Layar penuh<small>Sembunyikan bilah browser.</small></span><input type="checkbox" id="penuh"></label>
+  <label class="field" for="vol">Efek suara<input type="range" id="vol" min="0" max="100" step="5"></label>
+  <label class="field" for="mus">Musik<input type="range" id="mus" min="0" max="100" step="5"></label>
   <div class="acts"><button class="btn alt" data-do="rules">Cara main</button><button class="btn alt" id="menuquit" data-do="quit">Keluar permainan</button></div></div></dialog>
 <dialog id="d-info" class="tulis"><div><div class="row"><h2>Skor</h2><button class="btn alt" data-do="close">Tutup</button></div><div class="info" id="info"></div></div></dialog>
 <dialog id="d-quit" class="papan"><div><h2>Keluar?</h2><p id="quitmsg"></p><div class="acts" id="quitacts"></div></div></dialog>
 <dialog id="d-avatar" class="papan" aria-label="Pilih avatar"><div class="cermin-isi"><div id="tampil" aria-live="polite"></div><div class="galeri" id="galeri" role="radiogroup" aria-label="Avatar"></div><div class="acts"><button class="btn big" data-do="close">Pakai ini</button><button class="btn alt" data-do="acak"><svg aria-hidden="true"><use href="#i-dadu"/></svg>Acak</button></div></div></dialog>
-<dialog id="d-qr" class="papan"><div class="qrbesar"><h2>Pindai untuk gabung</h2><div id="qrisi"></div><p id="qralamat"></p><button class="btn alt" data-do="close">Tutup</button></div></dialog>
+<dialog id="d-qr" class="papan"><div class="qrbesar"><h2>Pindai untuk gabung</h2><div id="qrisi"></div><button class="btn alt" data-do="close">Tutup</button></div></dialog>
 <div id="sinyal" role="status" hidden>Menyambung ulang</div>
 <div id="toast" role="status" hidden></div>
 <div id="kabar" aria-live="polite"></div>

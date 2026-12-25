@@ -22,7 +22,8 @@ Aturan main ada di `engine.js`, cara bot berpikir ada di `bot.js`. Keduanya dipa
 | `index.html`, `style.css`, `*.woff2` | Halaman, gaya, dan huruf |
 | `art.js` | Kartu, logo, dan ikon sebagai SVG, serta daftar avatar |
 | `tokoh.js`, `wajah-*.webp` | Delapan avatar 3D dan foto wajahnya |
-| `world.js`, `scene.js` | Dunia 3D: benda, cahaya, kamera, dan animasi |
+| `world.js`, `scene.js` | Dunia 3D: empat latar, benda, cahaya, kamera, dan animasi |
+| `potret-*.webp` | Foto beranda tiap latar, tampil sebelum dunia 3D siap |
 | `sound.js` | Musik dan efek suara |
 | `qr.js` | Pembuat kode QR undangan |
 | `three.js` | Pustaka 3D (r187, lisensi MIT) |
