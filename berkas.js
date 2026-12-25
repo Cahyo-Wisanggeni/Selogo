@@ -14,13 +14,15 @@ function file(name) {
   if (had && had.at === at) return had;
   const f = pack(name, fs.readFileSync(full)); f.at = at; shelf.set(name, f); return f;
 }
+// Kalau kode gagal dimuat (misalnya server sedang berganti versi), halaman dimuat ulang sebentar lagi, paling banyak lima kali.
+const ULANG = "function ulang(){try{var n=+sessionStorage.ulang||0;if(n<5){sessionStorage.ulang=n+1;clearTimeout(ulang.t);ulang.t=setTimeout(function(){location.reload()},1200)}}catch(e){}}addEventListener('load',function(){setTimeout(function(){if(!ulang.t)try{sessionStorage.removeItem('ulang')}catch(e){}},0)})";
 // Satu nomor versi untuk semua berkas. Berkas dengan ?v=versi boleh disimpan browser selamanya.
 const version = () => sha(FILES.map(f => file(f).tag).join());
 const versioned = f => /\.(js|css)$|^wajah-/.test(f);
 function page(set = {}, asal = '') { // set = tambahan untuk window, misalnya jenis sambungan; asal = https://alamat-game, untuk kartu pratinjau di WhatsApp dan lainnya
   const v = version(), og = Object.entries({ type: 'website', title: 'SELOGO: kartu 41 bareng teman', description: 'Main bareng dari HP masing-masing, atau lawan bot. Gratis, tanpa daftar, tinggal buka tautannya.', image: asal + '/bagikan.jpg', 'image:width': 1200, 'image:height': 630 }).map(([k, x]) => `<meta property="og:${k}" content="${x}">`).join('');
-  const head = `${og}<meta name="twitter:card" content="summary_large_image"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><script>${Object.entries({ SELOGO_SERVER: v, ...set }).map(([k, x]) => `window.${k}=${JSON.stringify(x)}`).join(';')}</script>`;
-  return pack('index.html', Buffer.from(file('index.html').raw.toString().replace('<!--server-->', head).replace(/(src|href)="([\w-]+\.(?:js|css))"/g, `$1="$2?v=${v}"`)));
+  const head = `${og}<meta name="twitter:card" content="summary_large_image"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><script>${Object.entries({ SELOGO_SERVER: v, ...set }).map(([k, x]) => `window.${k}=${JSON.stringify(x)}`).join(';')};${ULANG}</script>`;
+  return pack('index.html', Buffer.from(file('index.html').raw.toString().replace('<!--server-->', head).replace(/(src|href)="([\w-]+\.(?:js|css))"/g, `$1="$2?v=${v}" onerror="ulang()"`)));
 }
 // Pekerja layanan: game yang sudah pernah dibuka bisa dibuka lagi dan dimainkan satu perangkat tanpa internet.
 function worker() {

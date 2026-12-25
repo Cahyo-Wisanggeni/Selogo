@@ -27,7 +27,9 @@ export default {
 
 function berkas(req, name, url) {
   const f = Object.hasOwn(BERKAS, name) && BERKAS[name]; if (!f || req.method !== 'GET') return new Response('Tidak ada', { status: 404 });
-  const h = { 'content-type': f.type, etag: f.tag, 'cache-control': url.searchParams.get('v') === VERSI ? 'public, max-age=31536000, immutable' : 'no-cache', 'x-content-type-options': 'nosniff', 'referrer-policy': 'same-origin' };
+  // Beberapa detik setelah pemasangan, versi lama dan baru hidup berdampingan. Kode dari versi lain ditolak, lalu halaman memuat ulang sendiri (lihat berkas.js).
+  const v = url.searchParams.get('v'); if (v && v !== VERSI && /\.(js|css)$/.test(name)) return new Response('Versi lain', { status: 409, headers: { 'cache-control': 'no-store' } });
+  const h = { 'content-type': f.type, etag: f.tag, 'cache-control': v === VERSI ? 'public, max-age=31536000, immutable' : 'no-cache', 'x-content-type-options': 'nosniff', 'referrer-policy': 'same-origin' };
   if ((req.headers.get('if-none-match') || '').replace(/^W\//, '') === f.tag) return new Response(null, { status: 304, headers: h });
   if (name === 'index.html') return new Response(new TextDecoder().decode(f.data).replaceAll('__ASAL__', url.origin), { headers: h });
   if (!f.gz) return new Response(f.data, { headers: h });
