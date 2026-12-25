@@ -1,73 +1,90 @@
-# SELOGO
+<p align="center">
+  <a href="https://selogo.mainkartu.workers.dev"><img src="docs/sampul.webp" width="100%" alt="Sampul SELOGO: tiga pemain duduk mengelilingi meja kartu, di depan mereka terbuka As, K, Q, dan J waru"></a>
+</p>
 
-![Empat pemain SELOGO di meja kartu](bagikan.jpg)
+# SELOGO, kartu 41 dari HP masing-masing
 
-Game kartu 41 di browser untuk 1 sampai 4 orang. Bisa online dari HP masing-masing, sendirian lawan bot, atau bergantian di satu layar.
+Kumpulkan empat kartu selogo sampai nilainya pas 41. Buat ruang, kirim tautannya ke grup, dan semua duduk di meja yang sama walau rumahnya beda kota. Kalau grupnya lagi sepi, lawan bot.
 
-## Coba di komputer sendiri
+<p>
+  <a href="https://selogo.mainkartu.workers.dev"><img src="docs/tombol.webp" width="230" alt="Main sekarang"></a>
+</p>
 
-Butuh Node.js 18 ke atas, tanpa paket tambahan.
+Gratis dan tidak perlu daftar. Alamatnya [selogo.mainkartu.workers.dev](https://selogo.mainkartu.workers.dev).
+
+<p><a href="docs/demo.mp4"><img src="docs/demo.webp" width="100%" alt="Rekaman permainan: Andi mengambil J hati, membuang kartu 3, mencuri Q hati dari Citra tanpa melihat, lalu menang pas 41"></a></p>
+
+Rekaman asli dari gamenya, hanya kocokannya dipilih yang cepat selesai. [Tonton lengkap dengan suaranya](docs/demo.mp4), 38 detik.
+
+## Aturannya
+
+Kamu pegang empat kartu. Tiap giliran ambil satu, lalu buang satu. Kartu yang logonya sama dijumlahkan, sisanya jadi pengurang. Yang pertama pas 41 menang.
+
+<p><img src="docs/tangan.webp" width="100%" alt="Dua contoh tangan. As, K, Q, dan 10 hati bernilai 41 dan menang. K, Q, dan 9 waru dengan 6 wajik bernilai 23, masih jauh."></p>
+
+As bernilai 11. J, Q, dan K bernilai 10. Kartu lain sesuai angkanya. Kalau dihitung, jalan ke 41 cuma satu: As ditambah tiga kartu bernilai 10, semuanya selogo. Dari situ namanya.
+
+Lalu ada tiga kartu yang bikin ribut.
+
+<table>
+  <tr>
+    <td width="118"><img src="docs/skill-2.webp" width="100" alt="Kartu 2 keriting di depan kartu buangan"></td>
+    <td><b>Buang 2: korek buangan.</b><br>Buka tumpukan terbuka dan ambil satu kartu yang kamu mau. Sayang kan, As yang tadi dibuang Citra. Hanya 2, 3, dan 4 yang tidak boleh diambil.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/skill-3.webp" width="100" alt="Kartu 3 hati di depan kartu tertutup"></td>
+    <td><b>Buang 3: ambil kartu orang.</b><br>Tunjuk lawan, tarik satu kartunya tanpa melihat. Kalau cocok, simpan. Kalau tidak, kembalikan dan ambil dari tumpukan tertutup.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/skill-as.webp" width="100" alt="As waru dan As wajik"></td>
+    <td><b>Dapat dua As: wajib buang satu.</b><br>Gantinya lumayan. Kamu melihat semua kartu satu lawan dan boleh mengambil salah satunya, bahkan saat bukan giliranmu.</td>
+  </tr>
+</table>
+
+Kalau tumpukan tertutup habis duluan, skor tertinggi yang menang. Sudah bosan 41? Ganti ke **Maks 31**: kejar pas 31, dan yang kelewatan langsung melorot ke bawah.
+
+## Tiga cara main
+
+<p><img src="docs/layar.webp" width="100%" alt="Tiga layar HP: ruang online dengan kode dan QR, permainan lawan tiga bot, dan mode satu layar yang meminta HP diserahkan ke pemain berikutnya"></p>
+
+**Online.** Sampai empat orang, masuk lewat tautan, kode, atau QR. Sinyal putus sebentar tidak masalah, kursimu tetap disimpan.
+
+**Lawan bot.** Ada Santai, Biasa, dan Jago. Yang Jago mengingat semua kartu buangan dan menang sekitar 7 dari 10 permainan melawan Biasa.
+
+**Satu layar.** Satu HP dioper keliling meja. Kursi yang kosong boleh diisi bot.
+
+## Pilih wajahmu
+
+<p><img src="docs/tokoh.webp" width="100%" alt="Delapan avatar: Nadin, Kirana, Bagas, Luna, Raka, Dito, Kiki, dan Tama"></p>
+
+Raka janggutnya lebat, strateginya lebih lebat. Kiki cepolnya dua, peluangnya juga dua. Sisanya kenalan sendiri di layar pilih avatar.
+
+## Di balik mejanya
+
+Game ini tidak punya berkas model 3D maupun berkas suara. Delapan tokoh tadi dibentuk dari rumus di browsermu (`web/tokoh.js`, 28 KB). Musik dan efek suaranya dibunyikan nada demi nada saat dimainkan (`web/sound.js`, 8 KB). Semua kartunya juga digambar dari kode.
+
+Tidak ada framework dan tidak ada paket npm. Satu-satunya pustaka adalah three.js, dan itu sudah ikut di repo.
+
+Membuka DevTools untuk mengintip kartu lawan percuma, karena server memang tidak pernah mengirimnya. Bot juga diperlakukan sama: ia hanya menerima kartu yang terlihat dari kursinya.
+
+HP lama tetap bisa ikut. Kalau meja 3D terasa berat, gamenya pindah sendiri ke meja 2D.
+
+## Jalankan sendiri
+
+Butuh Node.js 18 ke atas. Tidak perlu `npm install`.
 
 ```bash
+git clone https://github.com/Cahyo-Wisanggeni/Selogo.git
+cd Selogo
 node server.js
 ```
 
-Buka alamat pertama yang muncul. Teman di Wi-Fi yang sama cukup memindai kode QR di layarmu dengan kamera HP.
+Buka alamat yang muncul. Teman di Wi-Fi yang sama tinggal memindai QR di layarmu.
 
-## Pasang di internet
+Sebelum mengubah aturan, jalankan `npm test`. Ia memainkan 2.000 permainan acak sampai selesai, termasuk yang pemainnya kabur di tengah jalan.
 
-**Cloudflare, langsung dari GitHub (disarankan).** Gratis, selalu menyala, dan tidak perlu terminal.
+- [Pasang di akunmu sendiri](docs/PASANG.md): Cloudflare gratis, Render, atau Docker
+- [Peta kode](docs/KODE.md): berkas mana mengurus apa
+- [Arah seni](docs/SENI.md): warna, bentuk, dan gerak
 
-1. Buka [dash.cloudflare.com](https://dash.cloudflare.com), lalu masuk ke Workers & Pages dan buat aplikasi baru.
-2. Pilih GitHub, lalu pilih repo ini. Pastikan nama proyeknya `selogo` dengan huruf kecil, dan perintah pemasangannya `npx wrangler deploy`.
-3. Klik Save and Deploy. Alamat gamenya berbentuk `https://selogo.<namamu>.workers.dev`.
-
-Setiap perubahan yang masuk ke cabang `main` terpasang sendiri.
-
-**Cloudflare lewat terminal.** Jalankan `npx wrangler deploy` di folder ini (Node.js 22.19 ke atas), lalu masuk ke akunmu saat diminta.
-
-**Render atau hosting Node.js lain.** Di Render pilih New, Blueprint. Pengaturannya sudah ada di `render.yaml`. Di paket gratisnya server tidur setelah 15 menit sepi: pembuka pertama menunggu sekitar semenit, dan ruang yang sedang jalan hilang. Hosting lain bisa memakai `Dockerfile` atau perintah `node server.js`.
-
-Setelah terpasang, periksa dengan `node test/daring.js https://alamat-game`. Di alamat https, game juga bisa dipasang di layar utama HP, dan mode lawan bot tetap jalan tanpa internet.
-
-## Bot
-
-Ada tiga tingkat: Santai, Biasa, dan Jago. Bot bisa dilawan sendirian, mengisi kursi kosong di ruang online, atau ikut di permainan satu layar. Bot hanya menerima kartu yang memang terlihat dari kursinya, sama seperti pemain lain. Kalau ruang penuh dan ada teman datang, satu bot mengalah.
-
-## Kalau ada yang putus atau keluar
-
-| Kejadian | Yang terjadi |
-| --- | --- |
-| Internet putus sebentar | Pemain masuk lagi sendiri ke kursinya |
-| Terputus lebih dari 20 detik | Pemain lain boleh melewati gilirannya. Setelah itu lewat sendiri sampai ia kembali |
-| Tersambung tapi diam | Bisa dicolek. Host boleh melewati setelah 1 menit, yang lain setelah 2 menit |
-| Satu orang keluar, sisanya masih 2 atau lebih (termasuk bot) | Kartunya dikocok kembali, permainan lanjut |
-| Datang saat permainan berjalan | Menunggu di ruang, ikut permainan berikutnya |
-
-## Yang perlu diketahui
-
-Ruang yang sepi 3 jam dihapus, dan tidak ada data pemain yang disimpan setelahnya. Khusus `server.js`: jalankan satu server saja, dan ruangnya ada di memori, jadi hilang kalau server dimatikan.
-
-## Isi folder
-
-| Berkas | Isi |
-| --- | --- |
-| `engine.js` | Aturan game: giliran, skill, skor, peringkat |
-| `bot.js` | Otak bot: dari yang terlihat di kursinya menjadi satu langkah |
-| `ruang.js` | Aturan ruang online. Kartu lawan tidak pernah dikirim ke pemain lain |
-| `server.js` | Server untuk Node.js |
-| `cloudflare/`, `wrangler.jsonc` | Server untuk Cloudflare Workers |
-| `berkas.js` | Berkas halaman untuk kedua server: kompresi, nomor versi, dan simpanan luring |
-| `app.js`, `net.js` | Alur permainan, layar, dan sambungan online |
-| `index.html`, `style.css`, `*.woff2` | Halaman, gaya, dan huruf |
-| `qr.js` | Pembuat kode QR undangan |
-| `art.js` | Kartu, logo, ikon (SVG), dan daftar avatar |
-| `tokoh.js`, `wajah-*.webp` | Delapan avatar: model 3D dan foto wajahnya |
-| `world.js`, `scene.js` | Dunia 3D: bentuk dan tekstur, lalu kamera, cahaya, dan animasi |
-| `sound.js` | Efek suara dan musik |
-| `three.js` | Pustaka 3D (r187, lisensi MIT) |
-| `SENI.md` | Arah seni: warna, bentuk, cahaya, gerak |
-| `LISENSI-PIHAK-LAIN.txt` | Lisensi three.js dan huruf |
-| `test/` | `npm test` untuk aturan, kocokan, bot, server, dan simulasi. `npm run balance` untuk keseimbangan |
-
-Mengubah aturan cukup di `engine.js`, dan cara bot bermain di `bot.js`. Kalau `three.js`, `world.js`, `tokoh.js`, atau `scene.js` gagal dimuat, game tetap jalan dengan meja 2D.
+three.js memakai lisensi MIT, huruf Lilita One, Figtree, dan Patrick Hand memakai OFL. Teksnya ada di [LISENSI-PIHAK-LAIN.txt](LISENSI-PIHAK-LAIN.txt).
