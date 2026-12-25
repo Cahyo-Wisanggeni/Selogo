@@ -1,10 +1,13 @@
 // Bot: langkahnya selalu sah, permainannya selalu selesai, tingkat yang lebih tinggi memang lebih kuat, dan tidak pernah memakai kartu yang seharusnya tidak terlihat.
 const A = require('assert'), B = require('../engine.js'), Bot = require('../bot.js');
+// Pengacak tetap: hasilnya selalu sama untuk kode yang sama, jadi uji ini tidak pernah gagal karena sial.
+const tetap = a => () => { a = a + 0x6d2b79f5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 function main(tingkat, mode, seed, n = tingkat.length) {
+  const acak = tetap(seed * 2654435761);
   let s = B.create({ mode, sessions: 1, seed: [seed, seed * 7 + 1, 99, 5], players: tingkat.map((bot, i) => ({ id: 'b' + i, name: 'B' + i, seat: B.seats(n)[i], look: i, bot })) }), k = 0; A.ok(B.valid(s));
   while (s.phase !== 'over') {
     const v = B.view(s, s.actor); for (const [p, h] of v.hands.entries()) if (p !== s.actor && !(s.phase === 'pick' && s.ctx.k === 'A' && s.ctx.to === p)) A.ok(h.every(c => c === ''), 'bot hanya boleh menerima kartu yang terlihat dari kursinya');
-    const a = Bot.langkah(v, s.actor, s.players[s.actor].bot), x = a && B.apply(s, { ...a, p: s.actor }); A.ok(x, `langkah tidak sah di ${s.phase}: ${JSON.stringify(a)}`); s = x; A.ok(++k < 2500, 'permainan bot tidak selesai');
+    const a = Bot.langkah(v, s.actor, s.players[s.actor].bot, acak), x = a && B.apply(s, { ...a, p: s.actor }); A.ok(x, `langkah tidak sah di ${s.phase}: ${JSON.stringify(a)}`); s = x; A.ok(++k < 2500, 'permainan bot tidak selesai');
   }
   return s;
 }
