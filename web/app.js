@@ -207,7 +207,7 @@ function home(msg) {
   kind = null; room = null; $('#lobby').innerHTML = ''; tab(set.tab, true); screen('home');
   const g = mem.get('local');
   $('#resume').hidden = !(B.valid(g) && g.phase !== 'over') || !!guest;
-  if (msg) toast(msg, 5000);
+  if (msg) toast(msg, 5000); else segar();
 }
 // Datang lewat tautan undangan: cukup isi nama lalu gabung.
 let guest = '';
@@ -656,6 +656,17 @@ function copy(t) { // clipboard modern hanya ada di alamat aman (https), jadi se
   (navigator.clipboard?.writeText(t) || Promise.reject()).then(() => true, old).then(ok => toast(ok ? 'Undangan disalin' : t, ok ? 2400 : 9000));
 }
 const voice = () => { const b = $('#b-suara'); b.innerHTML = ico(set.bisu ? 'i-bisu' : 'i-suara'); b.classList.toggle('mati', set.bisu); b.setAttribute('aria-label', set.bisu ? 'Nyalakan suara' : 'Matikan suara'); sound.volume(set.bisu ? 0 : set.vol, set.bisu ? 0 : set.mus); };
+// Halaman yang dibiarkan terbuka di HP tetap mendapat versi terbaru. Hanya diganti saat di beranda, jadi tidak ada permainan yang terputus.
+let dicek = -1e5;
+async function segar() {
+  const luang = () => where === 'home' && !document.hidden && !$('dialog[open]') && !document.activeElement?.matches?.('input');
+  if (!window.SELOGO_SERVER || !luang() || performance.now() - dicek < 15e3) return; dicek = performance.now();
+  try {
+    const v = (await (await fetch('./?cek=' + Date.now(), { cache: 'no-store' })).text()).match(/SELOGO_SERVER="([\w-]+)"/)?.[1];
+    if (v && v !== window.SELOGO_SERVER && luang() && sessionStorage.segar !== v) { sessionStorage.segar = v; location.reload(); } // sekali saja per versi
+  } catch { /* sedang luring: lain kali */ }
+}
+document.addEventListener('visibilitychange', () => segar());
 // Layar HP tidak padam selama di ruang atau di meja.
 let lamp = null;
 async function awake(on) { if ((document.permissionsPolicy || document.featurePolicy)?.allowsFeature?.('screen-wake-lock') === false) return; try { if (!on) { const l = lamp; lamp = null; await l?.release(); } else if (!lamp && !document.hidden) { lamp = await navigator.wakeLock?.request('screen'); lamp?.addEventListener('release', () => { lamp = null; }); } } catch { /* tidak didukung atau ditolak */ } }
@@ -765,7 +776,7 @@ function boot(d) {
   // Simpanan luring dibuat paling akhir, supaya tidak berebut jaringan dengan halaman yang sedang dibuka.
   // Tanpa server sendiri: cek sejak awal apakah mode online tersedia, supaya tidak baru ketahuan setelah tombol ditekan.
   if (!window.SELOGO_SERVER) getNet().catch(e => { $('#nethint').textContent = e.say; $('#nethint').hidden = false; if (!guest && where === 'home' && set.tab === 'net') tab('bot'); });
-  requestAnimationFrame(() => setTimeout(async () => { await build(); if (window.SELOGO_SERVER && 'serviceWorker' in navigator) setTimeout(() => navigator.serviceWorker.register('sw.js').catch(() => {}), 1500); }, 60));
+  requestAnimationFrame(() => setTimeout(async () => { await build(); if (window.SELOGO_SERVER && 'serviceWorker' in navigator) setTimeout(() => navigator.serviceWorker.register('sw.js').catch(() => {}), 1500); setTimeout(segar, 4000); }, 60));
 }
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); asked = e; $('#pasang').hidden = false; });
 addEventListener('hashchange', () => { if (linked() && where === 'home') { invited(linked()); pose(300); } });

@@ -74,7 +74,7 @@
     const folks = [];
     function folk(i) {
       let f = folks.find(x => x.i === i); if (f) return f;
-      f = { ...W.person(i, mat), seat: 0, on: false, size: 0, cards: [], reveal: false, mood: 'idle', until: 0, blink: 1 + i % 4, look: v3(), eye: v3(0, .3, 0), glance: 0, hold: null, dance: 0, yaw: 0 };
+      f = { ...W.person(i, mat), seat: 0, on: false, size: 0, cards: [], reveal: false, mood: 'idle', until: 0, blink: 1 + i % 4, look: v3(), eye: v3(0, .3, 0), glance: 0, hold: null, dance: 0, riang: 0, yaw: 0 };
       f.fan = new T.Group(); f.fan.position.set(0, .69, .62); f.fan.rotation.set(-.62, 0, 0, 'YXZ'); f.root.add(f.fan);
       f.rest = [v3(-.1, .672, .6), v3(.11, .664, .585)]; f.hand = f.rest.map(x => x.clone()); f.root.scale.setScalar(.001); f.root.visible = false; world.add(f.root);
       folks.push(f); sit(f, folks.length % 4); return f;
@@ -124,9 +124,9 @@
       home: { pitch: .19, D: 5.4, t: [0, .22, -.1], pts: [[-1.72, -.28, 0], [1.72, -.28, 0], [0, 1.12, -1.2], [0, -.34, 1.1]] },
       lobby: { pitch: .46, D: 5.6, t: [0, .1, 0], pts: [[-1.72, -.1, 0], [1.72, -.1, 0], [0, 1.02, -1.2], [0, -.2, 1.12]] },
       play: { pitch: .93, D: 5.3, t: [0, .05, 0], low: .66, pts: [[-1.09, 0, 1.06], [1.09, 0, 1.06], [-1.6, .5, 0], [1.6, .5, 0], [0, 1.06, -1.3]], slim: [[-1.07, 0, 1.06], [1.07, 0, 1.06], [-1.5, .5, 0], [1.5, .5, 0], [0, 1.04, -1.3]] },
-      win: { pitch: .2, D: 3.6, t: [0, .5, 0], pts: [[-1.02, -.5, 0], [1.02, -.5, 0], [0, 1.4, 0]], slim: [[-.72, -.12, 0], [.72, -.12, 0], [0, 1.36, 0]] },
-    };
-    SHOT.cermin = { ...SHOT.win, pitch: .16 }; // seperti bercermin: karakter yang sedang dipilih, dari dekat
+      win: { pitch: .2, D: 3.6, t: [0, .5, 0], pts: [[-.84, -.42, 0], [.84, -.42, 0], [0, 1.2, 0]], slim: [[-.55, .09, 0], [.55, .09, 0], [0, 1.12, 0]] },
+      cermin: { pitch: .16, D: 3.6, t: [0, .5, 0], pts: [[-1.02, -.5, 0], [1.02, -.5, 0], [0, 1.4, 0]], slim: [[-.72, -.12, 0], [.72, -.12, 0], [0, 1.36, 0]] },
+    }; // win: pemenang dari dekat. cermin: karakter yang sedang dipilih, lebih lapang karena ia melambai
     function solve({ name, rect, seat = 0 }) {
       const s = SHOT[name], win = name === 'win' || name === 'cermin', cp = Math.cos(s.pitch), sp = Math.sin(s.pitch); let x0 = 9, x1 = -9, y0 = 9, y1 = -9;
       for (const p of s.slim && (win ? rect.h < 420 : rect.w < rect.h * .95) ? s.slim : s.pts) { const x = p[0] - s.t[0], y = p[1] - s.t[1], z = p[2] - s.t[2], d = s.D - (y * sp + z * cp), a = x / d, b = (y * cp - z * sp) / d; x0 = Math.min(x0, a); x1 = Math.max(x1, a); y0 = Math.min(y0, b); y1 = Math.max(y1, b); }
@@ -260,7 +260,7 @@
         await Promise.all(all); focus = null;
       },
       async cheer(seat, rect) { const f = at(seat); api.turn(null); folks.forEach(g => { if (g.on) { mood(g, g === f ? 'win' : 'bust', 0); g.dance = g === f ? 1 : 0; } }); if (!f) return; if (rect) view({ name: 'win', rect, seat }, 1000); if (!quiet) { bits.t = 0; bits.at.copy(f.home); bits.m.visible = true; } stir(900); await nap(900); },
-      calmDown() { folks.forEach(f => { f.dance = 0; mood(f, 'idle', 0); f.root.position.copy(f.home); f.torso.rotation.z = 0; f.reveal = false; }); bits.m.visible = false; bits.t = -1; },
+      calmDown() { folks.forEach(f => { f.dance = f.riang = 0; mood(f, 'idle', 0); f.hand.forEach((h, i) => h.copy(f.rest[i])); f.reveal = false; }); bits.m.visible = false; bits.t = -1; },
       calm(b) { quiet = b; if (b) flush(); stir(300); wake(); },
       size() { const b = canvas.getBoundingClientRect(); if (!b.width) return; cw = b.width; ch = b.height; R.setPixelRatio(dpr); R.setSize(cw, ch, false); if (shot) Object.assign(V, solve(shot), { az: V.az }); rev++; stir(200); wake(); },
       again() { if (shot) Object.assign(V, solve(shot)); rev++; stir(100); },
@@ -295,10 +295,11 @@
       // tatapan: ikuti kartu yang bergerak, kalau sepi lirik kamera, tumpukan, atau tetangga
       if (focus) focus.getWorldPosition(g1); else { if (t > f.glance) { f.glance = t + 1.6 + (Math.sin(t * 91 + i * 13) + 1) * 1.7; const k = Math.floor((Math.sin(t * 57 + i * 7) + 1) * 2.5); f.eye.copy([cam.position, v3(0, .1, 0), (folks.find(g => g.on && g !== f) || f).home.clone().setY(.4), cam.position, f.home.clone().multiplyScalar(.55).setY(.15)][k]); } g1.copy(f.eye); if (shot?.name === 'win' && f.dance) g1.copy(cam.position); }
       if (shot?.name === 'cermin') g1.lerp(cam.position, .88); else if (shot?.name === 'play') g1.lerp(cam.position, focus ? .18 : .4); f.look.lerp(g1, slow); g2.copy(f.look); f.root.worldToLocal(g2).sub(f.head.position); const yaw = clamp(Math.atan2(g2.x, g2.z), -.95, .95), pit = clamp(-Math.atan2(g2.y - .36, Math.hypot(g2.x, g2.z)), -.62, .34);
-      f.head.rotation.set(pit * .8 + (f.mood === 'bust' ? .22 : 0), yaw, Math.sin(t * .9 + i) * .02 + (f.mood === 'bust' ? .08 : 0), 'YXZ');
+      f.riang += ((f.dance ? 1 : 0) - f.riang) * slow; const toleh = Math.sin(t * 3.3) * f.riang; // selebrasi: menoleh ke kanan dan ke kiri
+      f.head.rotation.set(pit * .8 + (f.mood === 'bust' ? .22 : 0), yaw + toleh * .42, Math.sin(t * .9 + i) * .02 - toleh * .06 + (f.mood === 'bust' ? .08 : 0), 'YXZ');
       f.blink -= dt; if (f.blink < -.11) f.blink = 1.8 + (Math.sin(t * 31 + i * 5) + 1) * 1.8; f.eyes.scale.set(1, f.blink < 0 ? .12 : f.mood === 'oh' ? 1.28 : 1, 1);
       for (const b of f.brows) { const s = b.userData.s, m = f.mood; b.position.y += (b.userData.y + (m === 'oh' ? .022 : m === 'win' ? .012 : 0) - b.position.y) * slow; b.rotation.z += ((m === 'bust' || m === 'oh' ? -.38 * s : 0) - b.rotation.z) * slow; }
-      if (f.dance) { const k = t * 7.2; f.root.position.y = FLOOR + Math.abs(Math.sin(k)) * .15; f.torso.rotation.z = Math.sin(k) * .12; for (const h of [0, 1]) { const s = h ? 1 : -1; f.hand[h].lerp(g2.set(s * (.51 + Math.sin(k * 2) * .04), 1.42 + Math.sin(k + h * 2) * .1, .12), slow); } }
+      if (f.dance) { f.hand[0].lerp(f.rest[0], slow); f.hand[1].lerp(f.rest[1], slow); } // menang: badan dan tangan diam, hanya kepalanya yang menoleh
       const rel = near(phi(f.seat), V.az), yw = shot?.name === 'play' && Math.abs(rel) < 2.4 ? clamp(rel, -1, 1) * .5 : 0; f.yaw += (yw - f.yaw) * slow; f.fan.rotation.y = f.yaw; f.fan.visible = !f.dance;
       const sp = 1 - Math.exp(-dt * 13), n = f.cards.length; f.cards.forEach((m, k) => { const s = slot(f, k, n); m.position.lerp(s.p, sp); m.quaternion.slerp(s.q, sp); });
       if (f.hold) { g2.copy(f.hold.position); f.root.worldToLocal(g2); g2.y -= .02; g2.z -= .1; f.hand[0].copy(g2); }

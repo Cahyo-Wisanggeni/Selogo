@@ -31,7 +31,7 @@ Warna antarmukanya ada di `:root[data-latar]` (`web/style.css`), warna dunia, ca
 | Papan | Satu warna, bersudut bulat, bayangan lembut, tanpa bingkai |
 | Kata | Sesedikit mungkin: giliran siapa, skor, dan tombolnya. Kalau gambar sudah menjelaskan, tidak perlu ditulis |
 | Huruf | Titan One untuk judul dan angka besar, Fredoka untuk teks. Semuanya putih dengan outline gelap, termasuk ikon. Tebalnya mengikuti ukuran huruf (`--tebal`), warnanya mengikuti latar (`--tepi`) dan cokelat di atas kuning. Angka dan logo di kartu ikut beroutline |
-| Gerak | Tangan karet yang bisa melar, kartu terasa berbobot, semua kembali diam. Efek besar hanya untuk skill dan kemenangan |
+| Gerak | Tangan karet yang bisa melar, kartu terasa berbobot, semua kembali diam. Efek besar hanya untuk skill dan kemenangan. Pemenang duduk tenang, hanya kepalanya yang menoleh ke kanan dan ke kiri |
 
 **Avatar.** Delapan tokoh memakai rangka dan gerakan yang sama. Resepnya di `web/tokoh.js`: rambut, kepala, dan badan ditulis sebagai gabungan bola, telur, dan batang yang dilebur halus, lalu dijadikan permukaan. Nama dan warna latarnya di `web/art.js`, jumlahnya di `engine.js` (`LOOKS`). Wajah kecilnya (`wajah-*.webp`) dipotret dari model 3D dengan `alat/wajah.js`, jadi harus dibuat ulang kalau modelnya berubah. Di layar pilih avatar, latarnya polos mengikuti warna tokohnya.
 

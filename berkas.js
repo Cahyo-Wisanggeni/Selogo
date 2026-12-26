@@ -30,10 +30,11 @@ function worker() {
   // Beberapa detik setelah pemasangan, sebagian server masih mengirim versi lama. Karena itu tiap berkas dicek dulu; kalau ada yang beda versi, dicoba lagi lain kali.
   return pack('sw.js', Buffer.from(`const V='selogo-${v}',F=${JSON.stringify(list)};
 const simpan=async(c,u)=>{const r=await fetch(u);if(!r.ok||(u.includes('?v=')&&!/immutable/.test(r.headers.get('cache-control')))||(u==='./'&&!(await r.clone().text()).includes('${v}')))throw Error(u);await c.put(u,r)};
+const cari=q=>caches.open(V).then(c=>c.match(q)).then(r=>r||caches.match(q)); // versi terbaru dulu, simpanan lama hanya cadangan
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>Promise.all(F.map(u=>simpan(c,u)))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).slice(0,-1).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin||u.pathname.startsWith('/api/'))return;
-if(e.request.mode==='navigate')e.respondWith(Promise.race([fetch(e.request),new Promise((_,n)=>setTimeout(n,3500))]).catch(()=>caches.match('./')));
-else e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)));});`));
+if(e.request.mode==='navigate')e.respondWith(Promise.race([fetch(e.request),new Promise((_,n)=>setTimeout(n,3500))]).catch(()=>cari('./')));
+else e.respondWith(cari(e.request).then(r=>r||fetch(e.request)));});`));
 }
 module.exports = { FILES, file, version, page, worker };
