@@ -310,7 +310,7 @@ function lobby(was) {
   if (from !== 'lobby' || !$('#lobby .room')) $('#lobby').innerHTML = '<div class="papan room"></div>';
   const can = navigator.share && window.SELOGO_SERVER;
   const html = `
-    <div class="kodeku"><div><h2>Kode ruang</h2><div class="codebig">${esc(r.code)}</div></div>${url ? `<button class="qr" data-do="qr" aria-label="Perbesar kode QR">${BK.qr.svg(url)}</button>` : ''}</div>
+    <div class="kodeku"><div><h2>Kode ruang</h2><div class="codebig" style="--e:${Math.max(3.2, [...r.code].reduce((t, c) => t + ({ W: 1.02, M: .88 }[c] || .74), .5)).toFixed(2)}">${esc(r.code)}</div></div>${url ? `<button class="qr" data-do="qr" aria-label="Perbesar kode QR">${BK.qr.svg(url)}</button>` : ''}</div>
     <div class="bagi"><button class="btn alt" data-do="share">${ico(can ? 'i-bagi' : 'i-copy')}${can ? 'Bagikan' : url ? 'Salin tautan' : 'Salin undangan'}</button>${url ? `<a class="btn kedua wa" href="https://wa.me/?text=${encodeURIComponent(invite())}" target="_blank" rel="noopener">${ico('i-omong')}WhatsApp</a>` : ''}</div>
     <div class="who">${[0, 1, 2, 3].map(i => (r.players[i] ? row(r.players[i], i) : atur ? `<button class="none" data-do="tambahbot" data-v="${i}">${ico('i-bot')}Tambah bot</button>` : '<div class="none"></div>')).join('')}</div>
     ${r.status === 'wait' ? '<p class="untung">Permainan sedang berjalan. Kamu ikut berikutnya.</p>' : boss ? (bots ? levels(r) : '') + settings(r) : '<p class="untung">Menunggu host memulai</p>'}

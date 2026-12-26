@@ -6,19 +6,19 @@ Pegangan supaya gambar, animasi, dan suara baru tetap satu keluarga.
 
 **Palet.** Satu resep dipakai di semua latar, jadi layarnya selalu serasi walau suasananya berjauhan:
 
-1. **Netral bernada latar.** Kertas, alas, garis, dan teks memakai warna latarnya dalam kadar sangat tipis. Tidak ada abu-abu atau krem yang berdiri sendiri.
-2. **Satu warna utama per latar** untuk yang sedang terpilih, judul, tombol kedua, tepi logo, taplak, dan punggung kartu.
-3. **Kuning madu hanya untuk aksi**: tombol yang harus ditekan dan pemain yang sedang giliran. Sama di semua latar.
+1. **Panel berwarna latar.** Panel, alas, dan garisnya satu keluarga dengan latarnya, cukup pekat supaya huruf putih dan outline-nya sama-sama terlihat. Tidak ada putih, abu-abu, atau krem yang berdiri sendiri.
+2. **Satu warna utama per latar** untuk yang sedang terpilih, tombol kedua, tepi logo, taplak, dan punggung kartu.
+3. **Kuning madu hanya untuk aksi**: tombol yang harus ditekan, pilihanmu, pemain yang sedang giliran, dan kemenangan. Sama di semua latar.
 4. **Merah hanya untuk galat** dan skor yang lewat batas.
 
 | Latar | Warna utama | Suasana | Yang langsung dikenali |
 | --- | --- | --- | --- |
-| Senja | Terakota `#a94e36` | Aprikot dan krem | Matahari besar dan siluet palem |
-| Malam | Nila `#7c67d0` | Ungu tua, lampu serba hangat, antarmuka gelap | Lampion, bianglala, warung |
-| Pantai | Biru laut `#246b97` | Biru muda, putih, dan pasir | Perahu layar, papan selancar, tikar bergaris |
-| Sawah | Hijau daun `#2f6a44` | Hijau lembut dan jerami | Terasering, padi, saung, gunung |
+| Senja | Terakota `#9a3e25` | Aprikot dan krem | Matahari besar dan siluet palem |
+| Malam | Nila `#8772dc` | Ungu tua, lampu serba hangat, antarmuka gelap | Lampion, bianglala, warung |
+| Pantai | Biru laut `#176595` | Biru muda, putih, dan pasir | Perahu layar, papan selancar, tikar bergaris |
+| Sawah | Hijau daun `#2b6e46` | Hijau lembut dan jerami | Terasering, padi, saung, gunung |
 
-Terang dan pekatnya disusun di ruang warna OKLCH, sehingga warna utama tiap latar sama kuatnya. Teks selalu punya kontras minimal 4,5 banding 1. Bidang luas dibuat redup, warna pekat disimpan untuk tokoh, kartu, dan tombol.
+Terang dan pekatnya disusun di ruang warna OKLCH, sehingga warna utama tiap latar sama kuatnya. Isi huruf dan outline-nya selalu berkontras minimal 4,5 banding 1. Bidang luas dibuat redup, warna pekat disimpan untuk tokoh, kartu, dan tombol.
 
 Warna antarmukanya ada di `:root[data-latar]` (`web/style.css`), warna dunia, cahaya, dan kabutnya di `SUASANA` (`web/world.js`), punggung kartu dan medalinya di `web/art.js`. Latar harus bisa dibedakan dari gambar sekecil perangko. Foto berandanya (`web/potret-*.webp`) tampil sebelum dunia 3D siap, jadi ikut diganti kalau latarnya berubah.
 
@@ -26,15 +26,15 @@ Warna antarmukanya ada di `:root[data-latar]` (`web/style.css`), warna dunia, ca
 | --- | --- |
 | Bentuk | Seperti tanah liat: gemuk, halus, tanpa sudut tajam, tanpa motif. Bahu lebar, kepala bulat, wajah sederhana (mata oval hitam, alis pendek tebal, pipi oranye). Tiap avatar dikenali dari rambut dan bajunya |
 | Tokoh | Kuning `#f7d766`, oranye `#ef8646`, biru `#566cd6`, biru langit `#8fcbff`, dan putih, selalu polos dan sama di semua latar |
-| Logo kartu | Waru hitam, hati merah, keriting hijau, wajik oranye. Empat warna supaya plus dan minus tidak tertukar |
+| Logo kartu | Waru biru tinta, hati merah, keriting hijau, wajik oranye. Empat warna supaya plus dan minus tidak tertukar |
 | Cahaya | Studio: isian terang dari segala arah dan satu lampu lembut dari kiri atas. Tanpa pemetaan nada, jadi warna tampil persis seperti yang dipilih. Lekukan jadi lebih pekat, bukan abu-abu |
-| Papan | Kertas polos bersudut bulat dengan bayangan lembut, tanpa bingkai |
+| Papan | Satu warna, bersudut bulat, bayangan lembut, tanpa bingkai |
 | Kata | Sesedikit mungkin: giliran siapa, skor, dan tombolnya. Kalau gambar sudah menjelaskan, tidak perlu ditulis |
-| Huruf | Lilita One untuk judul dan angka besar, Figtree untuk teks |
+| Huruf | Titan One untuk judul dan angka besar, Fredoka untuk teks. Semuanya putih dengan outline gelap, termasuk ikon. Tebalnya mengikuti ukuran huruf (`--tebal`), warnanya mengikuti latar (`--tepi`) dan cokelat di atas kuning. Angka dan logo di kartu ikut beroutline |
 | Gerak | Tangan karet yang bisa melar, kartu terasa berbobot, semua kembali diam. Efek besar hanya untuk skill dan kemenangan |
 
 **Avatar.** Delapan tokoh memakai rangka dan gerakan yang sama. Resepnya di `web/tokoh.js`: rambut, kepala, dan badan ditulis sebagai gabungan bola, telur, dan batang yang dilebur halus, lalu dijadikan permukaan. Nama dan warna latarnya di `web/art.js`, jumlahnya di `engine.js` (`LOOKS`). Wajah kecilnya (`wajah-*.webp`) dipotret dari model 3D dengan `alat/wajah.js`, jadi harus dibuat ulang kalau modelnya berubah. Di layar pilih avatar, latarnya polos mengikuti warna tokohnya.
 
 **Anggaran.** Sekitar 60 sampai 150 panggilan gambar dan 70 sampai 200 ribu segitiga per bingkai, termasuk bayangan. Kualitas turun sendiri kalau perangkat kewalahan: resolusi, lalu bayangan, lalu pindah ke meja 2D. Persiapan 3D dan pembentukan avatar dicicil supaya halaman tidak pernah membeku lebih dari sekitar sepertiga detik di HP lambat.
 
-**Asal bahan.** Semua gambar, model, tekstur, musik, dan efek suara dibuat dari kode di folder ini. Bagian dari pihak lain: three.js r187 (MIT) serta huruf Lilita One dan Figtree (SIL Open Font License 1.1). Teks lisensinya di `LISENSI-PIHAK-LAIN.txt`.
+**Asal bahan.** Semua gambar, model, tekstur, musik, dan efek suara dibuat dari kode di folder ini. Bagian dari pihak lain: three.js r187 (MIT) serta huruf Titan One, Fredoka, dan Lilita One (SIL Open Font License 1.1). Teks lisensinya di `LISENSI-PIHAK-LAIN.txt`.

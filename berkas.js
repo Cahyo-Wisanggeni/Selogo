@@ -3,7 +3,7 @@ const fs = require('fs'), path = require('path'), zlib = require('zlib'), { crea
 const TYPES = { html: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8', js: 'text/javascript; charset=utf-8', json: 'application/manifest+json', png: 'image/png', webp: 'image/webp', jpg: 'image/jpeg', woff2: 'font/woff2' };
 const WAJAH = Array.from({ length: require('./engine.js').LOOKS }, (_, i) => `wajah-${i}.webp`);
 const POTRET = ['malam', 'pantai', 'sawah'].flatMap(n => [`potret-${n}-lebar.webp`, `potret-${n}-tegak.webp`]);
-const FILES = ['index.html', 'style.css', 'engine.js', 'bot.js', 'art.js', 'sound.js', 'net.js', 'qr.js', 'app.js', 'three.js', 'world.js', 'tokoh.js', 'scene.js', 'manifest.json', 'icon-192.png', 'icon-512.png', 'potret-lebar.webp', 'potret-tegak.webp', ...POTRET, 'lilita.woff2', 'figtree.woff2', 'bagikan.jpg', ...WAJAH];
+const FILES = ['index.html', 'style.css', 'engine.js', 'bot.js', 'art.js', 'sound.js', 'net.js', 'qr.js', 'app.js', 'three.js', 'world.js', 'tokoh.js', 'scene.js', 'manifest.json', 'icon-192.png', 'icon-512.png', 'potret-lebar.webp', 'potret-tegak.webp', ...POTRET, 'titan.woff2', 'fredoka.woff2', 'bagikan.jpg', ...WAJAH];
 const BERSAMA = ['engine.js', 'bot.js']; // dipakai juga oleh server, jadi tinggal di folder utama; sisanya di web/
 const sha = b => createHash('sha1').update(b).digest('base64url').slice(0, 14);
 const pack = (name, raw) => ({ raw, gz: /\.(html|css|js|json)$/.test(name) ? zlib.gzipSync(raw, { level: 9 }) : null, tag: '"' + sha(raw) + '"', type: TYPES[name.split('.').pop()] });

@@ -21,21 +21,23 @@
     L: [62.1, 'M5.7 -8.4V-97.3Q5.7 -100.3 20.2 -100.3Q34.7 -100.3 34.7 -97.3V-27.3H56.7Q59.3 -27.3 60.3 -20.6Q60.7 -17.3 60.7 -13.9Q60.7 -10.4 60.3 -6.9Q59.1 0.0 56.6 0.0H12.6Q9.4 0.0 7.6 -2.6Q5.7 -5.1 5.7 -8.4Z'],
     G: [88.7, 'M60.0 -29.9 60.3 -49.3Q60.3 -51.3 64.4 -51.9Q68.6 -52.6 71.3 -52.6L76.9 -52.1Q82.3 -51.3 82.3 -49.1L81.7 -4.4Q78.9 -2.4 70.2 -0.5Q61.6 1.4 50.4 1.4Q29.7 1.4 17.0 -12.0Q4.3 -25.4 4.3 -51.4Q4.3 -73.6 16.7 -87.4Q29.1 -101.3 51.1 -101.3Q61.1 -101.3 69.2 -99.4Q77.3 -97.4 80.3 -94.1Q80.4 -93.0 80.4 -89.9Q80.4 -86.7 78.3 -80.9Q76.1 -75.1 73.4 -72.3Q70.7 -69.4 69.5 -69.4Q68.3 -69.4 66.9 -70.5Q65.6 -71.6 61.6 -72.8Q57.6 -74.0 53.9 -74.0Q45.0 -74.0 39.5 -68.3Q34.0 -62.6 34.0 -50.6Q34.0 -38.6 39.6 -32.4Q45.3 -26.1 52.6 -26.1Q60.0 -26.1 60.0 -29.9Z'],
   };
-  const TONE = { S: '#2b2836', H: '#c3393b', C: '#207963', D: '#cf7d24' }; // empat warna supaya logo tidak tertukar
+  const TONE = { S: '#4d5570', H: '#d8474a', C: '#2f9377', D: '#e5902f' }; // empat warna supaya logo tidak tertukar
+  const TEPI = { S: '#1b1a28', H: '#74131b', C: '#0b4132', D: '#7a430a' }; // outline angka dan logonya
+  const garis = (t, tebal) => (t ? ` stroke="${t}" stroke-width="${tebal.toFixed(2)}" stroke-linejoin="round" paint-order="stroke"` : '');
   const SHAPE = {
     S: 'M16 1.500C12.500 8.500 2.500 13 2.500 20.300a6.900 6.900 0 0 0 11.600 5C13.700 27.600 12.300 29.300 10 30.500h12c-2.300-1.200-3.700-2.900-4.100-5.200a6.900 6.900 0 0 0 11.600-5C29.500 13 19.500 8.500 16 1.500z',
     H: 'M16 30C9.500 23.500 1.500 18 1.500 10.300A7.800 7.800 0 0 1 16 6.900a7.800 7.800 0 0 1 14.500 3.400C30.500 18 22.500 23.500 16 30z',
     C: 'M16 1.500a7 7 0 0 0-5.900 10.800A7.100 7.100 0 1 0 14 24.100C13.700 27 12.300 29.300 10 30.500h12c-2.300-1.200-3.700-3.500-4-6.400a7.100 7.100 0 1 0 3.900-11.800A7 7 0 0 0 16 1.500z',
     D: 'M16 .8C19.800 7.800 23.700 12.300 28 16c-4.300 3.700-8.200 8.200-12 15.200C12.200 24.200 8.300 19.700 4 16 8.300 12.300 12.200 7.800 16 .8z',
   };
-  const pip = (s, x, y, size, fill, flip) => `<path d="${SHAPE[s]}" fill="${fill}" transform="translate(${x} ${y})${flip ? ' rotate(180)' : ''} scale(${size / 32}) translate(-16 -16)"/>`;
+  const pip = (s, x, y, size, fill, flip, tepi) => `<path d="${SHAPE[s]}" fill="${fill}"${garis(tepi, 6.4 * 32 / size)} transform="translate(${x} ${y})${flip ? ' rotate(180)' : ''} scale(${size / 32}) translate(-16 -16)"/>`;
 
   /* ---------- kartu, bidang gambar 200 x 284 ---------- */
-  function rankAt(r, x, y, h, fill) { // teks rata tengah di x, tinggi huruf h, alas di y
+  function rankAt(r, x, y, h, fill, tepi) { // teks rata tengah di x, tinggi huruf h, alas di y
     const w = [...r].reduce((t, c) => t + GLYPH[c][0], 0), k = h / 100, sx = r === '10' ? .74 : 1; let at = -w / 2;
-    return `<g fill="${fill}" transform="translate(${x} ${y}) scale(${k * sx} ${k})">${[...r].map(c => { const p = `<path transform="translate(${at} 0)" d="${GLYPH[c][1]}"/>`; at += GLYPH[c][0]; return p; }).join('')}</g>`;
+    return `<g fill="${fill}"${garis(tepi, 7 / k)} transform="translate(${x} ${y}) scale(${k * sx} ${k})">${[...r].map(c => { const p = `<path transform="translate(${at} 0)" d="${GLYPH[c][1]}"/>`; at += GLYPH[c][0]; return p; }).join('')}</g>`;
   }
-  const corner = (r, s, t) => rankAt(r, 34, 66, 50, t) + pip(s, 34, 93, 36, t);
+  const corner = (r, s, t) => rankAt(r, 34, 65, 47, t, TEPI[s]) + pip(s, 34, 93, 32, t, false, TEPI[s]);
   const ROW = { 2: [[100, 66], [100, 218]], 3: [[100, 62], [100, 142], [100, 222]], 4: [[74, 62], [126, 62], [74, 222], [126, 222]] };
   ROW[5] = [...ROW[4], [100, 142]]; ROW[6] = [...ROW[4], [74, 142], [126, 142]]; ROW[7] = [...ROW[6], [100, 102]]; ROW[8] = [...ROW[7], [100, 182]];
   ROW[9] = [...[75, 125].flatMap(x => [62, 115, 169, 222].map(y => [x, y])), [100, 142]]; ROW[10] = [...ROW[9].slice(0, 8), [100, 88], [100, 196]];
@@ -101,8 +103,8 @@
     const r = c.slice(0, -1), s = c.slice(-1), t = TONE[s];
     if ('JQK'.includes(r)) return court(r, s) + corner(r, s, t);
     const ends = corner(r, s, t) + `<g transform="rotate(180 100 142)">${corner(r, s, t)}</g>`;
-    if (r === 'A') return ends + pip(s, 104, 148, 112, t) + `<g fill="#fff" opacity=".92" transform="translate(104 ${s === 'H' ? 140 : s === 'S' ? 157 : s === 'C' ? 150 : 148}) scale(.9)">${[45, 135, 225, 315].map(a => `<ellipse cy="-13" rx="5.500" ry="12" transform="rotate(${a})"/>`).join('')}<circle r="3" fill="${GOLD}"/></g>` + seal('A', 34, 246);
-    return ends + ROW[r].map(([x, y]) => pip(s, x, y, +r < 4 ? 48 : +r < 7 ? 41 : +r < 9 ? 36 : 32, t, y > 142)).join('') + (r === '2' || r === '3' ? seal(r, 34, 246) : '');
+    if (r === 'A') return ends + pip(s, 104, 148, 108, t, false, TEPI[s]) + `<g fill="#fff" opacity=".92" transform="translate(104 ${s === 'H' ? 140 : s === 'S' ? 157 : s === 'C' ? 150 : 148}) scale(.9)">${[45, 135, 225, 315].map(a => `<ellipse cy="-13" rx="5.500" ry="12" transform="rotate(${a})"/>`).join('')}<circle r="3" fill="${GOLD}"/></g>` + seal('A', 34, 246);
+    return ends + ROW[r].map(([x, y]) => pip(s, x, y, +r < 4 ? 46 : +r < 7 ? 39 : +r < 9 ? 34 : 30, t, y > 142, TEPI[s])).join('') + (r === '2' || r === '3' ? seal(r, 34, 246) : '');
   }
   const cardSVG = c => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 284" width="200" height="284"><rect x=".5" y=".5" width="199" height="283" rx="17" fill="#fffdf8" stroke="#d5ccc4"/>${face(c)}</svg>`;
   // punggung kartu mengikuti latar: dasar dan coraknya
