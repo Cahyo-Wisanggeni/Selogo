@@ -3,6 +3,7 @@
 // Siapa yang sedang tersambung hanya diketahui pemanggilnya, jadi fungsi di sini menerima `on`: pemain => tersambung atau tidak.
 (function (root) {
   const node = typeof module !== 'undefined' && module.exports, B = node ? require('./engine.js') : root.Selogo, BOT = node ? require('./bot.js') : root.SelogoBot;
+  const HILANG = 10 * 60e3, MENGALAH = 60e3; // terputus selama ini saat host menekan Mulai: dikeluarkan; atau selama ini saat ruang penuh: kursinya diberikan ke yang datang
   const HOSTDIAM = 30e3; // host diam selama ini di jeda antar sesi: siapa pun di ruang boleh melanjutkan
   const LEBIH = 700; // kelonggaran untuk langkah yang masih di perjalanan saat waktunya habis
   const IDLE = 3 * 3600e3, HURUF = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
@@ -42,10 +43,10 @@
 
   // Tiap perintah mengubah ruang, atau mengembalikan { sig } untuk kabar yang lewat saja (colekan).
   const ops = {
-    join(b, r, p) {
+    join(b, r, p, on) {
       if (p) { if (b.name && !r.game) p.name = clean(b.name); return; }
       if (r.players.length >= B.MAKS) { // teman selalu didahulukan: satu bot mengalah, asal tidak sedang bermain
-        const bots = r.players.filter(q => q.bot && (!playing(r, q) || r.game.phase === 'over')), b1 = bots.find(q => q.look === b.look) || bots.pop(); if (!b1) throw new Oops('Ruang sudah penuh, maksimal ' + B.MAKS + ' pemain.'); r.players = r.players.filter(q => q !== b1);
+        const bebas = r.players.filter(q => !playing(r, q) || r.game.phase === 'over'), bots = bebas.filter(q => q.bot), b1 = bots.find(q => q.look === b.look) || bots.pop() || bebas.find(q => orang(q) && !on(q) && Date.now() - q.lost > MENGALAH); if (!b1) throw new Oops('Ruang sudah penuh, maksimal ' + B.MAKS + ' pemain.'); r.players = r.players.filter(q => q !== b1);
       }
       if (!r.game) r.note = '';
       geser(r, b.look); add(r, b);
@@ -81,7 +82,7 @@
       if (p !== host(r, on) || (r.game && r.game.phase !== 'over')) return;
       const ready = r.players.filter(q => q === p || on(q)); // yang menekan Mulai pasti ada, walau saluran kabarnya sedang putus
       if (ready.length < 2) throw new Oops('Butuh minimal 2 pemain yang tersambung.');
-      r.players = ready; r.note = '';
+      r.players = r.players.filter(q => ready.includes(q) || Date.now() - q.lost < HILANG); r.note = ''; // yang sedang terputus tetap di ruang: menonton, lalu ikut di ronde berikutnya
       const at = B.seats(ready.length);
       r.game = null; langkah(r, B.create({ skill: r.skill, timer: r.timer || 0, dadu: r.dadu || 0, mode: r.mode, sessions: r.sessions, players: ready.map((q, i) => ({ id: q.id, name: q.name, seat: at[i], look: q.look, ...(q.bot ? { bot: r.level || 2 } : {}) })) }));
     },

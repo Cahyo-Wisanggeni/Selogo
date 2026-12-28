@@ -290,7 +290,8 @@
     const gone = s.actor === p, aimed = s.ctx && s.ctx.to === p, turn = s.turn === p; s.turn = maju(s.turn);
     if (s.phase === 'end') s.starter = s.results[s.results.length - 1].win;
     else {
-      if (turn) { s.drawn = s.last = false; if (s.dadu) D.mulai(s, s.turn); }
+      if (turn) { s.drawn = false; // s.last dibiarkan: kalau tumpukan sudah habis, sesinya tetap selesai di akhir giliran ini
+        if (s.dadu) D.mulai(s, s.turn); }
       s.starter = to(s.starter); s.actor = to(s.actor);
       if (gone) settle(s);
       else if (s.ctx && s.ctx.k === 'D') { if (s.ctx.lihat && s.ctx.lihat.kartu) s.ctx.lihat.kartu = s.ctx.lihat.kartu.filter(x => x[0] !== p).map(([q, c]) => [to(q), c]); D.ulangPilih(s); }
