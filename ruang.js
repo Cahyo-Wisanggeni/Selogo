@@ -75,7 +75,7 @@
     poke({ id }, r, p) { const q = r.players.find(x => x.id === id); if (q && q !== p && !often(p, 'poke', 4000)) return { sig: { by: p.id, poke: q.id } }; },
     // Reaksi antar pemain: ekspresi, kalimat siap pakai, atau barang yang dilempar ke seseorang. Dibatasi jedanya supaya tidak jadi spam.
     sapa({ s }, r, p) {
-      const m = typeof s === 'string' && /^(?:muka:[0-3]|kata:[0-5]|lempar:[0-2]:([\w-]{1,40}))$/.exec(s), ke = m && m[1]; if (!m || !playing(r, p) || (ke && (ke === p.id || !r.players.some(q => q.id === ke)))) return;
+      const m = typeof s === 'string' && /^(?:muka:[0-3]|kata:[0-5]|lempar:[0-4]:([\w-]{1,40}))$/.exec(s), ke = m && m[1]; if (!m || !playing(r, p) || (ke && (ke === p.id || !r.players.some(q => q.id === ke)))) return;
       if (!often(p, 'sapa', 1500) && !(ke && often(p, 'lempar', 4500))) return { sig: { by: p.id, sapa: s } };
     },
     // Terputus 20 detik: boleh dilewati siapa saja. Tersambung tapi diam: host setelah 1 menit, yang lain 2 menit; kalau berulang cukup 8 detik.

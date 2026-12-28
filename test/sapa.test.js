@@ -4,6 +4,7 @@ const r = R.create('MEJA', { token: T(0), name: 'A', look: 0 }), [a] = r.players
 A.equal(kirim('muka:0'), undefined); R.ops.start({}, r, a, on); const v = r.game.v; // hanya saat bermain
 A.deepEqual(kirim('muka:0'), { sig: { by: a.id, sapa: 'muka:0' } }); A.equal(kirim('kata:1'), undefined); A.ok(kirim('kata:1', b)); // jedanya per orang
 kini += 1600; A.ok(kirim(`lempar:1:${b.id}`)); kini += 1600; A.equal(kirim(`lempar:0:${b.id}`), undefined); kini += 1600; A.ok(kirim('muka:3')); kini += 3000; A.ok(kirim(`lempar:0:${b.id}`)); // lemparan lebih jarang
-kini += 9000; for (const s of ['muka:4', 'muka:', 'kata:6', 'kata:<b>', `lempar:3:${b.id}`, `lempar:0:${a.id}`, 'lempar:0:zzz', 'lempar:0:', 'lempar:0', '', null, undefined, 7, {}, ['muka:1', 'x'], '__proto__']) A.equal(kirim(s), undefined, String(s));
+for (const n of [2, 3, 4]) { kini += 5000; A.ok(kirim(`lempar:${n}:${b.id}`), 'barang ' + n); }
+kini += 9000; for (const s of ['muka:4', 'muka:', 'kata:6', 'kata:<b>', `lempar:5:${b.id}`, `lempar:0:${a.id}`, 'lempar:0:zzz', 'lempar:0:', 'lempar:0', '', null, undefined, 7, {}, ['muka:1', 'x'], '__proto__']) A.equal(kirim(s), undefined, String(s));
 R.ops.join({ token: T(2), name: 'C', look: 2 }, r, undefined, on); A.equal(kirim('muka:1', r.players[2]), undefined); A.equal(r.game.v, v); A.ok(R.SEPI.includes('sapa')); // penunggu tidak ikut, permainan tidak berubah
 Date.now = asli; console.log('Reaksi OK');

@@ -78,7 +78,7 @@
     const polos = rays.material.blending, pendar = () => { rays.material.color.set(rasa.sinar || '#ffffff'); rays.material.blending = rasa.sinar ? T.AdditiveBlending : polos; const p = rasa.penanda; for (const k in rings) rings[k].material.color.set(p || '#ffcd32'); glow.material.color.set(p || '#ffc541'); for (const m of [mark, ...pins]) m.material.map = p ? PANAH.kertas ||= panah('#151519', p) : PANAH.biasa; }; pendar(); // penanda giliran dan tumpukan ikut latar
     // latar polos di belakang avatar yang sedang dipilih, warnanya ikut avatarnya
     const latar = new T.Mesh(new T.CircleGeometry(1, 56), new T.MeshBasicMaterial({ fog: false, toneMapped: false })), warna = new T.Color('#c0c6ff'); latar.userData.k = 0; latar.visible = false; world.add(latar);
-    const barang = W.barang(mat); world.add(...barang);
+    const barang = W.barang(mat); world.add(...barang, barang.tumpah);
     const dadu = [0, 1, 2].map(() => { const m = W.dadu(mat); m.visible = false; pile.add(m); return m; }); let mataDadu = ''; const BESAR = 1.5;
     const trofi = W.piala(mat); trofi.userData.seat = null; world.add(trofi);
     const jar = W.bottle(mat); jar.visible = false; world.add(jar);
@@ -128,6 +128,16 @@
     const jobs = new Set(); let now = performance.now(), quiet = !!opt.calm, busyTo = 0, rush = 1, dead3 = true; // dead3: putaran gambar berhenti sampai start() dipanggil
     let wake = () => {}; const stir = ms => { busyTo = Math.max(busyTo, performance.now() + ms); wake(); };
     const tween = (ms, f, e = EASE.out) => (quiet || document.hidden || dead3 ? (f(1), stir(80), Promise.resolve()) : new Promise(ok => { f(0); jobs.add({ t: performance.now(), ms: ms / rush, f, e, ok }); }));
+    // Mie dan air yang kena kepala: butirannya jatuh ke kepala lalu terpercik ke segala arah.
+    function siram(b, m, p1, sisi, kanan) {
+      if (quiet) return; const n = b === 4 ? 46 : 22, I = new T.InstancedMesh(barang.tetes[b], mat.liat, n), o = new T.Object3D(), dari = b === 4 ? m.position.clone().addScaledVector(kanan, sisi * .16).add(v3(0, .02, 0)) : null, rn = a => (Math.random() - .5) * 2 * a, g = -5.2; I.frustumCulled = false; world.add(I);
+      const B = Array.from({ length: n }, (_, i) => { const a = Math.random() * 6.283, l = .35 + Math.random() * .75; return { t: b === 4 ? .08 + i / n * .42 : 0, h: b === 4 ? .15 : 0, p: p1.clone().add(v3(rn(.16), .16 + rn(.06), rn(.12))), v: v3(Math.cos(a) * l, .5 + Math.random() * .9, Math.sin(a) * l), s: (b === 4 ? .02 : .016) + Math.random() * .022 }; });
+      tween(1250, k => { const t = k * 1.25; B.forEach((d, i) => { const u = t - d.t, w = u - d.h; let s = 0; if (u > 0 && w < 0) { const q = u / d.h; o.position.lerpVectors(dari, d.p, q); o.position.y += .12 * q * (1 - q) * 4; s = d.s * 1.25; } else if (w >= 0) { o.position.copy(d.p).addScaledVector(d.v, w); o.position.y += g * w * w / 2; s = d.s * Math.max(0, 1 - w / .72); } o.scale.setScalar(Math.max(1e-4, s)); o.updateMatrix(); I.setMatrixAt(i, o.matrix); }); I.instanceMatrix.needsUpdate = true; stir(60); }, x => x).then(() => { world.remove(I); I.dispose(); });
+    }
+    async function topi(f) { // mangkoknya mendarat terbalik di kepala, menempel sebentar, lalu merosot
+      const h = barang.tumpah.clone(), y = f.puncak - .03; h.visible = true; f.head.add(h); await tween(260, k => { const s = 1.45 * (1 + .22 * Math.sin(k * Math.PI)); h.scale.set(s, 1.45 * 2.9 / (2 * s), s); h.position.set(0, y + .12 * (1 - k), 0); h.rotation.set(0, 0, .12); stir(60); }, EASE.out);
+      await tween(1500, k => { h.rotation.z = .12 + Math.sin(k * 22) * .05 * (1 - k); stir(60); }, x => x); await tween(420, k => { h.position.set(.55 * k, y + .22 * k - 1.3 * k * k, .1 * k); h.rotation.z = .12 - 2.4 * k; h.scale.setScalar(1.45 * Math.max(.001, 1 - k ** 3)); stir(60); }, x => x); f.head.remove(h);
+    }
     const nap = ms => tween(ms, () => {});
     const flush = () => { for (const j of jobs) { jobs.delete(j); try { j.f(1); } catch { /* yang penting gilirannya lanjut */ } j.ok(); } };
     document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); else { stir(400); wake(); } });
@@ -250,12 +260,15 @@
       },
       // Barang b melayang dari kursi ke kursi. Kursi null = pemain di layar ini, tempatnya diambil dari kotak wajahnya di DOM.
       async lempar(b, { from, to, dari, ke, kena }) {
-        const f = from == null ? null : at(from), g = to == null ? null : at(to), m = new T.Mesh(barang[b].geometry, barang[b].material), p0 = f ? f.root.localToWorld(v3(.42, .95, .35)) : fromRect(dari).p, p1 = g ? g.head.localToWorld(v3(0, .36, .26)) : fromRect(ke).p;
-        m.castShadow = true; m.position.copy(p0); world.add(m); if (f && !quiet) { const a = f.hand[1].clone(); tween(150, k => f.hand[1].lerpVectors(a, WAVE, k), EASE.out).then(() => relax(f, 380, 1)); }
-        const hadap = () => { m.quaternion.copy(cam.quaternion); }; await tween(680, k => { m.position.lerpVectors(p0, p1, k); m.position.y += 1.5 * k * (1 - k); hadap(); m.rotateZ(k * (b === 1 ? 11 : 5)); m.scale.setScalar(Math.min(1.4, .5 + k * 4)); stir(60); }, x => x);
+        const f = from == null ? null : at(from), g = to == null ? null : at(to), m = barang[b].clone(), p0 = f ? f.root.localToWorld(v3(.42, .95, .35)) : fromRect(dari).p, p1 = g ? g.head.localToWorld(v3(0, .36, .26)) : fromRect(ke).p, kanan = v3(1, 0, 0).applyQuaternion(cam.quaternion), sisi = p1.clone().sub(p0).dot(kanan) < 0 ? -1 : 1, atas = b === 4 ? p1.clone().addScaledVector(kanan, -.3 * sisi).add(v3(0, .52, 0)) : p1;
+        m.visible = true; m.position.copy(p0); world.add(m); if (f && !quiet) { const a = f.hand[1].clone(); tween(150, k => f.hand[1].lerpVectors(a, WAVE, k), EASE.out).then(() => relax(f, 380, 1)); }
+        const hadap = () => { m.quaternion.copy(cam.quaternion); }; await tween(680, k => { m.position.lerpVectors(p0, atas, k); m.position.y += 1.5 * k * (1 - k); hadap(); if (b > 2) { m.rotateX(b === 3 ? .55 : .2); m.rotateZ(Math.sin(k * 9) * .22); } else m.rotateZ(k * (b === 1 ? 11 : 5)); m.scale.setScalar(Math.min(1.4, .5 + k * 4)); stir(60); }, x => x);
+        if (b === 4) { tween(300, k => { hadap(); m.rotateX(.2); m.rotateZ(-sisi * 2.05 * k); m.children[0].scale.setScalar(1); }, EASE.out); siram(4, m, p1, sisi, kanan); await tween(270, () => stir(60)); }
         if (g) { g.sentak = b === 2 ? .35 : 1; mood(g, 'oh', 900); stir(1500); } kena?.();
-        const arah = p0.clone().sub(p1).setY(0).normalize().multiplyScalar(.34); await tween(520, k => { m.position.copy(p1).addScaledVector(arah, k); m.position.y += .5 * k - 1.15 * k * k; hadap(); m.rotateZ(-k * 5); m.scale.setScalar(Math.max(.001, 1.4 * (1 - k * k))); stir(60); }, x => x); world.remove(m);
-        if (g) mood(g, ['win', 'marah', 'win'][b], 1500);
+        if (b === 3) { siram(3, m, p1, sisi, kanan); world.remove(m); if (g) await topi(g); if (g) mood(g, 'marah', 1300); return; }
+        if (b === 4) await tween(520, () => stir(60));
+        const arah = p0.clone().sub(p1).setY(0).normalize().multiplyScalar(.34); await tween(520, k => { m.position.copy(p1).addScaledVector(arah, k); m.position.y += .5 * k - 1.15 * k * k; hadap(); m.rotateZ(b === 4 ? -sisi * (2.05 + k * 2) : -k * 5); m.scale.setScalar(Math.max(.001, 1.4 * (1 - k * k))); stir(60); }, x => x); world.remove(m);
+        if (g) mood(g, ['win', 'marah', 'win', 'marah', 'marah'][b], 1500);
       },
       hover(k, on) { rings[k].userData.up = on; stir(300); },
       view, spot, fromRect, mood: (seat, name, ms) => mood(at(seat), name, ms), nap,

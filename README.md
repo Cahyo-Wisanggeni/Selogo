@@ -61,7 +61,7 @@ Host boleh menyalakan 2 atau 3 dadu. Tiap game, 4 dari 30 kartu skill diacak jad
 
 **Satu layar.** Satu HP dioper keliling meja. Kursi yang kosong boleh diisi bot.
 
-**Biar tidak sepi.** Ketuk avatarmu: tokohmu bisa tertawa, kaget, marah, atau bertepuk tangan, dan ada kalimat siap pakai seperti "Cepetan dong". Ketuk lawan untuk melempar donat, sandal, atau bunga. Bot membalas juga.
+**Biar tidak sepi.** Ketuk avatarmu: tokohmu bisa tertawa, kaget, marah, atau bertepuk tangan, dan ada kalimat siap pakai seperti "Cepetan dong". Ketuk lawan untuk melempar donat, sandal, bunga, atau semangkok mie, atau menyiramnya dengan segelas air. Bot membalas juga.
 
 ## Meja untuk enam orang
 
