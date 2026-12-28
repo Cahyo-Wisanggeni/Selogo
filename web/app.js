@@ -198,8 +198,17 @@ async function ready(b) {
 /* ---------- latar ---------- */
 function latar(i) { // satu pilihan untuk dunia 3D, meja 2D, dan warna antarmuka
   if (!art.LATAR[i]) return; const ganti = i !== set.latar; set.latar = i; if (ganti) save(); root.dataset.latar = i; $('meta[name=theme-color]')?.setAttribute('content', getComputedStyle(root).getPropertyValue('--dasar').trim());
-  for (const b of all('[data-do=pilihlatar]')) b.setAttribute('aria-checked', +b.dataset.v === i); punggung(i); if (ganti) D3?.suasana(i);
+  for (const b of all('[data-do=pilihlatar]')) b.setAttribute('aria-checked', +b.dataset.v === i); punggung(i); if (i === 4) all(JUDUL).forEach(gunting); if (ganti) D3?.suasana(i);
 }
+// Latar Kolase: judul disusun seperti guntingan koran, tiap huruf punya kotak sendiri. Di latar lain hurufnya tampil biasa.
+const JUDUL = 'h2,.aksi b,.pop,.kodeku h2';
+function gunting(e) {
+  if (e.id === 'logo') return; for (const n of [...e.childNodes]) {
+    if (n.nodeType !== 3 || !n.data.trim()) continue; const kata = n.data.trim().split(/\s+/), panjang = n.data.trim().length > 15, f = document.createDocumentFragment(); // judul panjang: hanya kata pertamanya yang digunting
+    kata.forEach((w, i) => { if (i) f.append(' '); const s = document.createElement('span'); if (panjang && i) s.textContent = w; else { s.className = 'gt'; const balik = (w.length * 7 + i * 3) % Math.max(1, w.length); [...w].forEach((h, k) => { const b = document.createElement('i'); b.textContent = h; b.className = 'g' + ((k * 5 + w.charCodeAt(0) + i) % 4) + (k === balik && w.length > 1 ? ' merah' : (k + i) % 3 === 1 ? ' hitam' : ''); s.append(b); }); } f.append(s); }); n.replaceWith(f);
+  }
+}
+new MutationObserver(L => { if (set.latar !== 4) return; for (const m of L) { const t = m.target; if (t.matches?.(JUDUL)) gunting(t); for (const n of m.addedNodes) if (n.nodeType === 1) { if (n.matches(JUDUL)) gunting(n); for (const e of n.querySelectorAll(JUDUL)) gunting(e); } } }).observe(document.body, { childList: true, subtree: true });
 if (!art.LATAR[set.latar]) set.latar = 0;
 for (const e of all('.latar')) e.innerHTML = art.LATAR.map((n, i) => `<button type="button" role="radio" data-do="pilihlatar" data-v="${i}" aria-label="Latar ${n}" title="${n}">${art.latar(i)}</button>`).join('');
 

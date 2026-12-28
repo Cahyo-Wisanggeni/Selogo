@@ -176,6 +176,10 @@
     langitKolase: add => { // bintang bergerigi dari kertas, putih di bawah merah, dan titik cetak di sudut
       const bintang = (r, k, y) => { const s = new T.Shape(), n = 22; for (let i = 0; i < n * 2; i++) { const a = i * Math.PI / n, d = i % 2 ? r * .74 : r * (1 + .16 * Math.sin(i * 7.3)); s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * d, Math.sin(a) * d); } add(new T.ShapeGeometry(s).rotateX(-Math.PI / 2), k, y); }; bintang(2.0, '#f5f0f1', 0); bintang(1.84, '#d8183f', .001);
       const titik = []; for (const a of [-1, 1]) for (const b of [-1, 1]) for (let i = 0; i < 6; i++) for (let j = 0; j < 6 - i; j++) { const s = new T.Shape(); s.absarc(a * (2.16 - i * .13), b * (2.16 - j * .13), .046 - (i + j) * .0065, 0, TAU); titik.push(s); } add(new T.ShapeGeometry(titik, 5).rotateX(-Math.PI / 2), '#d8183f', .002);
+      const cipratan = []; for (const [cx, cz, k] of [[3.35, -.6, 1], [-3.5, 1.9, .8], [3.1, 3.0, .7], [-1.7, -3.3, .75], [3.9, -2.9, .9]]) { // tinta terpercik: noda berlidah runcing, lalu titik kecil yang makin jauh makin halus
+        const s = new T.Shape(), n = 26; for (let i = 0; i < n; i++) { const a = i * TAU / n, d = (i % 2 ? .13 : .19 + .26 * Math.abs(Math.sin(i * 2.7 + cx)) ** 3) * k; s[i ? 'lineTo' : 'moveTo'](cx + Math.cos(a) * d, -cz + Math.sin(a) * d * .85); } cipratan.push(s);
+        for (let i = 0; i < 22; i++) { const u = (i * .618 + cz) % 1, a = i * 2.4 + cx, d = (.3 + Math.abs(u) * .62) * k, t = new T.Shape(); t.absarc(cx + Math.cos(a) * d, -cz + Math.sin(a) * d * .8, (.036 - .03 * Math.abs(u)) * k * (1 + i % 3 * .4), 0, TAU); cipratan.push(t); }
+      } add(new T.ShapeGeometry(cipratan, 6).rotateX(-Math.PI / 2), '#1b1a20', -.03); // cipratan tinta di lantai
     },
     langitSawah: add => { add(bingkai(2.14, .22, .11), '#d2bb8a'); add(bingkai(1.94, .16, .03), '#93744a'); },
   };
