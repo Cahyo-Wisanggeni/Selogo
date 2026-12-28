@@ -21,7 +21,7 @@ if (require.main === module) (async () => {
   console.log(`Halaman: ${res.length} berkas, versi ${v}, sambungan ${ws ? 'WebSocket' : 'EventSource'}`);
   A.equal((await fetch(URL0 + '/api/create', { method: 'POST', body: 'bukan json' })).status, 400); A.equal((await post('join', 1, { code: 'QQQQ', name: 'x' })).code, 409);
   const awal = await post('create', 0, { name: 'Andi<b>', look: 4 }); A.equal(awal.code, 200); const code = awal.room.code; A.equal(awal.room.players[0].look, 4); A.equal(awal.room.players[0].name, 'Andib');
-  for (const n of [1, 2, 3]) A.equal((await post('join', n, { code: code.toLowerCase(), name: 'P' + n, look: 4 })).code, 200); A.equal((await post('join', 4, { code, name: 'Lima' })).code, 409); A.equal((await post('sync', 4, { code })).code, 409);
+  for (const n of [1, 2, 3]) A.equal((await post('join', n, { code: code.toLowerCase(), name: 'P' + n, look: 4 })).code, 200); for (const n of [7, 8]) A.equal((await post('join', n, { code, name: 'P' + n })).code, 200); A.equal((await post('join', 4, { code, name: 'Tujuh' })).code, 409); A.equal((await post('sync', 4, { code })).code, 409); for (const n of [7, 8]) await post('leave', n, { code });
   const subs = []; for (const n of [0, 1, 2, 3]) subs.push(await listen(n, code)); await until(() => subs[0].last?.players.filter(p => p.on).length === 4, 6000, 'semua tersambung'); A.equal(new Set(subs[0].last.players.map(p => p.look)).size, 4);
   if (ws) { subs[0].ping(); await until(() => subs[0].pong, 4000, 'balasan ping'); }
   await post('set', 0, { code, mode: 31 }); await post('poke', 1, { code, id: subs[2].last.me }); await until(() => subs[3].sig.length, 4000, 'colekan sampai'); A.equal(subs[3].sig[0].poke, subs[2].last.me);
