@@ -132,6 +132,7 @@
 
   // Mengembalikan state baru, atau null kalau langkahnya tidak sah.
   function apply(prev, a) {
+    if (!a || typeof a.t !== 'string') return null;
     const s = JSON.parse(JSON.stringify(prev));
     s.ev = [];
     if (a.t === 'next') { if (s.phase !== 'end') return null; for (const p of a.baru || []) ajak(s, p); return deal(s); }
@@ -178,13 +179,13 @@
         s.phase = 'target'; s.ctx = { k: 'A' };
         return s;
       case 'target:target':
-        if (!(a.to >= 0 && a.to < n) || a.to === me) return null;
+        if (!Number.isInteger(a.to) || a.to < 0 || a.to >= n || a.to === me) return null;
         shuffle(s, s.hands[a.to]); // posisi lama tidak membocorkan apa-apa
         s.ctx.to = a.to; s.phase = 'pick';
         note(s, { k: 'aim', p: me, q: a.to, by: s.ctx.k });
         return s;
       case 'pick:pick': {
-        const c = s.hands[s.ctx.to][a.i];
+        const c = Number.isInteger(a.i) && s.hands[s.ctx.to][a.i];
         if (!c) return null;
         s.ctx.c = c; s.phase = 'peek';
         return s;

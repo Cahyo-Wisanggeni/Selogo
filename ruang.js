@@ -3,6 +3,7 @@
 // Siapa yang sedang tersambung hanya diketahui pemanggilnya, jadi fungsi di sini menerima `on`: pemain => tersambung atau tidak.
 (function (root) {
   const node = typeof module !== 'undefined' && module.exports, B = node ? require('./engine.js') : root.Selogo, BOT = node ? require('./bot.js') : root.SelogoBot;
+  const HOSTDIAM = 30e3; // host diam selama ini di jeda antar sesi: siapa pun di ruang boleh melanjutkan
   const LEBIH = 700; // kelonggaran untuk langkah yang masih di perjalanan saat waktunya habis
   const IDLE = 3 * 3600e3, HURUF = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
   class Oops extends Error {} // pesan untuk pemain, bukan galat program
@@ -66,7 +67,7 @@
     poke({ id }, r, p) { const q = r.players.find(x => x.id === id); if (q && q !== p && !often(p, 'poke', 4000)) return { sig: { by: p.id, poke: q.id } }; },
     // Reaksi antar pemain: ekspresi, kalimat siap pakai, atau barang yang dilempar ke seseorang. Dibatasi jedanya supaya tidak jadi spam.
     sapa({ s }, r, p) {
-      const m = /^(?:muka:[0-3]|kata:[0-5]|lempar:[0-2]:([\w-]{1,40}))$/.exec(s), ke = m && m[1]; if (!m || !playing(r, p) || (ke && (ke === p.id || !r.players.some(q => q.id === ke)))) return;
+      const m = typeof s === 'string' && /^(?:muka:[0-3]|kata:[0-5]|lempar:[0-2]:([\w-]{1,40}))$/.exec(s), ke = m && m[1]; if (!m || !playing(r, p) || (ke && (ke === p.id || !r.players.some(q => q.id === ke)))) return;
       if (!often(p, 'sapa', 1500) && !(ke && often(p, 'lempar', 4500))) return { sig: { by: p.id, sapa: s } };
     },
     // Terputus 20 detik: boleh dilewati siapa saja. Tersambung tapi diam: host setelah 1 menit, yang lain 2 menit; kalau berulang cukup 8 detik.
@@ -77,7 +78,7 @@
     },
     start(b, r, p, on) {
       if (p !== host(r, on) || (r.game && r.game.phase !== 'over')) return;
-      const ready = r.players.filter(on);
+      const ready = r.players.filter(q => q === p || on(q)); // yang menekan Mulai pasti ada, walau saluran kabarnya sedang putus
       if (ready.length < 2) throw new Oops('Butuh minimal 2 pemain yang tersambung.');
       r.players = ready; r.note = '';
       const at = B.seats(ready.length);
@@ -85,7 +86,7 @@
     },
     act({ a, v }, r, p, on) {
       if (!r.game || !a || typeof a !== 'object' || v !== r.game.v) return; // langkah ganda atau basi diabaikan
-      if (a.t === 'next' && p !== host(r, on)) return;
+      if (a.t === 'next' && p !== host(r, on) && Date.now() - r.moved < HOSTDIAM) return;
       if (a.t === 'next') { const n = B.apply(r.game, { t: 'next', baru: r.players.filter(q => !playing(r, q) && on(q)).map(q => ({ id: q.id, name: q.name, look: q.look })) }); if (n) langkah(r, n); return; } // penonton ikut mulai sesi ini
       const next = B.apply(r.game, { t: a.t, c: a.c, i: a.i, to: a.to, p: r.game.players.findIndex(q => q.id === p.id) }); if (next) langkah(r, next);
     },

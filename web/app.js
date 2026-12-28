@@ -303,7 +303,11 @@ function waitBar() { // sedang menunggu orang lain: colek, atau lewati kalau ora
   if (p.bot) { /* bot selalu melangkah sendiri */ } else if (q && !q.on) h = !p.skip && lost > 20e3 ? skip : ''; else if (idle > Math.min(need, 12e3)) h = idle > need ? poke + skip : poke;
   if (e.dataset.h !== h) { e.dataset.h = h; e.innerHTML = h; }
 }
-setInterval(() => { if (where === 'game' && kind === 'net') waitBar(); }, 1000);
+function hostDiam() { // host tidak kunjung melanjutkan sesi: setelah 30 detik tombolnya muncul untuk semua
+  const e = $('#hostdiam'); if (!e || !room || G?.phase !== 'end' || $('button', e) || (room.since || 0) + performance.now() - room.got < 31e3) return;
+  e.innerHTML = `<button class="btn big" data-do="next">Lanjut sesi ${G.session + 1}</button>`;
+}
+setInterval(() => { if (where === 'game' && kind === 'net') { waitBar(); hostDiam(); } }, 1000);
 function onRoom(r) {
   const was = room; room = r; kind = 'net';
   mem.set('room', { code: r.code, at: Date.now() });
@@ -506,7 +510,7 @@ function draw() {
   if (G.actor < 0) for (const e of all('.pop,.aksi')) e.remove();
   $('#b-info').hidden = !G.results.length || G.sessions < 2; $('#info').innerHTML = boardHtml();
   const R = $('#result'), fin = end();
-  if (!fin) R.hidden = true; else if (R.hidden || R.dataset.v !== G.gid + G.v + room?.host) { R.dataset.v = G.gid + G.v + room?.host; R.innerHTML = result(); R.hidden = false; R.scrollTop = 0; }
+  if (!fin) R.hidden = true; else if (R.hidden || R.dataset.v !== G.gid + G.v + room?.host) { R.dataset.v = G.gid + G.v + room?.host; R.innerHTML = result(); R.hidden = false; R.scrollTop = 0; hostDiam(); }
   for (const id of ['stage', 'me']) $('#' + id).inert = fin;
   const back = f && $(`#game [data-f="${f}"]:not(:disabled)`);
   if (back) back.focus(); else if (keys && !$('dialog[open]')) $(fin ? '#result .btn' : '.skill button:not(:disabled), .tunjuk, .pile.go, #me .bar button, #me button.slot')?.focus();
@@ -581,7 +585,7 @@ function result() {
   const ket = r.why === 'stock' ? 'Kartu tertutup habis' : many ? `Sesi ${G.session} dari ${G.sessions}` : '';
   return `<div class="papan"><div class="win">${deep() ? '' : face(look(champ()), 'win')}<div><h2>${over && many ? `${champs.map(c => nm(c.i)).join(' dan ')} juara` : hits}</h2>${ket ? `<p>${ket}</p>` : ''}</div></div>
     ${order.map(row).join('')}${many ? `<div class="info">${boardHtml()}</div>` : ''}
-    <div class="acts">${boss ? `<button class="btn big" data-do="${over ? 'again' : 'next'}">${over ? 'Main lagi' : `Lanjut sesi ${G.session + 1}`}</button>` : '<p>Menunggu host</p>'}${over && boss ? `<button class="btn alt" data-do="tohome">${kind === 'net' ? 'Kembali ke ruang' : 'Ke menu'}</button>` : ''}</div></div>`;
+    <div class="acts">${boss ? `<button class="btn big" data-do="${over ? 'again' : 'next'}">${over ? 'Main lagi' : `Lanjut sesi ${G.session + 1}`}</button>` : '<div id="hostdiam"><p>Menunggu host</p></div>'}${over && boss ? `<button class="btn alt" data-do="tohome">${kind === 'net' ? 'Kembali ke ruang' : 'Ke menu'}</button>` : ''}</div></div>`;
 }
 
 /* ---------- latihan: satu giliran sungguhan yang dipandu ---------- */

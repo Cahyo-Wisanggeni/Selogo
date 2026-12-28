@@ -119,7 +119,7 @@
         emit(); push();
       },
       act: async a => {
-        if (a.t === 'next' && !isHost()) return;
+        if (a.t === 'next' && !isHost() && performance.now() - moved < 30e3) return; // host diam di jeda antar sesi: yang lain boleh melanjutkan
         const s = B.apply(F, a.t === 'next' ? { t: 'next', baru: alive(doc).filter(p => !F.players.some(q => q.id === p.id)) } : { ...a, p: F.players.findIndex(p => p.id === me) }); // penonton ikut mulai sesi berikutnya
         if (s) { maju(s); emit(); push(); }
       },
