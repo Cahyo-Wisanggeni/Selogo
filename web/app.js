@@ -44,7 +44,9 @@ set.names = Array.from({ length: B.MAKS }, (_, i) => (Array.isArray(set.names) &
 if (![1, 2, 3].includes(set.level)) set.level = 2; if (!(Number.isInteger(set.bots) && set.bots >= 1 && set.bots < B.MAKS)) set.bots = 3;
 set.skill = B.susun(set.skill); if (!B.TIMER.includes(set.timer)) set.timer = 0; if (!B.DADU.DADU.includes(set.dadu)) set.dadu = 0; if (!art.KARTU[set.kartu]) set.kartu = 0;
 const isLook = k => Number.isInteger(k) && k >= 0 && k < B.LOOKS, deck12 = Array.from({ length: B.LOOKS }, (_, k) => k).sort(() => Math.random() - .5);
-const save = () => mem.set('set', set);
+// Hanya yang berubah di jendela ini yang ditulis, jadi jendela lain yang masih terbuka tidak menimpa pilihan tema dan setelan terbaru.
+const huruf = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, JSON.stringify(v)])); let tulisan = huruf(mem.get('set') || {}); // isi simpanan terakhir yang diketahui jendela ini
+const save = () => { const kini = mem.get('set') || {}; for (const k in set) if (JSON.stringify(set[k]) !== tulisan[k]) kini[k] = set[k]; for (const k in tulisan) if (!(k in set)) delete kini[k]; mem.set('set', kini); tulisan = huruf(set); };
 { const g = mem.get('local'); if (g?.players?.some?.(p => p?.look >= B.LOOKS)) { g.players.forEach((p, i) => { p.look = i; }); mem.set('local', g); } } // simpanan dari versi lama yang avatarnya lebih banyak
 if (!isLook(set.rupa)) { set.rupa = deck12[0]; save(); } // pemain baru dapat avatar acak
 if (!Array.isArray(set.looks) || !set.looks.every(isLook) || new Set(set.looks).size !== set.looks.length) set.looks = []; set.looks = [...set.looks, ...deck12.filter(k => !set.looks.includes(k))].slice(0, B.MAKS);
@@ -209,8 +211,9 @@ function gunting(e) {
   }
 }
 new MutationObserver(L => { if (set.latar !== 4) return; for (const m of L) { const t = m.target; if (t.matches?.(JUDUL)) gunting(t); for (const n of m.addedNodes) if (n.nodeType === 1) { if (n.matches(JUDUL)) gunting(n); for (const e of n.querySelectorAll(JUDUL)) gunting(e); } } }).observe(document.body, { childList: true, subtree: true });
-if (!art.LATAR[set.latar]) set.latar = 0;
-for (const e of all('.latar')) e.innerHTML = art.LATAR.map((n, i) => `<button type="button" role="radio" data-do="pilihlatar" data-v="${i}" aria-label="Latar ${n}" title="${n}">${art.latar(i)}</button>`).join('');
+if (!art.LATAR[set.latar]) { set.latar = 0; tulisan.latar = '0'; } // latar yang tidak dikenal (halaman versi lama dari simpanan luring) hanya diganti di layar, simpanannya dibiarkan
+const medali = () => art.LATAR.map((n, i) => `<button type="button" role="radio" aria-checked="${i === set.latar}" data-do="pilihlatar" data-v="${i}" aria-label="Latar ${n}" title="${n}">${art.latar(i)}</button>`).join('');
+for (const e of all('.latar')) e.innerHTML = medali();
 
 /* ---------- pengaturan mode & sesi ---------- */
 const seg = (judul, aksi, isi, kini) => `<div class="opsi"><span>${judul}</span><div class="seg" role="group" aria-label="${judul}">${isi.map(([v, t]) => `<button type="button" data-do="${aksi}" data-v="${v}" aria-pressed="${v === kini}">${t}</button>`).join('')}</div></div>`;
@@ -387,6 +390,7 @@ function lobby(was) {
     <div class="bagi"><button class="btn alt" data-do="share">${ico(can ? 'i-bagi' : 'i-copy')}${can ? 'Bagikan' : url ? 'Salin tautan' : 'Salin undangan'}</button>${url ? `<a class="btn kedua wa" href="https://wa.me/?text=${encodeURIComponent(invite())}" target="_blank" rel="noopener">${ico('i-omong')}WhatsApp</a>` : ''}</div>
     <div class="who">${Array.from({ length: Math.min(B.MAKS, Math.max(4, r.players.length + (atur ? 1 : 0))) }, (_, i) => (r.players[i] ? row(r.players[i], i) : atur ? `<button class="none" data-do="tambahbot" data-v="${i}">${ico('i-bot')}Tambah bot</button>` : '<div class="none"></div>')).join('')}</div>
     ${boss ? (bots ? levels(r) : '') + settings(r) : ringkas(r) + '<p class="untung">Menunggu host memulai</p>'}
+    <div class="opsi"><span>Latar</span><div class="latar" role="radiogroup" aria-label="Latar">${medali()}</div></div>
     ${boss ? `<div class="lekat"><button class="btn big" data-do="start" ${n < 2 ? 'disabled' : ''}>${n < 2 ? 'Menunggu pemain lain' : 'Mulai main'}</button></div>` : ''}
     ${window.SELOGO_SERVER ? '' : '<p class="hint">Undang temanmu sebagai Editor lewat tombol Bagikan.</p>'}
     <div class="row"><button class="link" data-do="leave">Keluar ruang</button><span class="foot"><button class="link" data-do="rules">Cara main</button><claude-share></claude-share></span></div>`;
@@ -641,7 +645,7 @@ const incarKini = () => bidikan().length > 0, perlu = () => ({ tukardua: 2, duap
 function jejer(mata = G?.dadu?.mata, cocok = !spin && !gulung && !!mata) { // empat kartu aktif dengan angkanya, dan jumlah dadu terakhir
   const e = $('#jejer'), d = G?.dadu; e.hidden = !d; e.classList.toggle('undi', undi); $('#game').classList.toggle('berdadu', !!d); if (!d) return; const j = mata?.reduce((a, b) => a + b, 0), kini = cocok && G.actor >= 0 && !(G.drawn && mata === d.mata);
   const h = `<b class="jumlah ${kini ? 'ada' : ''}">${kini ? j : ico('i-dadu')}</b>${d.aktif.map(a => `<button data-do="jurus" data-v="${a.k}" class="${B.DADU.KARTU[a.k].kuat ? 'kuat' : ''} ${kini && a.j === j ? 'kena' : ''}" aria-label="${a.j}: ${B.DADU.KARTU[a.k].nama}">${art.jurus(a.k, false)}<b>${a.j}</b></button>`).join('')}${d.arah < 0 ? `<i class="arah" aria-label="Arah berbalik">${art.lambang('balikarah', 34)}</i>` : ''}`;
-  const kunci = d.aktif.map(a => a.k + a.j).join() + kini + j + d.arah; if (e.dataset.k !== kunci) { e.dataset.k = kunci; e.innerHTML = h; }
+  const kunci = d.aktif.map(a => a.k + a.j).join() + kini + j + d.arah; const babak = G.gid + '.' + G.session, baru = e.dataset.s && e.dataset.s !== babak && G.session > 1; if (e.dataset.k !== kunci) { e.dataset.k = kunci; e.innerHTML = h; } if (baru && !undi) { e.classList.remove('baru'); void e.offsetWidth; e.classList.add('baru'); } e.dataset.s = babak; // sesi baru: angkanya berganti, jadi diputar sebentar
 }
 function efekHtml(p) { // efek yang sedang berjalan pada pemain ini, dan kartunya yang sudah kuketahui
   if (!G.dadu || G.actor < 0) return ''; const E = G.dadu.efek.filter(e => e.p === p && e.k !== 'bongkar'), K = p === V ? G.dadu.efek.filter(e => e.p === p && e.k === 'bongkar').map(e => e.c) : G.hands[p].filter(B.isCard); if (!E.length && !K.length) return '';

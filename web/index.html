@@ -10,6 +10,7 @@
 <link rel="preload" href="titan.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
 <link rel="preload" href="fredoka.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
 <link rel="stylesheet" href="style.css">
+<script>try{var l=JSON.parse(localStorage.getItem("selogo.set")).latar;if(l>0)document.documentElement.dataset.latar=l}catch(e){}</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -90,7 +91,7 @@
     <article><div id="r2"></div><div><h4>Buang 2</h4><p>Ambil 1 kartu dari tumpukan terbuka.</p></div></article>
     <article><div id="r3"></div><div><h4>Buang 3</h4><p>Ambil 1 kartu lawan tanpa melihat. Pilih Ambil atau Abaikan. Yang tidak dapat kartu itu mengambil dari tumpukan tertutup.</p></div></article>
     <article><div id="rA"></div><div><h4>Punya 2 As</h4><p>Wajib buang 1 As. Lihat semua kartu satu lawan, lalu Ambil atau Abaikan.</p></div></article>
-    <article id="rD"><div id="rdadu"></div><div><h4>Mode Dadu</h4><p>Tiap game punya 4 kartu skill dengan angkanya. Dadu dilempar di awal giliran. Jumlahnya cocok: pilih Pakai atau Abaikan, lalu ambil 1 dan buang 1 seperti biasa.</p><button class="btn kedua" id="latihdadu" type="button" data-do="practice" data-v="dadu">Latihan dadu</button></div></article>
+    <article id="rD"><div id="rdadu"></div><div><h4>Mode Dadu</h4><p>Tiap game punya 4 kartu skill. Angkanya diacak lagi tiap sesi. Dadu dilempar di awal giliran. Jumlahnya cocok: pilih Pakai atau Abaikan, lalu ambil 1 dan buang 1 seperti biasa.</p><button class="btn kedua" id="latihdadu" type="button" data-do="practice" data-v="dadu">Latihan dadu</button></div></article>
     <div class="semuajurus" id="semuajurus"></div>
   </div>
 </div></dialog>

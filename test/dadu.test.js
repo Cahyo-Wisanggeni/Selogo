@@ -15,10 +15,12 @@ A.equal(D.KUNCI.length, 30); A.equal(D.KUNCI.filter(k => D.KARTU[k].kuat).length
 { const s = B.create({ mode: 41, sessions: 1, players: [0, 1].map(i => ({ id: i, name: 'x', seat: i })) }); A.ok(!('dadu' in s), 'mode klasik tidak berubah'); A.ok(!s.ev.some(e => e.k === 'dadu')); A.equal(s.phase === 'draw' || s.phase === 'ace', true); }
 for (const n of [2, 3]) for (let i = 0; i < 200; i++) {
   const p = 2 + i % 5, s = B.create({ mode: 41, sessions: 1, dadu: n, players: Array.from({ length: p }, (_, k) => ({ id: k, name: 'x', seat: k })) }), a = s.dadu.aktif; A.equal(a.length, 4); A.equal(new Set(a.map(x => x.k)).size, 4); const K = a.filter(x => D.KARTU[x.k].kuat).map(x => x.j), R = a.filter(x => !D.KARTU[x.k].kuat).map(x => x.j);
-  A.deepEqual(K, n === 2 ? [3, 11] : [6, 15]); A.deepEqual(R, n === 2 ? [4, 10] : [8, 13]); if (p === 2) A.ok(!a.some(x => ['balikarah', 'adutukar', 'intipsemua'].includes(x.k)));
+  A.equal(new Set([...K, ...R]).size, 4, 'angkanya tidak kembar'); A.ok(K.length === 2 && R.length === 2 && K.every(j => D.ANGKA[n].kuat.includes(j)) && R.every(j => D.ANGKA[n].ringan.includes(j))); A.deepEqual(a.map(x => x.j), a.map(x => x.j).sort((x, y) => x - y)); if (p === 2) A.ok(!a.some(x => ['balikarah', 'adutukar', 'intipsemua'].includes(x.k)));
 }
-{ // peluang cocok: sekitar 28% dan 29%
-  for (const [n, mau] of [[2, 10 / 36], [3, 62 / 216]]) { let c = 0, t = 0; const J = [...D.ANGKA[n].kuat, ...D.ANGKA[n].ringan]; for (let i = 0; i < 6 ** n; i++) { let j = 0; for (let k = 0, x = i; k < n; k++, x = Math.floor(x / 6)) j += x % 6 + 1; t++; if (J.includes(j)) c++; } A.ok(Math.abs(c / t - mau) < 1e-9); }
+{ // angkanya acak: tiap jumlah yang boleh pernah keluar, merata, dan berganti tiap sesi sementara kartunya tetap
+  for (const n of [2, 3]) { const peluang = j => { let c = 0; for (let i = 0; i < 6 ** n; i++) { let t = 0; for (let k = 0, x = i; k < n; k++, x = Math.floor(x / 6)) t += x % 6 + 1; if (t === j) c++; } return c / 6 ** n; }, hit = {}; let cocok = 0, ganti = 0; const N = 1500;
+    for (let i = 0; i < N; i++) { let s = B.create({ mode: 41, sessions: 2, dadu: n, players: [0, 1, 2].map(k => ({ id: k, name: 'x', seat: k })) }); for (const a of s.dadu.aktif) { hit[a.j] = (hit[a.j] || 0) + 1; cocok += peluang(a.j) / N; } if (i < 200) { const K = s.dadu.aktif.map(a => a.k).sort().join(), J = s.dadu.aktif.map(a => a.j).join(); s.phase = 'end'; s.actor = -1; s.results.push({ win: 0, why: 'target', totals: [41, 1, 1], ranks: [1, 2, 2] }); const t = B.apply(s, { t: 'next' }); A.equal(t.session, 2); A.equal(t.dadu.aktif.map(a => a.k).sort().join(), K, 'kartunya tetap'); if (t.dadu.aktif.map(a => a.j).join() !== J) ganti++; } }
+    for (const j of new Set([...D.ANGKA[n].kuat, ...D.ANGKA[n].ringan])) A.ok(hit[j] > N * .15, n + ' dadu, angka ' + j + ': ' + hit[j]); A.ok(ganti > 170, 'berganti tiap sesi: ' + ganti); A.ok(cocok > .26 && cocok < .42, 'peluang cocok ' + cocok.toFixed(2)); console.log(n + ' dadu: peluang cocok ' + (cocok * 100).toFixed(0) + '% tiap giliran'); }
 }
 { // dadu dilempar tiap awal giliran, tepat satu kali, dan Abaikan melanjutkan giliran biasa
   let s = tenang(meja('kebal')); tolak(s, { t: 'stock' }); tolak(s, { t: 'pakai', p: 1 }); s = empat(jalan(s, { t: 'abaikan' })); A.equal(s.dadu.efek.length, 0); s = jalan(s, { t: 'stock' }, { t: 'discard', c: '9H' }); A.equal(s.ev.filter(e => e.k === 'dadu').length, 1); A.equal(s.ev.at(-1).m.length, 2); A.equal(s.actor, 1); A.equal(s.phase, 'draw');
@@ -28,7 +30,7 @@ for (const n of [2, 3]) for (let i = 0; i < 200; i++) {
   s = jalan(meja('tukarpilih', { tangan: [['AH', '9C', '5C', '4D'], ['KH', 'QH', '10H', '6C'], T4[2]].map((h, i) => (i === 2 ? ['JC', '10D', '3S', '6D'] : h)), atas: ['2C', '8D', 'KC'] }), pakai, kartu('AH'), lawan(1), buta(3)); A.equal(s.results[0].win, 1, 'lawan yang jadi pas ikut menang');
 }
 { // efek berakhir saat sesi selesai
-  let s = meja('kebal', { tangan: [['KS', 'QS', 'JS', '4D'], T4[1], T4[2]], atas: ['AS', '10D', 'KH'] }); s = jalan(s, pakai); A.ok(ef(s, 'kebal')); s.dadu.arah = -1; s = jalan(s, { t: 'stock' }, { t: 'discard', c: '4D' }); A.equal(s.phase, 'end'); A.equal(s.dadu.efek.length, 0); A.equal(s.dadu.arah, 1); const a = s.dadu.aktif; s = jalan(s, { t: 'next' }); A.deepEqual(s.dadu.aktif, a, 'kartu aktif sama untuk semua sesi');
+  let s = meja('kebal', { tangan: [['KS', 'QS', 'JS', '4D'], T4[1], T4[2]], atas: ['AS', '10D', 'KH'] }); s = jalan(s, pakai); A.ok(ef(s, 'kebal')); s.dadu.arah = -1; s = jalan(s, { t: 'stock' }, { t: 'discard', c: '4D' }); A.equal(s.phase, 'end'); A.equal(s.dadu.efek.length, 0); A.equal(s.dadu.arah, 1); const a = s.dadu.aktif; s = jalan(s, { t: 'next' }); A.deepEqual(s.dadu.aktif.map(a => a.k).sort(), a.map(a => a.k).sort(), 'kartu aktif sama untuk semua sesi');
 }
 
 /* 30 kartu */
