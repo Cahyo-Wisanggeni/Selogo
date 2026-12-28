@@ -81,7 +81,7 @@ button:disabled{cursor:default}
 .pane{display:grid;gap:12px}
 /* skill yang jalan (boleh lebih dari satu) dan tema kartu */
 .jurus button,.dek button{display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}.jurus svg{flex:none;transition:filter .15s,opacity .15s}.jurus [aria-pressed=false] svg{filter:grayscale(1);opacity:.5}
-#d-menu .opsi{grid-template-columns:54px minmax(0,1fr)}.dek button{min-height:58px;gap:8px}.dek .card{--w:30px}.dek button[aria-checked=true]{background:var(--utama);color:#fff;box-shadow:0 2px 6px rgb(var(--gelap)/.2),0 0 0 3px var(--aksi)}
+#rgrafis .seg{grid-auto-columns:auto}#rgrafis button{padding:0 8px}#d-menu .opsi{grid-template-columns:54px minmax(0,1fr)}.dek button{min-height:58px;gap:8px}.dek .card{--w:30px}.dek button[aria-checked=true]{background:var(--utama);color:#fff;box-shadow:0 2px 6px rgb(var(--gelap)/.2),0 0 0 3px var(--aksi)}
 .ringkas.chips{margin:0;justify-content:center}.ringkas+.untung{text-align:center;margin:0}
 .field{display:grid;gap:6px;font-weight:700}
 /* satu pilihan satu baris: nama di kiri, pilihannya di kanan */

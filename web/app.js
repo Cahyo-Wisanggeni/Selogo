@@ -37,7 +37,7 @@ const face = (i, mood) => av(i, mood, 'face');
 
 /* ---------- status aplikasi ---------- */
 const TOKEN = mem.get('token') || (() => { const t = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join(''); mem.set('token', t); return t; })();
-const set = { mode: 41, sessions: 1, names: ['Pemain 1', 'Pemain 2'], me: '', tab: 'net', vol: 75, mus: 45, bisu: false, latar: 0, bantu: false, cepat: false, calm: false, flat: false, looks: null, rupa: -1, bots: 3, level: 2, isi: false, skill: B.SKILL, timer: 0, dadu: 0, kartu: 0, ...mem.get('set') };
+const set = { mode: 41, sessions: 1, names: ['Pemain 1', 'Pemain 2'], me: '', tab: 'net', vol: 75, mus: 45, bisu: false, latar: 0, bantu: false, cepat: false, calm: false, flat: false, looks: null, rupa: -1, bots: 3, level: 2, isi: false, skill: B.SKILL, timer: 0, dadu: 0, kartu: 0, grafis: 0, mutu: 2, ...mem.get('set') }; // grafis: 0 otomatis, 1 hemat, 2 penuh; mutu: tingkat terakhir yang terbukti lancar di perangkat ini
 if (set.versi !== 2) { for (const k of ['calm', 'flat', 'bantu', 'cepat']) set[k] = false; set.versi = 2; } // simpanan lama: mulai dari bawaan yang baru
 if (set.flat && set.sejak && Date.now() - set.sejak > 3 * 864e5) { set.flat = false; delete set.sejak; } // dipindah otomatis karena terasa berat: beberapa hari kemudian meja 3D dicoba lagi
 set.names = Array.from({ length: B.MAKS }, (_, i) => (Array.isArray(set.names) && typeof set.names[i] === 'string' ? set.names[i] : ''));
@@ -171,14 +171,14 @@ function place() {
 }
 
 /* ---------- dunia 3D: dimuat setelah halaman bisa dipakai ---------- */
-let building = null;
+let building = null; const MUTU = () => [set.mutu, 0, 2][set.grafis] ?? 2;
 const script = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src + (window.SELOGO_SERVER ? '?v=' + window.SELOGO_SERVER : ''); s.onload = ok; s.onerror = no; document.body.append(s); });
 function build() {
   if (set.flat || building) return building;
   return building = (async () => {
     const t = document.createElement('canvas').getContext('webgl2'); if (!t) return; t.getExtension('WEBGL_lose_context')?.loseContext();
-    for (const f of ['three.js', 'world.js', 'hiasan.js', 'tokoh.js', 'scene.js']) await script(f);
-    let lost = false; const w = await BK.scene($('#dunia'), { looks: set.tab === 'net' ? guests() : set.tab === 'bot' ? musuh().slice(0, set.bots) : set.looks, calm: calm(), fixed: set.paksa, suasana: set.latar, onFrame: place, onSlow: () => flatten('', true), onLost: () => { if (lost) return; lost = true; if (!D3) return; flatten(); D3 = null; } });
+    for (const f of ['three.js', 'world.js', 'bahan.js', 'efek.js', 'hiasan.js', 'sekitar.js', 'tokoh.js', 'scene.js']) await script(f);
+    let lost = false; const w = await BK.scene($('#dunia'), { looks: set.tab === 'net' ? guests() : set.tab === 'bot' ? musuh().slice(0, set.bots) : set.looks, calm: calm(), fixed: set.paksa || set.grafis > 0, mutu: MUTU(), onMutu: m => { if (!set.grafis) { set.mutu = m; save(); } }, suasana: set.latar, onFrame: place, onSlow: () => flatten('', true), onLost: () => { if (lost) return; lost = true; if (!D3) return; flatten(); D3 = null; } });
     while (busy) await wait(120); if (set.flat || lost) return;
     D3 = w; w.start(); w.rush(laju()); root.classList.add('tiga'); refresh(); await w.load(w.DECK); w.again();
   })().catch(e => { console.warn('Tanpa 3D:', e); building = null; D3 = null; root.classList.remove('tiga'); });
@@ -227,7 +227,7 @@ function pilihan() { // isi pengaturan di beranda
   $('#set-local').innerHTML = (set.isi ? levels(set) : '') + settings(set); $('#isibot').checked = set.isi;
   $('#names').classList.toggle('isi', set.isi); crew();
 }
-const knob = () => { $('#vol').value = set.vol; $('#mus').value = set.mus; for (const k of ['bantu', 'cepat', 'calm', 'flat']) $('#' + k).checked = set[k]; $('#penuh').checked = !!document.fullscreenElement; for (const b of all('#dek button')) b.setAttribute('aria-checked', +b.dataset.v === set.kartu); };
+const knob = () => { $('#vol').value = set.vol; $('#mus').value = set.mus; for (const k of ['bantu', 'cepat', 'calm', 'flat']) $('#' + k).checked = set[k]; $('#penuh').checked = !!document.fullscreenElement; for (const b of all('#dek button')) b.setAttribute('aria-checked', +b.dataset.v === set.kartu); for (const b of all('#rgrafis button')) b.setAttribute('aria-pressed', +b.dataset.v === set.grafis); };
 function change(patch) {
   if (room && where === 'lobby') return run(net.set(patch));
   const a = document.activeElement, k = a?.dataset?.do && `#${a.closest('form')?.id} [data-do="${a.dataset.do}"][data-v="${a.dataset.v}"]`;
@@ -849,7 +849,7 @@ const DO = {
   tab: d => tab(d.v), mode: d => change({ mode: +d.v }), timer: d => change({ timer: +d.v }), dadu: d => change({ dadu: +d.v }), skill: d => { const v = B.susun((room && where === 'lobby' ? room : set).skill); change({ skill: B.susun(v.includes(d.v) ? v.replace(d.v, '') : v + d.v) }); }, level: d => change({ level: +d.v }), jml: d => { change({ bots: +d.v }); pose(400); },
   tambahbot: () => run(net.bot()), buangbot: d => run(net.bot(d.v)),
   ses: d => change({ sessions: Math.min(20, Math.max(1, (room && where === 'lobby' ? room : set).sessions + +d.v)) }),
-  dek: d => { set.kartu = +d.v; save(); knob(); sound.play('flip'); kartu(set.kartu, art.tema.skill); },
+  grafis: d => { set.grafis = +d.v; if (!set.grafis) set.mutu = 2; save(); knob(); sound.play('flip'); D3?.grafis(MUTU(), set.paksa || set.grafis > 0); }, dek: d => { set.kartu = +d.v; save(); knob(); sound.play('flip'); kartu(set.kartu, art.tema.skill); },
   rules: () => { const v = where === 'game' && G ? G : room || set; for (const k of B.SKILL) $('#r' + k).closest('article').hidden = !B.aktif(v, k); const pilih = where === 'game' && G ? !!G.dadu : where !== 'lobby' || !!room?.dadu; $('#rD').hidden = $('#semuajurus').hidden = !pilih; $('#latihdadu').hidden = where !== 'home'; $('#d-menu').close(); $('#d-rules').showModal(); }, menu: () => { knob(); $('#menuquit').hidden = where !== 'game'; $('#d-menu').showModal(); }, info: () => $('#d-info').showModal(), close: (d, b) => b.closest('dialog').close(),
   mkroom: () => enter(n => n.create(set.me, set.rupa)), resume: () => { const s = mem.get('local'); if (s) resume(s); },
   start: (d, b) => press(b, 'Memulai', net.start()),

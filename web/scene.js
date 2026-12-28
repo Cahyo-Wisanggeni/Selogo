@@ -17,9 +17,10 @@
   async function make(canvas, opt = {}) {
     const small = Math.min(root.innerWidth, root.innerHeight) < 600;
     let rev = 0; // bertambah setiap kali titik jangkar nama dan tombol bisa berpindah
-    const R = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+    const R = new T.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'high-performance' });
     R.toneMapping = T.NoToneMapping; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap; R.shadowMap.autoUpdate = false;
-    const mat = W.mats(), C = W.cards(), S = new T.Scene(), world = new T.Group(), rig = new T.Group();
+    BK.bahan.siapkan(R); const efek = BK.efek(R); efek.mutu = opt.mutu ?? 2; // 2: pantulan dan pendar, 1: pendar, 0: warna saja
+    const mat = W.mats(), milik = new Set(Object.values(mat)), C = W.cards(), S = new T.Scene(), world = new T.Group(), rig = new T.Group();
     let kini = Math.max(0, Math.min(W.SUASANA.length - 1, opt.suasana | 0)), rasa = W.SUASANA[kini]; // suasana yang sedang tampil: warna, cahaya, langit, dan benda di sekitar meja
     S.background = new T.Color(); S.fog = new T.Fog('#ffffff', 9, 24); S.add(world, rig);
 
@@ -38,14 +39,14 @@
     }
     const hemi = new T.HemisphereLight(), key = new T.DirectionalLight(), back = new T.DirectionalLight(); // ambien kuat, bayangan lembut: warnanya tampil persis seperti yang dipilih
     back.position.set(2.4, 2.6, -6); rig.add(hemi, key, back);
-    function cahaya() { const [b, k, a, z] = rasa.kabut; S.background.set(b); S.fog.color.set(k); S.fog.near = a; S.fog.far = z; S.environmentIntensity = rasa.env; hemi.color.set(rasa.hemi[0]); hemi.groundColor.set(rasa.hemi[1]); hemi.intensity = rasa.hemi[2]; key.color.set(rasa.utama[0]); key.intensity = rasa.utama[1]; key.position.set(...rasa.utama[2]); back.color.set(rasa.belakang[0]); back.intensity = rasa.belakang[1]; }
+    function cahaya() { const [b, k, a, z] = rasa.kabut; S.background.set(b); S.fog.color.set(k); S.fog.near = a; S.fog.far = z; S.environmentIntensity = rasa.env; hemi.color.set(rasa.hemi[0]); hemi.groundColor.set(rasa.hemi[1]); hemi.intensity = rasa.hemi[2]; key.color.set(rasa.utama[0]); key.intensity = rasa.utama[1]; key.position.set(...rasa.utama[2]); back.color.set(rasa.belakang[0]); back.intensity = rasa.belakang[1]; efek.suasana(rasa); }
     cahaya();
     key.castShadow = true; key.shadow.mapSize.setScalar(small ? 1024 : 2048); Object.assign(key.shadow.camera, { left: -2.6, right: 2.6, top: 2.7, bottom: -2.7, near: 1, far: 13 }); key.shadow.bias = -.0006; key.shadow.normalBias = .018; key.shadow.radius = 3.5;
 
     /* ---------- isi dunia ---------- */
     // uap minuman: dua titik, tempatnya mengikuti isi meja tiap latar
     const puffs = Array.from({ length: 6 }, (_, b) => { const s = new T.Sprite(new T.SpriteMaterial({ map: mat.glow, color: '#ffffff', transparent: true, opacity: 0, depthWrite: false })); s.userData = { k: b % 3 / 3, ada: false }; world.add(s); return s; }), uapkan = u => puffs.forEach((s, b) => { const p = u[b / 3 | 0]; s.userData.ada = !!p; if (p) [s.userData.x, s.userData.z, s.userData.y] = p; });
-    const buang = o => o.traverse(m => { if (!m.isSprite) m.geometry?.dispose(); if (m.material && m.material !== mat.liat && m.material !== mat.gloss) { if (m.material.map && m.material.map !== mat.glow) m.material.map.dispose(); m.material.dispose(); } m.dispose?.(); }); // melepas memori GPU
+    const buang = o => o.traverse(m => { if (!m.isSprite) m.geometry?.dispose(); if (m.material && !milik.has(m.material)) { if (m.material.map && m.material.map !== mat.glow) m.material.map.dispose(); m.material.dispose(); } m.dispose?.(); }); // melepas memori GPU
     let lentera = [], terang = -1, pesta = false; // pesta: ada yang pas di target, semua lampu lebih terang
     let tanah, props, hut, papan, panjang = false; const bangun = async t => { // dicicil: tiap lukisan dan bentuk dikirim ke GPU satu per satu, jadi layar tidak membeku
       const tex = []; for (const n of [t.langit, t.jauh, t.dekat]) { const x = W.lukis(n); await rest(); R.initTexture(x); tex.push(x); await done(); } const a = W.ground(mat, t); await rest(); const b = W.props(mat, t); await rest(); const c = W.hut(mat, t, tex); await rest(); return [a, b, c]; }, susun = q => { [tanah, props, hut] = q; alas(); lentera = [...props.userData.big, ...hut.nyala].filter(o => o.userData.terang); terang = -1; world.add(tanah, props); rig.add(hut.root, hut.tepian); };
@@ -74,7 +75,7 @@
     const hero = new T.Group(); ['AS', 'KS', 'QS', 'JS'].forEach((c, i) => { const m = cardMesh(c), a = (1.5 - i) * .24; m.position.set(-Math.sin(a) * .62, Math.cos(a) * .62, i * .012); m.quaternion.copy(euler(0, 0, a)); m.scale.setScalar(.4); hero.add(m); }); hero.position.set(0, -.5, 1.42); hero.rotation.x = -.2; rig.add(hero);
     // sinar berputar di belakang pemenang, sama seperti latar kartu J, Q, K
     const rays = new T.Mesh(new T.CircleGeometry(3.4, 40), new T.MeshBasicMaterial({ transparent: true, depthWrite: false, fog: false, opacity: 0, map: W.paint(1024, 1024, (x, w) => { x.translate(w / 2, w / 2); for (let i = 0; i < 16; i++) { x.rotate(Math.PI / 8); const g = x.createLinearGradient(0, 0, 0, -w / 2); g.addColorStop(0, 'rgba(255,246,205,.9)'); g.addColorStop(.55, 'rgba(255,226,130,.55)'); g.addColorStop(1, 'rgba(255,201,40,0)'); x.fillStyle = g; x.beginPath(); x.moveTo(0, 0); x.lineTo(-w * .044, -w / 2); x.lineTo(w * .044, -w / 2); x.fill(); } }) })); rays.renderOrder = 2; rays.visible = false; world.add(rays);
-    const polos = rays.material.blending, pendar = () => { rays.material.color.set(rasa.sinar || '#ffffff'); rays.material.blending = rasa.sinar ? T.AdditiveBlending : polos; const p = rasa.penanda; for (const k in rings) rings[k].material.color.set(p || '#ffcd32'); glow.material.color.set(p || '#ffc541'); for (const m of [mark, ...pins]) m.material.map = p ? PANAH.kertas ||= panah('#151519', p) : PANAH.biasa; }; // penanda giliran dan tumpukan ikut latar pendar();
+    const polos = rays.material.blending, pendar = () => { rays.material.color.set(rasa.sinar || '#ffffff'); rays.material.blending = rasa.sinar ? T.AdditiveBlending : polos; const p = rasa.penanda; for (const k in rings) rings[k].material.color.set(p || '#ffcd32'); glow.material.color.set(p || '#ffc541'); for (const m of [mark, ...pins]) m.material.map = p ? PANAH.kertas ||= panah('#151519', p) : PANAH.biasa; }; pendar(); // penanda giliran dan tumpukan ikut latar
     // latar polos di belakang avatar yang sedang dipilih, warnanya ikut avatarnya
     const latar = new T.Mesh(new T.CircleGeometry(1, 56), new T.MeshBasicMaterial({ fog: false, toneMapped: false })), warna = new T.Color('#c0c6ff'); latar.userData.k = 0; latar.visible = false; world.add(latar);
     const barang = W.barang(mat); world.add(...barang);
@@ -161,7 +162,7 @@
       cam.position.set(V.tx + Math.sin(az) * Math.cos(p) * V.D, V.ty + Math.sin(p) * V.D, V.tz + Math.cos(az) * Math.cos(p) * V.D); cam.lookAt(V.tx, V.ty, V.tz);
       cam.fov = 2 * Math.atan(ch / 2 / V.f) * 180 / Math.PI; cam.aspect = cw / ch; cam.setViewOffset(cw, ch, cw / 2 - V.px, ch / 2 - V.py, cw, ch); cam.updateMatrixWorld();
       const sum = az * 7 + p * 11 + V.D * 13 + V.f + V.px * 17 + V.py * 19 + V.tx * 23 + V.tz * 29; if (sum !== seen) { seen = sum; rev++; } // nama dan tombol ikut pindah setelah kamera benar-benar berubah
-      rig.rotation.y = shot?.name === 'win' ? az : V.az; const low = V.pitch < .72; hut.root.visible = low; motes.visible = low || !!rasa.kunang; hut.lamp.visible = shot?.name !== 'home' && shot?.name !== 'judul' && shot?.name !== 'cermin'; hut.roof.visible = cam.position.y < 2.2;
+      rig.rotation.y = shot?.name === 'win' ? az : V.az; const low = V.pitch < .72; hut.root.visible = low; motes.visible = low || !!rasa.kunang; hut.lamp.visible = !['home', 'judul', 'cermin', 'win'].includes(shot?.name); hut.roof.visible = cam.position.y < 2.2;
       for (const p of props.userData.big) { const hide = !low && p.position.x * Math.sin(az) + p.position.z * Math.cos(az) > .6; p.userData.k0 ??= p.scale.x; p.userData.k = lerp(p.userData.k ?? 1, hide ? .001 : 1, quiet ? 1 : .12); p.scale.setScalar(p.userData.k * p.userData.k0); p.visible = p.userData.k > .01; }
     }
     const spot = p => { const q = p.clone().project(cam); return { x: (q.x + 1) / 2 * cw, y: (1 - q.y) / 2 * ch }; };
@@ -231,10 +232,10 @@
       // Ganti suasana: yang baru disusun di belakang layar, gambar terakhir ditahan sebentar, lalu memudar.
       async suasana(i, lembut = true) {
         if (i === kini || !W.SUASANA[i]) return; kini = i; const t = W.SUASANA[i], baru = await bangun(t), kartu = await C.punggung(R), calon = new T.Group().add(baru[0], baru[1], baru[2].root, baru[2].tepian);
-        try { await R.compileAsync(calon, cam, S); } catch { /* browser lama: disiapkan saat gambar pertama */ } // shader dipesan dulu, supaya tidak ikut terbuang bersama suasana lama
+        R.setRenderTarget(efek.utama); const pesan = R.compileAsync(calon, cam, S); R.setRenderTarget(null); try { await pesan; } catch { /* browser lama: disiapkan saat gambar pertama */ } // shader dipesan dulu, supaya tidak ikut terbuang bersama suasana lama
         const lama = kini === i ? [tanah, props, hut.root, hut.tepian] : [baru[0], baru[1], baru[2].root, baru[2].tepian];
         if (kini === i) {
-          let foto = null; if (lembut && !quiet && !dead3 && !document.hidden) { foto = document.createElement('canvas'); foto.className = 'pudar'; foto.width = Math.min(1400, canvas.width); foto.height = Math.round(foto.width * canvas.height / canvas.width); R.render(S, cam); foto.getContext('2d').drawImage(canvas, 0, 0, foto.width, foto.height); canvas.after(foto); }
+          let foto = null; if (lembut && !quiet && !dead3 && !document.hidden) { foto = document.createElement('canvas'); foto.className = 'pudar'; foto.width = Math.min(1400, canvas.width); foto.height = Math.round(foto.width * canvas.height / canvas.width); gambar(); foto.getContext('2d').drawImage(canvas, 0, 0, foto.width, foto.height); canvas.after(foto); }
           rasa = t; world.remove(tanah, props); rig.remove(hut.root, hut.tepian); susun(baru); kartu(); cahaya(); pendar(); bits.warnai(); motes.material.color.set(t.debu[0]); motes.material.size = t.debu[1]; motes.material.opacity = t.debu[2]; seen = 0; stir(1200); if (dead3) R.shadowMap.needsUpdate = true;
           if (foto) requestAnimationFrame(() => requestAnimationFrame(() => { foto.style.opacity = 0; setTimeout(() => foto.remove(), 480); }));
         }
@@ -314,10 +315,11 @@
       async cheer(seat, rect, pas) { const f = at(seat); pesta = !!pas; api.piala(null); api.turn(null); folks.forEach(g => { if (g.on) { mood(g, g === f ? 'win' : 'bust', 0); g.dance = g === f ? 1 : 0; } }); if (!f) return; if (rect) view({ name: 'win', rect, seat }, 1000); if (!quiet) { bits.t = 0; bits.at.copy(f.home); bits.m.visible = true; } stir(900); await nap(900); },
       calmDown() { pesta = false; folks.forEach(f => { f.dance = f.riang = 0; mood(f, 'idle', 0); f.hand.forEach((h, i) => h.copy(f.rest[i])); f.reveal = false; }); bits.m.visible = false; bits.t = -1; },
       calm(b) { quiet = b; if (b) flush(); stir(300); wake(); },
-      size() { const b = canvas.getBoundingClientRect(); if (!b.width) return; cw = b.width; ch = b.height; R.setPixelRatio(dpr); R.setSize(cw, ch, false); if (shot) Object.assign(V, solve(shot), { az: V.az }); rev++; stir(200); wake(); },
+      size() { const b = canvas.getBoundingClientRect(); if (!b.width) return; cw = b.width; ch = b.height; R.setPixelRatio(efek.ukur(cw, ch, dpr)); R.setSize(cw, ch, false); if (shot) Object.assign(V, solve(shot), { az: V.az }); rev++; stir(200); wake(); },
       again() { if (shot) Object.assign(V, solve(shot)); rev++; stir(100); },
       stop() { dead3 = true; flush(); cancelAnimationFrame(raf); raf = 0; }, start() { dead3 = false; api.size(); wake(); if (!mulai) { mulai = true; cadangan(); } },
-      stats: () => ({ dpr, med, shadows: R.shadowMap.enabled, calls: R.info.render.calls, tris: R.info.render.triangles }),
+      grafis(m, tetap) { opt.fixed = tetap; efek.mutu = m; calmed = false; tried = null; gaps = []; dpr = Math.min(root.devicePixelRatio || 1, m ? 1.75 : 1.25); shade(true); api.size(); }, // pilihan di Setelan
+      stats: () => ({ mutu: efek.mutu, dpr, med, shadows: R.shadowMap.enabled, calls: R.info.render.calls, tris: R.info.render.triangles }),
       async load(list) { await C.load(list); born = performance.now() + 1500; stir(100); }, DECK: C.DECK, // kelancaran baru dinilai setelah semua gambar masuk
       // Pemotret wajah dengan cahaya studio. Dipakai oleh alat/wajah.js untuk membuat wajah-*.webp, bukan saat bermain.
       async portraits(px, list, moods = ['idle', 'win', 'bust', 'oh', 'marah']) {
@@ -368,7 +370,7 @@
       pins.forEach((m, i) => { const f = at(aimed[i]); m.visible = !!f && f.root.visible; if (m.visible) { m.position.copy(headAt(f, f.puncak + .13 + Math.abs(Math.sin(t * 5 + i)) * .08)); m.scale.setScalar(.25); } });
       for (const p of puffs) { const u = p.userData, k = (t * .22 + u.k) % 1; p.position.set(u.x + Math.sin(t * .9 + u.k * 9 + k * 4) * .04 * (1 + k), .02 + u.y + k * .36, u.z + Math.cos(t * .7 + u.k * 5) * .02); p.scale.setScalar(.06 + k * .2); p.material.opacity = Math.sin(k * Math.PI) * .24; p.visible = u.ada && !quiet; }
       { const u = latar.userData; u.k += ((shot?.name === 'cermin' ? 1 : 0) - u.k) * (quiet ? 1 : 1 - Math.exp(-dt * 7)); latar.visible = u.k > .01; if (latar.visible) { latar.material.color.lerp(warna, quiet ? 1 : 1 - Math.exp(-dt * 8)); latar.position.set(0, .45, SEAT + .9); latar.quaternion.copy(cam.quaternion); latar.scale.setScalar(u.k * 8); } }
-      const star = shot?.name === 'win' && folks.find(f => f.dance), ro = rays.material; ro.opacity += ((star ? .8 : 0) - ro.opacity) * Math.min(1, dt * 4 + (quiet ? 1 : 0)); rays.visible = ro.opacity > .01; if (star) { mp.copy(star.home).setY(.42); rays.position.copy(mp).sub(cam.position).setLength(mp.distanceTo(cam.position) + 1.7).add(cam.position); rays.quaternion.copy(cam.quaternion).multiply(mq.setFromEuler(me2.set(0, 0, t * .16))); }
+      const star = shot?.name === 'win' && folks.find(f => f.dance), ro = rays.material; ro.opacity += ((star ? (rasa.sinar ? .3 : .7) : 0) - ro.opacity) * Math.min(1, dt * 4 + (quiet ? 1 : 0)); rays.visible = ro.opacity > .01; if (star) { mp.copy(star.home).setY(.42); rays.position.copy(mp).sub(cam.position).setLength(mp.distanceTo(cam.position) + 1.7).add(cam.position); rays.quaternion.copy(cam.quaternion).multiply(mq.setFromEuler(me2.set(0, 0, t * .16))); }
       for (const o of hut.tepian.children) if (o.userData.ombak !== undefined) o.position.z = Math.sin(t * .8 - o.userData.ombak * .7) * .13; // ombak datang dan pergi
       { const jauh = hut.root.visible, boleh = !quiet && R.shadowMap.enabled; hut.hias.jalan(t, jauh, boleh); for (const o of hut.angin) { const k = quiet ? 0 : (Math.sin(t * 1.15 - o.userData.angin * .9) * .5 + Math.sin(t * .47) * .5 + .35) * .2; o.matrix.set(1, k, 0, 0, 0, 1, 0, FLOOR + .02, 0, k * .25, 1, 0, 0, 0, 0, 1); o.matrixWorldNeedsUpdate = true; } } // HP yang kewalahan (bayangannya sudah dimatikan) tidak menggambar hiasan bergerak
       if (props.userData.api) { const o = props.userData.api, a = Math.sin(t * 7.3) * .5 + Math.sin(t * 11.9 + 1) * .3 + Math.sin(t * 3.1) * .4; o.children[0].rotation.set(a * .1, 0, a * .16); o.children[0].scale.set(1 + a * .05, 1 + a * .13, 1 + a * .05); o.children[1].material.opacity = .72 + a * .1; o.children[2].material.opacity = .4 + a * .06; } // api lilin
@@ -380,6 +382,7 @@
     }
 
     /* ---------- putaran gambar: penuh saat ada gerak, hemat saat sepi ---------- */
+    R.info.autoReset = false; const gambar = (hemat = false) => { R.info.reset(); efek.render(S, cam, [tanah, pile, hero, ...hut.air || []], quiet ? 0 : jam, hemat); }; // yang disembunyikan dari cermin: lantainya sendiri dan kartu di tangan
     let raf = 0, last = 0, tick = 0, idle = 40, dpr = Math.min(root.devicePixelRatio || 1, 1.75), born = Infinity, med = 0, gaps = [], prev = 0;
     // Galat di satu bingkai tidak boleh menggantung permainan yang menunggu animasinya: serahkan ke meja 2D.
     function frame(n) { raf = requestAnimationFrame(frame); try { paint(n); } catch (e) { console.warn(e); opt.onLost?.(); } }
@@ -391,28 +394,29 @@
       if (last) laju += (clamp(n - last, 8, 250) - laju) * .2; const dt = clamp(last ? (n - last) / 1000 : .016, 0, .05); last = n; // tidak pernah negatif, juga setelah tab kembali aktif
       for (const j of [...jobs]) { const k = clamp((performance.now() - j.t) / j.ms, 0, 1); j.f(j.e(k)); if (k >= 1) { jobs.delete(j); j.ok(); } }
       animate(quiet ? 1.2 : n / 1000, dt); if (R.shadowMap.enabled && (busy || tick++ % 5 === 0)) R.shadowMap.needsUpdate = true;
-      R.render(S, cam); opt.onFrame?.();
+      gambar(!busy && tick % 2 === 1); opt.onFrame?.(); // sepi: gambar cermin cukup diperbarui selang-seling
     }
     wake = () => { if (!raf && !dead3) { prev = 0; raf = requestAnimationFrame(frame); } };
     let tried = null, calmed = false, awful = 0; const shade = b => { R.shadowMap.enabled = key.castShadow = b; };
     function judge() { // turunkan kualitas kalau HP kewalahan
       gaps.sort((a, b) => a - b); med = gaps[gaps.length >> 1]; gaps = []; prev = 0; if (opt.fixed || calmed) return;
-      if (tried && med > tried.med * .88 && med < 45) { dpr = tried.dpr; shade(tried.shade); calmed = true; return api.size(); } // tidak membantu: layarnya memang dibatasi, misalnya mode hemat daya
-      awful = med > 200 ? awful + 1 : 0; if (awful > 1) return opt.onSlow?.(med);
-      if (med <= 25) return; tried = { med, dpr, shade: R.shadowMap.enabled };
-      if (dpr > 1.3) dpr = 1.25; else if (dpr > 1) dpr = 1; else if (R.shadowMap.enabled) shade(false); else if (dpr > .8) dpr = .75; else if (med > 65) return opt.onSlow?.(med); else { calmed = true; return; }
-      api.size();
+      if (tried && med > tried.med * .88 && med < 45) { dpr = tried.dpr; efek.mutu = tried.mutu; opt.onMutu?.(efek.mutu); shade(tried.shade); calmed = true; return api.size(); } // tidak membantu: layarnya memang dibatasi, misalnya mode hemat daya
+      awful = med > 200 && !efek.mutu ? awful + 1 : 0; if (awful > 1) return opt.onSlow?.(med);
+      if (med <= 25) return; tried = { med, dpr, mutu: efek.mutu, shade: R.shadowMap.enabled };
+      if (med > 90 && efek.mutu) { efek.mutu = 0; dpr = Math.min(dpr, 1); } // jauh dari lancar: langsung ke versi hemat, sebelum menyerah ke meja 2D
+      else if (dpr > 1.3) dpr = 1.25; else if (efek.mutu > 1) efek.mutu = med > 45 ? 0 : 1; else if (efek.mutu && med > 32) efek.mutu = 0; else if (dpr > 1) dpr = 1; else if (R.shadowMap.enabled) shade(false); else if (dpr > .8) dpr = .75; else if (med > 65) return opt.onSlow?.(med); else { calmed = true; return; }
+      if (efek.mutu !== tried.mutu) opt.onMutu?.(efek.mutu); api.size();
     }
     canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); opt.onLost?.(); });
     await C.load(['back', 'blank', 'AS', 'KS', 'QS', 'JS']);
     // siapkan shader dan tekstur di belakang layar, sedikit demi sedikit, sebelum gambar pertama
     hero.visible = rays.visible = bits.m.visible = jar.visible = mark.visible = true; folks.forEach(f => { f.root.visible = true; }); await rest();
-    try { await R.compileAsync(S, cam); } catch { /* browser lama: shader disiapkan saat gambar pertama */ }
+    R.setRenderTarget(efek.utama); const pesan = R.compileAsync(S, cam); R.setRenderTarget(null); try { await pesan; } catch { /* browser lama: shader disiapkan saat gambar pertama */ }
     const seenT = new Set(); S.traverse(o => { const m = o.material; if (m && m.map) seenT.add(m.map); }); for (const t of seenT) { R.initTexture(t); await done(); }
     { // gambar tiap benda sekali di kanvas mungil: bentuknya terkirim ke GPU satu per satu, bukan sekaligus di bingkai pertama
-      const parts = [...world.children, ...hut.root.children, ...rig.children.filter(o => !o.isLight && o !== hut.root)], was = parts.map(o => o.visible), culled = []; R.setPixelRatio(1); R.setSize(48, 48, false); S.traverse(o => { if (o.frustumCulled) { culled.push(o); o.frustumCulled = false; } });
-      for (const o of parts) { for (const q of parts) q.visible = q === o; R.render(S, cam); await done(); }
-      parts.forEach((o, i) => { o.visible = was[i]; }); R.shadowMap.needsUpdate = true; R.render(S, cam); await done(); for (const o of culled) o.frustumCulled = true;
+      const parts = [...world.children, ...hut.root.children, ...rig.children.filter(o => !o.isLight && o !== hut.root)], was = parts.map(o => o.visible), culled = []; R.setPixelRatio(1); R.setSize(48, 48, false); efek.ukur(48, 48, 1); S.traverse(o => { if (o.frustumCulled) { culled.push(o); o.frustumCulled = false; } });
+      for (const o of parts) { for (const q of parts) q.visible = q === o; R.setRenderTarget(efek.utama); R.render(S, cam); R.setRenderTarget(null); await done(); }
+      parts.forEach((o, i) => { o.visible = was[i]; }); R.shadowMap.needsUpdate = true; gambar(); await done(); for (const o of culled) o.frustumCulled = true;
     }
     rays.visible = bits.m.visible = jar.visible = mark.visible = false; folks.forEach(f => { f.root.visible = false; });
     return api;

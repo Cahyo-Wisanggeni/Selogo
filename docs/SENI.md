@@ -37,6 +37,12 @@ Warna antarmukanya ada di `:root[data-latar]` (`web/style.css`), warna dunia, ca
 
 **Efek suara.** Momen besar memakai alat yang sama di `sound.js`: dentum, taiko, tiup, genta, dan naik, semuanya lewat satu gaung, dan musik mengecil selama bunyinya berjalan. Bunyi yang sering diulang (ketuk, ambil, bagi) tetap pendek. Tiap dentuman punya lapisan nada tengah, karena speaker HP tidak bisa membunyikan nada rendah.
 
+**Bahan dan cahaya.** Lantai, tikar, meja, kayu, batu, dan kain memakai bahan PBR: warnanya tetap dari `SUASANA`, sedangkan relief, kasar, dan nadanya dari `web/bahan.js`. Tokoh dan kartu sengaja dibiarkan polos supaya paling menonjol. Yang menyala diberi warna lebih terang dari putih lewat `pijar()`; hanya itu yang berpendar, kartu putih tidak. Pantulan (`lantaiB`) dan penyelarasan warna (`nuansa`) diatur per latar di `web/world.js`.
+
+**Di luar tikar.** Benda baru ditulis di `benda` lalu ditaruh di `SUSUN` (`web/sekitar.js`). Letaknya ikut arah kamera: belakang meja dan sisi kiri kanan, tidak pernah di depan kartu. Satu latar sekitar 60 sampai 180 ribu segitiga.
+
+**Tingkat grafis.** Penuh: pantulan dan pendar. Menengah: pendar saja. Hemat: hanya penyelarasan warna. Pilihan Otomatis menurunkannya sendiri kalau perangkat kewalahan, dan mengingatnya.
+
 **Latar Kolase.** Satu-satunya latar yang mengubah bentuk antarmuka, bukan hanya warnanya. Dunianya guntingan kertas: hanya merah `#d8183f`, hitam `#151519`, dan putih kertas `#f5f0f1`, dengan tepi putih, titik cetak, dan bintang bergerigi. Putih menggantikan kuning madu untuk aksi, dan hurufnya hitam tanpa outline. Judul dan spanduknya disusun seperti guntingan koran: tiap huruf punya kotak dan kemiringan sendiri, satu huruf berwarna merah (`gunting()` di `web/app.js`); teks lain tidak disentuh. Tepi miringnya dari `clip-path` dan `border-image`; isinya sendiri tetap tegak supaya mudah dibaca. Aturannya ada di blok `[data-latar="4"]` di akhir `web/style.css`. Gayanya terinspirasi poster pop-art, tanpa memakai tokoh, logo, atau gambar milik game lain.
 
 **Pembuka.** Huruf logo jatuh dan kepingnya menggelinding, lalu logo pindah ke beranda yang hanya berisi tombol Main. Panel pengaturan muncul setelah tombol itu ditekan. Intro dilewati untuk tautan undangan, untuk halaman yang dimuat ulang, dan saat gerakan tenang menyala. Fotonya untuk tampilan ringan: `awal-N-lebar.webp` dan `awal-N-tegak.webp`, N = nomor latar.

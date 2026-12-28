@@ -73,7 +73,7 @@ Sampai empat orang mejanya persegi, satu orang di tiap sisi. Berlima atau berena
 
 <p><img src="docs/latar.webp" width="100%" alt="Lima latar permainan: Senja yang hangat, Malam ungu dengan lampion, Pantai biru dengan tikar bergaris, Sawah hijau, dan Kolase merah hitam putih dari guntingan kertas"></p>
 
-Isi mejanya ikut berganti: radio tua dan singkong rebus saat Senja, jagung bakar dan wedang saat Malam, kelapa muda di Pantai, kendi dan pisang goreng di Sawah, gunting dan cat semprot di Kolase. Di sekitarnya ada daun jatuh, kembang api, kepiting, capung, atau pesawat kertas. Si oyen kadang menguap, kadang berguling, dan melompat kaget kalau ada yang memakai skill.
+Isi mejanya ikut berganti: radio tua dan singkong rebus saat Senja, jagung bakar dan wedang saat Malam, kelapa muda di Pantai, kendi dan pisang goreng di Sawah, gunting dan cat semprot di Kolase. Di luar tikarnya ada sepeda onthel dan sangkar burung, gerobak dan papan neon, perahu cadik dan istana pasir, kerbau dan kincir air, atau tumpukan televisi di atap kota. Lantainya memantulkan lampu dan pemain, dan yang menyala benar-benar berpendar. Di sekitarnya ada daun jatuh, kembang api, kepiting, capung, atau pesawat kertas. Si oyen kadang menguap, kadang berguling, dan melompat kaget kalau ada yang memakai skill.
 
 Pilih di beranda, atau ganti di tengah permainan dari tombol di atas meja. Latarmu hanya berlaku di layarmu, jadi satu meja bisa berisi orang yang sedang di pantai dan orang yang sedang di pasar malam. Malam sekaligus jadi mode gelapnya.
 

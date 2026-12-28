@@ -27,6 +27,9 @@ Aturan main ada di `engine.js`, cara bot berpikir ada di `bot.js`. Keduanya dipa
 | `tokoh.js`, `wajah-*.webp` | Delapan avatar 3D dan foto wajahnya |
 | `world.js`, `scene.js` | Dunia 3D: lima latar, meja, cahaya, kamera, dan animasi |
 | `hiasan.js` | Isi meja tiap latar, makhluk yang bergerak, piala, dan si oyen |
+| `sekitar.js` | Isi dunia di luar tikar: puluhan benda per latar, dilebur menurut bahannya |
+| `bahan.js` | Bahan PBR. Tekstur kayu, anyaman, kain, batu, pasir, tanah, dan aspal digambar GPU dari rumus, sekali di awal |
+| `efek.js` | Tahap akhir gambar: pantulan lantai, pendar benda menyala, dan penyelarasan warna tiap latar |
 | `potret-*.webp` | Foto beranda tiap latar, tampil sebelum dunia 3D siap |
 | `sound.js` | Musik dan efek suara |
 | `qr.js` | Pembuat kode QR undangan |

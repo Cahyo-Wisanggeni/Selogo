@@ -4,7 +4,7 @@ const TYPES = { html: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8'
 const WAJAH = Array.from({ length: require('./engine.js').LOOKS }, (_, i) => `wajah-${i}.webp`);
 const POTRET = ['malam', 'pantai', 'sawah', 'kolase'].flatMap(n => [`potret-${n}-lebar.webp`, `potret-${n}-tegak.webp`]);
 const AWAL = [0, 1, 2, 3, 4].flatMap(n => [`awal-${n}-lebar.webp`, `awal-${n}-tegak.webp`]); // foto beranda pembuka, untuk tampilan ringan dan selama 3D belum siap
-const FILES = ['index.html', 'style.css', 'dadu.js', 'engine.js', 'bot.js', 'art.js', 'jurus.js', 'sound.js', 'net.js', 'qr.js', 'app.js', 'three.js', 'world.js', 'hiasan.js', 'tokoh.js', 'scene.js', 'manifest.json', 'icon-192.png', 'icon-512.png', 'potret-lebar.webp', 'potret-tegak.webp', ...POTRET, ...AWAL, 'titan.woff2', 'fredoka.woff2', 'klasik.webp', 'klasik-contoh.webp', 'bagikan.jpg', ...WAJAH];
+const FILES = ['index.html', 'style.css', 'dadu.js', 'engine.js', 'bot.js', 'art.js', 'jurus.js', 'sound.js', 'net.js', 'qr.js', 'app.js', 'three.js', 'world.js', 'bahan.js', 'efek.js', 'sekitar.js', 'hiasan.js', 'tokoh.js', 'scene.js', 'manifest.json', 'icon-192.png', 'icon-512.png', 'potret-lebar.webp', 'potret-tegak.webp', ...POTRET, ...AWAL, 'titan.woff2', 'fredoka.woff2', 'klasik.webp', 'klasik-contoh.webp', 'bagikan.jpg', ...WAJAH];
 const BERSAMA = ['dadu.js', 'engine.js', 'bot.js']; // dipakai juga oleh server, jadi tinggal di folder utama; sisanya di web/
 const sha = b => createHash('sha1').update(b).digest('base64url').slice(0, 14);
 const pack = (name, raw) => ({ raw, gz: /\.(html|css|js|json)$/.test(name) ? zlib.gzipSync(raw, { level: 9 }) : null, tag: '"' + sha(raw) + '"', type: TYPES[name.split('.').pop()] });
