@@ -12,9 +12,9 @@ Kumpulkan empat kartu selogo sampai nilainya pas 41. Buat ruang, kirim tautannya
 
 Gratis dan tidak perlu daftar. Alamatnya [selogo.mainkartu.workers.dev](https://selogo.mainkartu.workers.dev).
 
-<p><a href="https://selogo.mainkartu.workers.dev/demo.mp4?v=7"><img src="docs/demo.webp" width="100%" alt="Rekaman permainan: Andi mencoba beberapa latar, Budi masuk dari HP-nya, lalu Andi mengambil Q hati dari Citra dan menang pas 41. Terakhir, dadunya cocok dan Tukar Pilih memberinya kemenangan kedua"></a></p>
+<p><a href="https://selogo.mainkartu.workers.dev/demo.mp4?v=8"><img src="docs/demo.webp" width="100%" alt="Rekaman permainan: Andi mencoba beberapa latar, Budi masuk dari HP-nya, lalu Andi mengambil Q hati dari Citra dan menang pas 41. Terakhir, dadunya cocok dan Tukar Pilih memberinya kemenangan kedua"></a></p>
 
-Rekaman asli dari gamenya, hanya kocokannya dipilih yang cepat selesai. [Tonton lengkap dengan suaranya](https://selogo.mainkartu.workers.dev/demo.mp4?v=7), 58 detik.
+Rekaman asli dari gamenya, hanya kocokannya dipilih yang cepat selesai. [Tonton lengkap dengan suaranya](https://selogo.mainkartu.workers.dev/demo.mp4?v=8), 58 detik.
 
 ## Aturannya
 
