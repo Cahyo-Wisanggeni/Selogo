@@ -67,6 +67,7 @@
     const polos = rays.material.blending, pendar = () => { rays.material.color.set(rasa.sinar || '#ffffff'); rays.material.blending = rasa.sinar ? T.AdditiveBlending : polos; }; pendar();
     // latar polos di belakang avatar yang sedang dipilih, warnanya ikut avatarnya
     const latar = new T.Mesh(new T.CircleGeometry(1, 56), new T.MeshBasicMaterial({ fog: false, toneMapped: false })), warna = new T.Color('#c0c6ff'); latar.userData.k = 0; latar.visible = false; world.add(latar);
+    const barang = W.barang(mat); world.add(...barang);
     const jar = W.bottle(mat); jar.visible = false; world.add(jar);
     const bits = (() => { const n = 130, m = new T.InstancedMesh(new T.PlaneGeometry(.075, .05), new T.MeshStandardMaterial({ side: T.DoubleSide, roughness: .5 }), n), c = new T.Color(); const warnai = () => { for (let i = 0; i < n; i++) m.setColorAt(i, c.set(['#f8c451', '#ffffff', rasa.pokok, '#f5e3b8', rasa.tepi][i % 5])); m.instanceColor.needsUpdate = true; }; warnai(); m.count = n; m.visible = false; m.frustumCulled = false; world.add(m); return { m, t: -1, at: v3(), warnai }; })();
 
@@ -74,7 +75,7 @@
     const folks = [];
     function folk(i) {
       let f = folks.find(x => x.i === i); if (f) return f;
-      f = { ...W.person(i, mat), seat: 0, on: false, size: 0, cards: [], reveal: false, mood: 'idle', until: 0, blink: 1 + i % 4, look: v3(), eye: v3(0, .3, 0), glance: 0, hold: null, dance: 0, riang: 0, yaw: 0 };
+      f = { ...W.person(i, mat), seat: 0, on: false, size: 0, cards: [], reveal: false, mood: 'idle', until: 0, blink: 1 + i % 4, look: v3(), eye: v3(0, .3, 0), glance: 0, hold: null, dance: 0, riang: 0, yaw: 0, gerak: -1, mulai: 0, sentak: 0 };
       f.fan = new T.Group(); f.fan.position.set(0, .69, .62); f.fan.rotation.set(-.62, 0, 0, 'YXZ'); f.root.add(f.fan);
       f.rest = [v3(-.1, .672, .6), v3(.11, .664, .585)]; f.hand = f.rest.map(x => x.clone()); f.root.scale.setScalar(.001); f.root.visible = false; world.add(f.root);
       folks.push(f); sit(f, folks.length % 4); return f;
@@ -159,7 +160,7 @@
     const topPose = (k, c) => local(v3(PX[k], GAP * (count[k] + .6), 0), k === 'stock' ? DOWN : UP.clone().multiply(euler(0, 0, tilt(c))), PILE);
 
     /* ---------- kartu bergerak ---------- */
-    let focus = null, ganti = Promise.resolve();
+    let focus = null, ganti = Promise.resolve(); const g3 = v3();
     const flyer = (front, pose) => { const m = cardMesh(front); if (pose) set(m, pose); world.add(m); return m; };
     const set = (m, p) => { m.position.copy(p.p); m.quaternion.copy(p.q); m.scale.setScalar(p.s); };
     function fly(m, to, ms = 420, h = .3, e = EASE.io) { const p0 = m.position.clone(), q0 = m.quaternion.clone(), s0 = m.scale.x; focus = m; return tween(ms, k => { m.position.lerpVectors(p0, to.p, k); m.position.y += 4 * h * k * (1 - k); m.quaternion.slerpQuaternions(q0, to.q, k); m.scale.setScalar(lerp(s0, to.s, k)); }, e); }
@@ -169,6 +170,7 @@
     async function greet(f) { mood(f, 'win', 1700); const from = f.hand[1].clone(); await tween(300, k => f.hand[1].lerpVectors(from, WAVE, k), EASE.out); await tween(820, k => { f.hand[1].copy(WAVE); f.hand[1].x += Math.sin(k * Math.PI * 5) * .085; }, k => k); await relax(f, 320, 1); }
     const letGo = f => { if (f.hold) { f.hand[0].copy(f.root.worldToLocal(f.hold.position.clone())); f.hold = null; } };
     function heapTo(k, n, c) { count[k] = n; if (k === 'stock') stock.count = Math.min(60, n); else { const seen = c && n > 0; dead.count = Math.min(60, Math.max(0, seen ? n - 1 : n)); top.visible = !!seen; face = c || null; if (seen) { top.geometry = C.geo(c); top.position.set(PX.open, GAP * (n - .5), 0); top.quaternion.copy(UP).multiply(euler(0, 0, tilt(c))); top.scale.setScalar(PILE); } } rev++; stir(80); }
+    const alisZ = (m, s) => (m === 'bust' || m === 'oh' ? -.38 * s : m === 'marah' ? .5 * s : 0), alisY = m => (m === 'oh' ? .022 : m === 'win' ? .012 : m === 'marah' ? -.02 : 0);
     const mood = (f, name, ms = 1400) => { if (!f) return; f.mood = name; f.until = ms ? performance.now() + ms : Infinity; for (const k in f.mouth) f.mouth[k].visible = k === name; f.happy.visible = name === 'win'; f.eyes.visible = name !== 'win'; stir(300); };
 
     const api = {
@@ -206,6 +208,20 @@
       },
       slack(ms) { idle = ms; },
       kartu() { ganti = ganti.then(() => C.load(C.DECK)).then(() => stir(200)); return ganti; }, // tema kartu atau skillnya berubah: semua gambar kartu dibuat ulang
+      // Reaksi pemain: 0 tertawa, 1 kaget, 2 marah, 3 tepuk tangan.
+      async raut(seat, k) {
+        const f = at(seat); if (!f) return; mood(f, ['win', 'oh', 'marah', 'win'][k], 2200); if (quiet) return; f.gerak = k; f.mulai = performance.now(); stir(2300);
+        if (k === 3 && !f.hold && !focus) await tween(1900, j => { const e = Math.min(1, j * 8, (1 - j) * 6), d = .05 + .13 * Math.abs(Math.sin(j * Math.PI * 6)); for (const h of [0, 1]) if (h || !focus) f.hand[h].lerpVectors(f.rest[h], g3.set((h ? 1 : -1) * d, .98, .58), e); }, x => x), f.hand[1].copy(f.rest[1]);
+      },
+      // Barang b melayang dari kursi ke kursi. Kursi null = pemain di layar ini, tempatnya diambil dari kotak wajahnya di DOM.
+      async lempar(b, { from, to, dari, ke, kena }) {
+        const f = from == null ? null : at(from), g = to == null ? null : at(to), m = new T.Mesh(barang[b].geometry, barang[b].material), p0 = f ? f.root.localToWorld(v3(.42, .95, .35)) : fromRect(dari).p, p1 = g ? g.head.localToWorld(v3(0, .36, .26)) : fromRect(ke).p;
+        m.castShadow = true; m.position.copy(p0); world.add(m); if (f && !quiet) { const a = f.hand[1].clone(); tween(150, k => f.hand[1].lerpVectors(a, WAVE, k), EASE.out).then(() => relax(f, 380, 1)); }
+        const hadap = () => { m.quaternion.copy(cam.quaternion); }; await tween(680, k => { m.position.lerpVectors(p0, p1, k); m.position.y += 1.5 * k * (1 - k); hadap(); m.rotateZ(k * (b === 1 ? 11 : 5)); m.scale.setScalar(Math.min(1.4, .5 + k * 4)); stir(60); }, x => x);
+        if (g) { g.sentak = b === 2 ? .35 : 1; mood(g, 'oh', 900); stir(1500); } kena?.();
+        const arah = p0.clone().sub(p1).setY(0).normalize().multiplyScalar(.34); await tween(520, k => { m.position.copy(p1).addScaledVector(arah, k); m.position.y += .5 * k - 1.15 * k * k; hadap(); m.rotateZ(-k * 5); m.scale.setScalar(Math.max(.001, 1.4 * (1 - k * k))); stir(60); }, x => x); world.remove(m);
+        if (g) mood(g, ['win', 'marah', 'win'][b], 1500);
+      },
       hover(k, on) { rings[k].userData.up = on; stir(300); },
       view, spot, fromRect, mood: (seat, name, ms) => mood(at(seat), name, ms), nap,
       // tampilkan satu avatar dari depan; kalau baru berganti, ia menyapa
@@ -269,7 +285,7 @@
       stats: () => ({ dpr, med, shadows: R.shadowMap.enabled, calls: R.info.render.calls, tris: R.info.render.triangles }),
       async load(list) { await C.load(list); born = performance.now() + 1500; stir(100); }, DECK: C.DECK, // kelancaran baru dinilai setelah semua gambar masuk
       // Pemotret wajah dengan cahaya studio. Dipakai oleh alat/wajah.js untuk membuat wajah-*.webp, bukan saat bermain.
-      async portraits(px, list, moods = ['idle', 'win', 'bust']) {
+      async portraits(px, list, moods = ['idle', 'win', 'bust', 'oh', 'marah']) {
         const c2 = new T.PerspectiveCamera(14, 1, .1, 20), out = [], bg = S.background, cv = document.createElement('canvas'), x = cv.getContext('2d'); cv.width = cv.height = px;
         const was = key.position.clone();
         key.position.set(-2.7, 45, 4.9); key.target.position.set(0, 41, .2); rig.add(key.target);
@@ -278,7 +294,7 @@
           const o = { p: f.root.position.clone(), r: f.root.rotation.y, v: f.root.visible, s: f.root.scale.x }, row = {}; f.fan.visible = false; f.root.position.set(0, 40, 0); f.root.rotation.y = 0; f.root.scale.setScalar(1); f.root.visible = true;
           f.hand.forEach((h, i) => h.set((i ? 1 : -1) * .42, .1, .3)); for (const a of [0, 1]) reachArm(f.arms[a], f.hand[a]); f.head.rotation.set(0, 0, 0); f.brows.forEach(b => { b.position.y = b.userData.y; });
           { const g = f.head.children[0].geometry; g.computeBoundingBox(); const lo = -.2, hi = Math.min(f.puncak + .075, .86), y = 40 + f.head.position.y + (lo + hi) / 2, x = (g.boundingBox.min.x + g.boundingBox.max.x) * .3; c2.fov = 2 * Math.atan((hi - lo) / 2 / 4.2) * 180 / Math.PI; c2.updateProjectionMatrix(); c2.position.set(x, y + .17, 4.4); c2.lookAt(x, y, .2); c2.updateMatrixWorld(); } // dari dada sampai ujung rambut
-          for (const m of moods) { mood(f, m, 0); f.brows.forEach(b => { b.rotation.z = m === 'bust' ? b.userData.s * -.4 : 0; b.position.y = b.userData.y + (m === 'win' ? .01 : 0); }); R.shadowMap.needsUpdate = true; R.render(S, c2); x.clearRect(0, 0, px, px); x.drawImage(canvas, 0, 0, px, px); row[m] = await new Promise(ok => cv.toBlob(b => ok(b ? URL.createObjectURL(b) : cv.toDataURL()), 'image/webp', .92)); await rest(); }
+          for (const m of moods) { mood(f, m, 0); f.brows.forEach(b => { b.rotation.z = alisZ(m, b.userData.s); b.position.y = b.userData.y + alisY(m); }); R.shadowMap.needsUpdate = true; R.render(S, c2); x.clearRect(0, 0, px, px); x.drawImage(canvas, 0, 0, px, px); row[m] = await new Promise(ok => cv.toBlob(b => ok(b ? URL.createObjectURL(b) : cv.toDataURL()), 'image/webp', .92)); await rest(); }
           mood(f, 'idle', 0); f.root.position.copy(o.p); f.root.rotation.y = o.r; f.root.scale.setScalar(o.s); f.root.visible = o.v; f.fan.visible = true; f.hand.forEach((h, i) => h.copy(f.rest[i])); out.push(row);
         }
         key.position.copy(was); key.target.position.set(0, 0, 0); S.background = bg; R.setClearColor(0, 1); return out;
@@ -298,8 +314,10 @@
       if (shot?.name === 'cermin') g1.lerp(cam.position, .88); else if (shot?.name === 'play') g1.lerp(cam.position, focus ? .18 : .4); f.look.lerp(g1, slow); g2.copy(f.look); f.root.worldToLocal(g2).sub(f.head.position); const yaw = clamp(Math.atan2(g2.x, g2.z), -.95, .95), pit = clamp(-Math.atan2(g2.y - .36, Math.hypot(g2.x, g2.z)), -.62, .34);
       f.riang += ((f.dance ? 1 : 0) - f.riang) * slow; const toleh = Math.sin(t * 3.3) * f.riang; // selebrasi: menoleh ke kanan dan ke kiri
       f.head.rotation.set(pit * .8 + (f.mood === 'bust' ? .22 : 0), yaw + toleh * .42, Math.sin(t * .9 + i) * .02 - toleh * .06 + (f.mood === 'bust' ? .08 : 0), 'YXZ');
+      if (f.gerak >= 0) { const u = (now - f.mulai) / 2000; if (u >= 1) f.gerak = -1; else { const e = Math.min(1, u * 7, (1 - u) * 4), s = u * 2; if (f.gerak === 0) f.head.rotation.x += (Math.sin(s * 21) * .075 - .1) * e; else if (f.gerak === 1) f.head.rotation.x -= .24 * e; else if (f.gerak === 2) { f.head.rotation.y += Math.sin(s * 23) * .08 * e; f.head.rotation.x += .12 * e; } else f.head.rotation.z += Math.sin(s * 9) * .07 * e; } } // reaksi: tertawa, kaget, marah, tepuk tangan
+      if (f.sentak > .01) { f.sentak *= Math.exp(-dt * 4.5); f.head.rotation.x -= f.sentak * .42; f.head.rotation.z += Math.sin(t * 26) * f.sentak * .1; } // terkena lemparan
       f.blink -= dt; if (f.blink < -.11) f.blink = 1.8 + (Math.sin(t * 31 + i * 5) + 1) * 1.8; f.eyes.scale.set(1, f.blink < 0 ? .12 : f.mood === 'oh' ? 1.28 : 1, 1);
-      for (const b of f.brows) { const s = b.userData.s, m = f.mood; b.position.y += (b.userData.y + (m === 'oh' ? .022 : m === 'win' ? .012 : 0) - b.position.y) * slow; b.rotation.z += ((m === 'bust' || m === 'oh' ? -.38 * s : 0) - b.rotation.z) * slow; }
+      for (const b of f.brows) { const s = b.userData.s, m = f.mood; b.position.y += (b.userData.y + alisY(m) - b.position.y) * slow; b.rotation.z += (alisZ(m, s) - b.rotation.z) * slow; }
       if (f.dance) { f.hand[0].lerp(f.rest[0], slow); f.hand[1].lerp(f.rest[1], slow); } // menang: badan dan tangan diam, hanya kepalanya yang menoleh
       const rel = near(phi(f.seat), V.az), yw = shot?.name === 'play' && Math.abs(rel) < 2.4 ? clamp(rel, -1, 1) * .5 : 0; f.yaw += (yw - f.yaw) * slow; f.fan.rotation.y = f.yaw; f.fan.visible = !f.dance;
       const sp = 1 - Math.exp(-dt * 13), n = f.cards.length; f.cards.forEach((m, k) => { const s = slot(f, k, n); m.position.lerp(s.p, sp); m.quaternion.slerp(s.q, sp); });

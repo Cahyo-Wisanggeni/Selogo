@@ -36,5 +36,5 @@ Kalau `three.js`, `world.js`, `tokoh.js`, atau `scene.js` gagal dimuat, game tet
 | Folder | Isi |
 | --- | --- |
 | `test/` | Uji aturan, kocokan, bot, server, dan simulasi. `npm run balance` untuk melihat keseimbangannya |
-| `alat/` | Pemotret `web/wajah-*.webp` dari model 3D, dan perakit `web/klasik.webp` |
+| `alat/` | Pemotret `web/wajah-*.webp` (lima ekspresi per avatar) dari model 3D, dan perakit `web/klasik.webp` |
 | `docs/` | Gambar, video, dan panduan |

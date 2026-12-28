@@ -53,6 +53,8 @@ Kalau tumpukan tertutup habis duluan, skor tertinggi yang menang. Sudah bosan 41
 
 **Satu layar.** Satu HP dioper keliling meja. Kursi yang kosong boleh diisi bot.
 
+**Biar tidak sepi.** Ketuk avatarmu: tokohmu bisa tertawa, kaget, marah, atau bertepuk tangan, dan ada kalimat siap pakai seperti "Cepetan dong". Ketuk lawan untuk melempar donat, sandal, atau bunga. Bot membalas juga.
+
 ## Empat latar
 
 <p><img src="docs/latar.webp" width="100%" alt="Empat latar permainan: Senja yang hangat, Malam ungu dengan lampion, Pantai biru dengan tikar bergaris, dan Sawah hijau"></p>

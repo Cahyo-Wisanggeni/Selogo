@@ -64,6 +64,11 @@
     },
     look({ look }, r, p) { if (playing(r, p)) return; geser(r, look); if (free(r, look, p)) p.look = look; },
     poke({ id }, r, p) { const q = r.players.find(x => x.id === id); if (q && q !== p && !often(p, 'poke', 4000)) return { sig: { by: p.id, poke: q.id } }; },
+    // Reaksi antar pemain: ekspresi, kalimat siap pakai, atau barang yang dilempar ke seseorang. Dibatasi jedanya supaya tidak jadi spam.
+    sapa({ s }, r, p) {
+      const m = /^(?:muka:[0-3]|kata:[0-5]|lempar:[0-2]:([\w-]{1,40}))$/.exec(s), ke = m && m[1]; if (!m || !playing(r, p) || (ke && (ke === p.id || !r.players.some(q => q.id === ke)))) return;
+      if (!often(p, 'sapa', 1500) && !(ke && often(p, 'lempar', 4500))) return { sig: { by: p.id, sapa: s } };
+    },
     // Terputus 20 detik: boleh dilewati siapa saja. Tersambung tapi diam: host setelah 1 menit, yang lain 2 menit; kalau berulang cukup 8 detik.
     pass(b, r, p, on) {
       const g = r.game, q = turnOf(r); if (!q || q === p) return;
@@ -91,7 +96,7 @@
       r.players = r.players.filter(q => q !== p); if (!r.players.some(orang)) r.players = []; // tinggal bot: ruangnya ditutup
     },
   };
-  const SEPI = ['sync', 'poke']; // tidak mengubah ruang, jadi tidak perlu dikabarkan
+  const SEPI = ['sync', 'poke', 'sapa']; // tidak mengubah ruang, jadi tidak perlu dikabarkan
 
   // Langkah yang jalan sendiri: giliran bot, giliran yang waktunya habis, atau giliran pemain terputus yang sudah pernah dilewati (tidak perlu ditunggu lagi sampai ia kembali).
   // Hasilnya berapa milidetik lagi langkah itu boleh jalan, atau null kalau semua menunggu manusia. Tanpa penonton, bot ikut berhenti.

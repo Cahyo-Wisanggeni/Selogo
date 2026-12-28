@@ -175,6 +175,7 @@
       idle: c.senyum === 'garis' ? letak(garis(.115, .023, PI * 1.12, PI * 1.94), .04, my + .06, .12) : letak(weld(dye(mulut(.1, .085), INK), dye(new T.CapsuleGeometry(.017 * R, .19 * R, 3, 7).applyMatrix4(new T.Matrix4().makeRotationZ(PI / 2)), INK)), .02, my + .02 + naikMulut, .1),
       win: letak(weld(dye(mulut(.2, .2, .05), '#5a1712'), gigi.clone().scale(1.75, 1.9, 1.7), dye(new T.SphereGeometry(1, 12, 8).scale(.1 * R, .06 * R, .03 * R).translate(0, -.12 * R, .018 * R), '#ef7d6d')), 0, my + .09 + naikMulut),
       bust: letak(garis(.1, .023, PI * .12, PI * .88), 0, my - .1 + naikMulut),
+      marah: letak(garis(.125, .029, PI * .16, PI * .84), 0, my - .12 + naikMulut),
       oh: letak(dye(bintik(.07, .092, .03), '#5a1712'), 0, my + naikMulut),
     };
     const mouth = {}; for (const m in mouths) { mouth[m] = mesh(mouths[m], mat.liat, false); mouth[m].visible = m === 'idle'; head.add(mouth[m]); }

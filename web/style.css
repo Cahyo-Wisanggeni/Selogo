@@ -85,7 +85,7 @@ input::placeholder{color:var(--redup);font-weight:600;opacity:.9}
 .ganti,.who .aku{position:relative}.ganti>svg,.aku>svg{position:absolute;width:24px;height:24px;padding:5px;border-radius:50%;background:var(--aksi);fill:#fff;--tepi:var(--tepi-aksi);box-shadow:0 0 0 2px var(--kertas)}.ganti>svg{right:-5px;bottom:-4px}.aku>svg{left:38px;bottom:6px;width:22px;height:22px}
 .ganti{border-radius:50%;transition:transform .15s}.ganti:hover{transform:scale(1.08) rotate(-4deg)}.ganti:active{transform:scale(.92)}
 .av{display:block;flex:none;width:50px;aspect-ratio:1;border-radius:50%;overflow:hidden;background:var(--a,#d1d6fe);box-shadow:0 0 0 2.500px #fff,0 2px 7px 2px rgb(var(--gelap)/.2)}
-.av i{display:block;width:100%;height:100%;background:0 0/300% 100% no-repeat}.av .win{background-position-x:50%}.av .bust{background-position-x:100%}
+.av i{display:block;width:100%;height:100%;background:0 0/500% 100% no-repeat}.av .win{background-position-x:25%}.av .bust{background-position-x:50%}.av .oh{background-position-x:75%}.av .marah{background-position-x:100%}
 .names input:placeholder-shown{border-style:dashed;background:transparent}
 #names:not(.isi) .nama:has(input:placeholder-shown) .av{filter:grayscale(1);opacity:.45}
 .step{display:grid;grid-template-columns:46px 50px 46px;align-items:center;text-align:center;font:400 25px/1 var(--big)}
@@ -261,6 +261,16 @@ button.slot:hover{transform:translateY(calc(var(--d,0)*var(--d,0)*2.200px - 7px)
 .bar{min-height:58px;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center;font-weight:700;font-size:15px;line-height:1.3}
 .tunggu{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
 .mini{width:23px;border-radius:3px;margin:-4px 0;box-shadow:0 0 0 1px rgb(var(--gelap)/.2)}
+
+/* reaksi antar pemain */
+.diriku{position:relative;flex:none;border-radius:50%;transition:transform .12s}.diriku:active{transform:scale(.94)}.diriku>svg{position:absolute;right:-5px;bottom:-3px;width:24px;height:24px;padding:5px;border-radius:50%;background:var(--aksi);fill:#fff;--tepi:var(--tepi-aksi);box-shadow:0 0 0 2px #fff}.res .diriku>svg{width:19px;height:19px;padding:4px}
+#sapa{position:fixed;z-index:58;padding:12px;border-radius:22px;width:min(330px,100vw - 20px);display:grid;gap:10px;animation:lembar .18s ease-out}#sapa h3{font-size:20px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:3px}
+#sapa .baris{display:flex;justify-content:space-evenly;gap:6px}#sapa .baris button{position:relative;display:grid;justify-items:center;gap:5px;flex:1 1 0;padding:6px 2px;border-radius:14px;font-weight:700;font-size:14px;line-height:1.15;transition:background .12s,transform .12s}#sapa .baris button:active{transform:scale(.92)}#sapa button:hover:not(:disabled){background:var(--alas)}#sapa button:disabled{opacity:.4}
+#sapa .av{width:54px}#sapa .baris>button>svg{width:54px;height:54px}#sapa .baris span:not(.av){max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:2px 3px}#sapa .baris b{position:absolute;right:calc(50% - 36px);bottom:2px;width:28px;height:28px}
+#sapa .kata{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#sapa .kata button{min-height:42px;border-radius:13px;background:var(--alas);font-weight:700;font-size:15px}#sapa .kata button:hover:not(:disabled){background:var(--garis)}
+.balon{position:fixed;z-index:59;pointer-events:none;max-width:210px;padding:9px 15px 10px;border-radius:17px;background:var(--utama);font-weight:700;font-size:18px;line-height:1.2;color:#fff;box-shadow:0 0 0 3px #fff,0 6px 16px 2px rgb(var(--gelap)/.35);transform-origin:var(--ekor) 100%}.balon::after{content:"";position:absolute;left:var(--ekor);bottom:-7px;width:16px;height:16px;margin-left:-8px;border-radius:0 0 5px;background:var(--utama);box-shadow:3px 3px 0 #fff;clip-path:polygon(100% -20%,130% 130%,-20% 100%,-20% 100%);transform:rotate(45deg)}.balon.bawah{transform-origin:var(--ekor) 0}.balon.bawah::after{bottom:auto;top:-7px;transform:rotate(225deg)}
+.barang{position:fixed;left:0;top:0;z-index:57;width:58px;height:58px;pointer-events:none;filter:drop-shadow(0 6px 5px rgb(var(--gelap)/.3))}.barang svg{display:block;width:100%}
+.tepuk{position:fixed;z-index:57;pointer-events:none}.tepuk svg{position:absolute;width:34px;top:-17px;animation:tepuk .16s ease-in-out infinite alternate}.tepuk svg:first-child{left:-34px;--a:14deg;--x:-7px}.tepuk svg:last-child{left:0;scale:-1 1;--a:14deg;--x:-7px}@keyframes tepuk{from{transform:translateX(var(--x)) rotate(0)}to{transform:translateX(5px) rotate(var(--a))}}.tenang .tepuk svg{animation:none}
 
 /* lembar skill */
 .skill{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:12px}

@@ -243,6 +243,15 @@
     b.castShadow = true; return b;
   }
 
+  /* ---------- barang untuk dilempar: donat, sandal, bunga ---------- */
+  function barang(mat) {
+    const donat = [dye(ring(.1, .062, TAU, 30, 14), '#e9a05c'), dye(put(ring(.1, .064, TAU, 30, 14), [0, 0, .014], [0, 0, 0], [1, 1, .88]), '#f3a7b4'), ...Array.from({ length: 16 }, (_, i) => { const a = i * 2.4, r = .1 + (i % 3 - 1) * .026; return dye(put(pill(.0085, .02, 6), [Math.cos(a) * r, Math.sin(a) * r, .066 - Math.abs(i % 3 - 1) * .008], [0, 0, a * 3]), [MADU, PUTIH, '#8fcbff', '#c3393b'][i % 4]); })];
+    const tapak = (k, y, w) => dye(put(ball(1, 26, 14), [0, 0, y], [0, 0, 0], [.092 * k, .19 * k, .02]), w), tali = s => dye(put(pill(.015, .135, 8), [s * .04, .036, .034], [.12, 0, s * .54]), '#2f7fd1');
+    const sandal = [tapak(1, -.012, '#2f7fd1'), tapak(.96, .006, '#fffdf8'), tali(1), tali(-1), dye(put(ball(.02, 10, 8), [0, .1, .024]), '#2f7fd1')];
+    const bunga = [...Array.from({ length: 6 }, (_, i) => { const a = i / 6 * TAU; return dye(put(ball(1, 16, 10), [Math.cos(a) * .082, .06 + Math.sin(a) * .082, 0], [0, 0, a], [.062, .044, .024]), '#f58aa6'); }), dye(put(ball(1, 16, 10), [0, .06, .012], [0, 0, 0], [.044, .044, .03]), MADU), dye(put(pill(.011, .17, 6), [0, -.12, -.01]), '#4f8553'), dye(put(ball(1, 12, 8), [.045, -.1, -.01], [0, 0, .6], [.05, .02, .01]), '#5c996d')];
+    return [donat, sandal, bunga].map(g => { const m = new T.Mesh(weld(...g), mat.liat); m.castShadow = true; m.visible = false; return m; });
+  }
+
   /* ---------- kartu ---------- */
   const DECK = ['back', 'blank', ...'SHCD'.split('').flatMap(s => ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'].map(r => r + s))];
   function cards() {
@@ -267,7 +276,7 @@
     return { map, load, punggung, geo, mat: std({ map, roughness: .52, envMapIntensity: .55 }), DECK };
   }
 
-  BK.world = { FLOOR, TAU, T, SUASANA, lukis: n => TEX[n](), ground, props, cat, hut, bottle, cards, put, dye, weld, rbox, ball, ring, tube, pill, lathe, mix, paint, std, // person ada di tokoh.js
+  BK.world = { FLOOR, TAU, T, SUASANA, lukis: n => TEX[n](), ground, props, cat, hut, bottle, barang, cards, put, dye, weld, rbox, ball, ring, tube, pill, lathe, mix, paint, std, // person ada di tokoh.js
     mats() { const glow = TEX.glow(); return { glow, liat: std({ vertexColors: true, roughness: .62, envMapIntensity: .8 }), // satu bahan untuk hampir semuanya
       gloss: std({ vertexColors: true, roughness: .18, envMapIntensity: 1.5 }) }; } };
 })(self);
