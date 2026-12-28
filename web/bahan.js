@@ -4,7 +4,7 @@
 (function (root) {
   'use strict';
   const W = root.BK && root.BK.world; if (!W) return; const { T } = W;
-  const JENIS = ['papan', 'anyam', 'kain', 'batu', 'pasir', 'tanah', 'aspal', 'kayu', 'liat'];
+  const JENIS = ['papan', 'anyam', 'kain', 'batu', 'pasir', 'tanah', 'aspal', 'kayu', 'liat', 'rajut', 'rambut'];
   const DERAU = `
     float acak(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
     float halus(vec2 p, vec2 n){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(acak(mod(i, n)), acak(mod(i + vec2(1, 0), n)), f.x), mix(acak(mod(i + vec2(0, 1), n)), acak(mod(i + vec2(1, 1), n)), f.x), f.y); }
@@ -22,6 +22,9 @@
     aspal: `float g = lapis(u * 120., vec2(120.)), w = lapis(u * 5., vec2(5.)), b = smoothstep(.62, .75, halus(u * 90., vec2(90.))); return vec3(g * .5 + b * .3 + w * .2, .55 + g * .4, .5 + (g - .5) * .6 + b * .16 + (w - .5) * .3);`,
     liat: `float g = lapis(u * 40., vec2(40.)), w = lapis(u * 6., vec2(6.)); return vec3(g * .35 + w * .5, .5 + g * .35, .5 + (w - .5) * .22 + (g - .5) * .14);`,
   };
+  // rajutan: kolom tusukan berbentuk V. rambut: helai halus dalam gumpalan yang memanjang.
+  POLA.rajut = `vec2 p = u * vec2(9., 11.); float x = abs(fract(p.x) - .5) * 2., t = fract(p.y + x * .5), h = pow(sin(3.1416 * t), .55) * smoothstep(0., .24, x) * smoothstep(1., .74, x), s = lapis(u * vec2(70., 90.), vec2(70., 90.)), b = lapis(u * 5., vec2(5.)); return vec3(h * .8 + s * .2, .72 + .28 * (1. - h), .5 + (h - .62) * .34 + (s - .5) * .28 + (b - .5) * .16);`;
+  POLA.rambut = `float n = lapis(vec2(u.x * 12., u.y * 2.), vec2(12., 2.)), g = abs(fract(u.x * 14. + n * .9) - .5) * 2., s = lapis(vec2(u.x * 120. + n * 4., u.y * 3.), vec2(120., 3.)), k = lapis(vec2(u.x * 46., u.y * 2.), vec2(46., 2.)); return vec3(pow(g, .6) * .55 + s * .3 + k * .3, .2 + .4 * s + .22 * (1. - g), .5 + (g - .6) * .22 + (s - .5) * .5 + (k - .5) * .34);`;
   let R = null; const jadi = {};
   function siapkan(renderer) { R = renderer; }
   function tekstur(nama) { // dibuat saat pertama dipakai, lalu dipakai bersama
@@ -58,5 +61,39 @@
     };
     m.customProgramCacheKey = () => ['pbr', tiga, !!lantai, putar].join(); return m;
   }
-  root.BK.bahan = { siapkan, tekstur, pbr, cermin, JENIS };
+  /* Tokoh: satu bahan untuk seluruh badan. Jenis permukaannya dititipkan di warna titik (merah + 2 x jenis):
+     0 kulit, 1 rambut, 2 rajut, 3 kain celana, 4 kulit sepatu, 5 licin, 6 tepian rajut bergaris, 7 rambut keriting. */
+  const nuansa = { uTepi: { value: new T.Color('#fff') }, uTepiK: { value: .2 }, uBayang: { value: new T.Vector3(1, 1, 1) }, uRinci: { value: 1 } };
+  function tokoh() {
+    const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0, envMapIntensity: 1.5 }), u = { ...nuansa, uKulit: { value: tekstur('liat') }, uRambut: { value: tekstur('rambut') }, uRajut: { value: tekstur('rajut') }, uKain: { value: tekstur('kain') } };
+    m.onBeforeCompile = s => {
+      Object.assign(s.uniforms, u);
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vP, vN0; varying float vJ;').replace('#include <color_vertex>', '#include <color_vertex>\nvJ = floor(color.r * .5 + .001); vColor.r -= vJ * 2.;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvP = transformed; vP.y *= length(modelMatrix[1].xyz) / max(length(modelMatrix[0].xyz), 1e-5); vN0 = objectNormal;'); // lengan diregangkan, polanya tidak
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+        varying vec3 vP, vN0; varying float vJ; uniform sampler2D uKulit, uRambut, uRajut, uKain; uniform vec3 uTepi, uBayang; uniform float uTepiK, uRinci; uniform mat3 normalMatrix;
+        vec4 tiga(sampler2D t, float k, vec3 n, vec3 px, vec3 py, out vec3 g){ vec3 w = pow(abs(n), vec3(5.)); w /= w.x + w.y + w.z; vec3 q = vP * k; px *= k; py *= k; vec4 a = textureGrad(t, q.zy, px.zy, py.zy), b = textureGrad(t, q.xz, px.xz, py.xz), c = textureGrad(t, q.xy, px.xy, py.xy); g = vec3(0., a.g - .5, a.r - .5) * w.x + vec3(b.r - .5, 0., b.g - .5) * w.y + vec3(c.r - .5, c.g - .5, 0.) * w.z; return a * w.x + b * w.y + c * w.z; }`)
+        .replace('#include <color_fragment>', `#include <color_fragment>
+        vec3 n0 = normalize(vN0), miring = vec3(0.), px = dFdx(vP), py = dFdy(vP); vec4 pl = vec4(.5); int jn = int(vJ + .5); float kasar = jn == 5 ? .22 : jn == 4 ? .42 : jn == 1 || jn == 7 ? .5 : jn == 0 ? .5 : .9, nada = 0.;
+        if (uRinci > .5) {
+          if (jn == 0) { pl = tiga(uKulit, 3.6, n0, px, py, miring); miring *= .26; nada = .32; kasar = mix(.4, .62, pl.b); }
+          else if (jn == 1) { float K = 3., a = atan(vP.x, vP.z - .015) / 6.2832; vec2 c = vec2(a * K, vP.y * .9 + length(vP.xz) * .5), gx = dFdx(c), gy = dFdy(c); gx.x -= K * floor(gx.x / K + .5); gy.x -= K * floor(gy.x / K + .5); pl = textureGrad(uRambut, c, gx, gy); float r = length(vP.xz) + 1e-4; vec3 sisi = vec3(vP.z, 0., -vP.x) / r; miring = sisi * (pl.r - .5) * 1.5 * smoothstep(.02, .1, r); nada = 1.05; kasar = mix(.24, .72, pl.b); }
+          else if (jn == 2) { pl = tiga(uRajut, 2.25, n0, px, py, miring); miring *= 1.15; nada = 1.; kasar = .8 + .2 * pl.b; }
+          else if (jn == 3) { pl = tiga(uKain, 1.5, n0, px, py, miring); miring *= .9; nada = .9; kasar = .75 + .25 * pl.b; }
+          else if (jn == 4) { pl = tiga(uKulit, 5., n0, px, py, miring); miring *= .7; nada = .7; kasar = mix(.3, .55, pl.b); }
+          else if (jn == 6) { float r = length(vP.xz) + 1e-4, a = atan(vP.x, vP.z), f = a * floor(r * 150.), b = sin(f), w = clamp(1.6 - r * 150. * (length(px) + length(py)), 0., 1.); pl = tiga(uRajut, 2.4, n0, px, py, miring); miring = miring * .4 + vec3(vP.z, 0., -vP.x) / r * cos(f) * -.32 * w; pl.a += b * .12 * w; nada = 1.1; }
+          else if (jn == 7) { vec3 g2; pl = tiga(uKulit, 5.5, n0, px, py, miring); vec4 q = tiga(uKulit, 1.9, n0.yzx, px, py, g2); miring = miring * 3.2 + g2 * 1.4; pl.a = (pl.a + q.a) * .5; nada = 1.7; kasar = .62; }
+        }
+        diffuseColor.rgb *= 1. + (pl.a - .5) * 1.5 * nada;`)
+        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = kasar;')
+        .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nvec3 halusN = normal; normal = normalize(normal + normalMatrix * miring * 1.6);')
+        .replace('#include <opaque_fragment>', `
+        { float nv = clamp(dot(halusN, normalize(vViewPosition)), 0., 1.), atas = .55 + .45 * (inverseTransformDirection(halusN, viewMatrix)).y, t = pow(1. - nv, 3.), l = dot(outgoingLight, vec3(.2126, .7152, .0722)); // warna bayangan dan cahaya tepinya mengikuti latar
+          outgoingLight *= mix(uBayang, vec3(1.), smoothstep(.02, .42, l)); if (jn == 0) outgoingLight += diffuseColor.rgb * vec3(1., .34, .24) * (.09 * pow(1. - nv, 2.) + .025); // kulit: cahaya merembes hangat di tepinya
+          outgoingLight += uTepi * uTepiK * t * atas * (jn == 2 || jn == 3 || jn == 6 ? .7 : 1.) * (.25 + diffuseColor.rgb); }
+        #include <opaque_fragment>`);
+    };
+    m.customProgramCacheKey = () => 'tokoh'; return m;
+  }
+  root.BK.bahan = { tokoh, nuansa, siapkan, tekstur, pbr, cermin, JENIS };
 })(self);

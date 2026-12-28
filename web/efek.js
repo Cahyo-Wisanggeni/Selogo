@@ -33,8 +33,8 @@
       const v = sembunyi.map(o => o.visible); for (const o of sembunyi) o.visible = false; P.cermin.uCermin.value = null; R.setRenderTarget(pantul); R.render(adegan, kam); sembunyi.forEach((o, i) => { o.visible = v[i]; }); P.cermin.uCermin.value = pantul.texture;
     }
     const api = {
-      hdr: setengah, get mutu() { return mutu; }, set mutu(x) { mutu = x; }, utama, ukur,
-      suasana(t) { const g = t.nuansa; warna.bayang.value.set(...g.bayang); warna.terang.value.set(...g.terang); warna.setel.value.set(...g.setel, 0); warna.gelap.value = g.gelap; api.pendar = g.pendar; P.cermin.uLangit.value.set(t.kabut[1]); },
+      hdr: setengah, get mutu() { return mutu; }, set mutu(x) { mutu = x; P.nuansa.uRinci.value = x > 0 ? 1 : 0; }, utama, ukur, // versi hemat: karakternya kembali polos
+      suasana(t) { const g = t.nuansa; warna.bayang.value.set(...g.bayang); warna.terang.value.set(...g.terang); warna.setel.value.set(...g.setel, 0); warna.gelap.value = g.gelap; api.pendar = g.pendar; P.cermin.uLangit.value.set(t.kabut[1]); const [w, k, b] = t.tokoh; P.nuansa.uTepi.value.set(w); P.nuansa.uTepiK.value = k; P.nuansa.uBayang.value.set(...b); },
       render(adegan, cam, sembunyi, waktu, hemat) {
         P.cermin.uWaktu.value = waktu; if (mutu > 1 && setengah) { if (!hemat || !P.cermin.uCermin.value) bercermin(adegan, cam, sembunyi); P.cermin.uCerminK.value = 1; } else P.cermin.uCerminK.value = 0;
         R.setRenderTarget(utama); R.render(adegan, cam); const terang = mutu > 0 && setengah; warna.kuat.value = terang ? api.pendar : 0;

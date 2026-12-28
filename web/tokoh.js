@@ -29,7 +29,9 @@
   const geser = (f, s, dx, dy, dz) => (x, y, z) => f((x - dx) / s, (y - dy) / s, (z - dz) / s) * s; // dipakai untuk memindahkan resep ke ukuran sebenarnya
   // Permukaan mulus dari bentuk: jaring permukaan, lalu tiap titik ditarik tepat ke permukaannya.
   // warna = '#hex'; teduh = bentuk lain yang ikut membayangi lekukannya. Generator: pengerjaannya bisa dicicil supaya layar tidak beku.
-  function* kulit(f, lo, hi, h, warna, teduh = f) {
+  // jenis = permukaannya (lihat tokoh() di bahan.js), dititipkan di warna merah tiap titik.
+  const KULIT = 0, RAMBUT_ = 1, RAJUT = 2, CELANA = 3, SEPATU = 4, LICIN = 5, TEPIAN = 6, KERITING = 7, cap = (g, jenis) => { const a = g.attributes.color.array; for (let i = 0; i < a.length; i += 3) a[i] += jenis * 2; return g; };
+  function* kulit(f, lo, hi, h, warna, teduh = f, jenis = 0) {
     const B = 4, E = .0016, [nx, ny, nz] = [0, 1, 2].map(i => Math.ceil((hi[i] - lo[i]) / h) + 1), Y1 = nx, Z1 = nx * ny, G = new Float32Array(nx * ny * nz).fill(1), dekat = [], mid = h * B / 2;
     for (let k = 0; k < nz; k += B) for (let j = 0; j < ny; j += B) { // blok yang jauh dari permukaan cukup dicatat luar atau dalamnya
       for (let i = 0; i < nx; i += B) {
@@ -60,7 +62,7 @@
     }
     for (let q = 0; q < I.length; q += 6) { const m = I[q + 4] === I[q + 2], a = I[q], b = I[q + (m ? 1 : 2)], c = I[q + (m ? 2 : 1)], d = I[q + (m ? 5 : 4)]; for (const [u, v] of [[a, b], [b, c], [c, d], [d, a]]) { const [s, t] = ganjil[u] ? [u, v] : [v, u]; gelap[s] += gelap[t]; kali[s]++; } } // titik ganjil memakai rata-rata tetangganya
     yield;
-    for (let v = 0; v < n; v++) { const k = 1 - min(.8, gelap[v] / (ganjil[v] ? kali[v] || 1 : 1)); for (let q = 0; q < 3; q++) { const u = rgb[q]; col[v * 3 + q] = u * k + u * u * .55 * (1 - k); } } // yang terjepit jadi lebih pekat, bukan abu-abu
+    for (let v = 0; v < n; v++) { const k = 1 - min(.8, gelap[v] / (ganjil[v] ? kali[v] || 1 : 1)); for (let q = 0; q < 3; q++) { const u = rgb[q]; col[v * 3 + q] = u * k + u * u * .55 * (1 - k) + (q ? 0 : jenis * 2); } } // yang terjepit jadi lebih pekat, bukan abu-abu
     const o = new T.BufferGeometry(); o.setAttribute('position', new T.BufferAttribute(pos, 3)); o.setAttribute('normal', new T.BufferAttribute(nor, 3)); o.setAttribute('color', new T.BufferAttribute(col, 3)); o.setIndex(new T.BufferAttribute(new Uint32Array(I), 1)); return o;
   }
 
@@ -104,13 +106,13 @@
   const C = { kuning: '#f7d766', langit: '#8fcbff', oranye: '#ef8646', biru: '#566cd6', putih: '#fffdf8', mustar: '#ecc05c', hitam: '#26252b' };
   const CAST = [
     { kulit: '#f4cfb2', alis: '#e07741', baju: C.kuning, lengan: C.kuning, celana: '#6880d5', bulu: true, telinga: false, kerah: () => [[cincin([0, .7, .008], .13, .033, .96), C.putih]] },
-    { kulit: '#cb8351', baju: C.langit, lengan: C.langit, celana: '#f4b769', bulu: true, kerah: () => [[liat(['+', .02, telur([-.084, .693, .092], [.097, .038, .076], [.55, .3, .14])], ['+', .006, telur([.084, .693, .092], [.097, .038, .076], [.55, -.3, -.14])], ['+', .04, cincin([0, .7, 0], .112, .032, .95)]), C.putih]] },
+    { kulit: '#cb8351', kerahJ: CELANA, baju: C.langit, lengan: C.langit, celana: '#f4b769', bulu: true, kerah: () => [[liat(['+', .02, telur([-.084, .693, .092], [.097, .038, .076], [.55, .3, .14])], ['+', .006, telur([.084, .693, .092], [.097, .038, .076], [.55, -.3, -.14])], ['+', .04, cincin([0, .7, 0], .112, .032, .95)]), C.putih]] },
     { kulit: '#f3cdaf', baju: C.langit, lengan: C.langit, celana: '#3f4a66', kerah: () => [[liat(['+', .02, cincin([0, .705, .004], .108, .028)], ['+', .03, cincin([0, .735, .006], .106, .026)]), C.mustar], [kotak([.17, .42, .262], [.062, .068, .022], .02), C.putih]] },
-    { kulit: '#f1c6a5', baju: C.oranye, lengan: C.oranye, pendek: true, celana: '#7891dd', bulu: true, kerah: () => [[(x, y, z) => { let d = 9; for (let i = 0; i < 11; i++) { const a = i * TAU / 11; d = min(d, bola(sin(a) * .122, .716 - cos(a) * .016, .01 + cos(a) * .124, .033)(x, y, z)); } return d; }, '#799ee1']] },
+    { kulit: '#f1c6a5', kerahJ: LICIN, baju: C.oranye, lengan: C.oranye, pendek: true, bawahan: true, celana: '#7891dd', bulu: true, kerah: () => [[(x, y, z) => { let d = 9; for (let i = 0; i < 11; i++) { const a = i * TAU / 11; d = min(d, bola(sin(a) * .122, .716 - cos(a) * .016, .01 + cos(a) * .124, .033)(x, y, z)); } return d; }, '#799ee1']] },
     { kulit: '#efac74', baju: C.kuning, lengan: C.langit, celana: '#3f4a66', pipi: false, senyum: 'dalam', kerah: () => [[liat(['+', .03, cincin([0, .7, .004], .112, .032)], ['+', .03, cincin([0, .738, .008], .11, .024)]), C.kuning], ...sisi(s => [liat(['+', .01, (x, y, z) => { const u = (x - s * .365) * .94 + (y - .42) * s * .34, q = sqrt(((y - .42) / 1.3) ** 2 + z * z) - .17; return sqrt(u * u + q * q) - .028; }]), C.kuning])], pita: [.02, .3, C.putih] },
     { kulit: '#f2ccae', baju: C.oranye, lengan: C.oranye, celana: '#566cd6', pipi: false, kacamata: true, jaket: true, kerah: () => [] },
     { kulit: '#f5d2b6', baju: C.kuning, lengan: C.kuning, celana: '#f1936f', bulu: true, senyum: 'garis', kerah: () => [] },
-    { kulit: '#a5673e', baju: C.biru, lengan: C.biru, celana: '#f7d766', kerah: () => [[liat(['+', .02, telur([-.084, .7, .09], [.1, .038, .078], [.6, .28, .3])], ['+', .006, telur([.084, .7, .09], [.1, .038, .078], [.6, -.28, -.3])], ['+', .04, cincin([0, .704, 0], .112, .032, .95)]), C.putih], [liat(['+', .01, tebal(BADAN, .015)], ['&', .024, kotak([0, .35, .3], [.044, .36, .3], .012)]), C.putih, [-.09, -.03, .06], [.09, .78, .36]], [telur([0, .46, .282], [.021, .021, .012]), '#edba5e']] },
+    { kulit: '#a5673e', keriting: true, kerahJ: CELANA, baju: C.biru, lengan: C.biru, celana: '#f7d766', kerah: () => [[liat(['+', .02, telur([-.084, .7, .09], [.1, .038, .078], [.6, .28, .3])], ['+', .006, telur([.084, .7, .09], [.1, .038, .078], [.6, -.28, -.3])], ['+', .04, cincin([0, .704, 0], .112, .032, .95)]), C.putih], [liat(['+', .01, tebal(BADAN, .015)], ['&', .024, kotak([0, .35, .3], [.044, .36, .3], .012)]), C.putih, [-.09, -.03, .06], [.09, .78, .36]], [telur([0, .46, .282], [.021, .021, .012]), '#edba5e']] },
   ];
 
   /* ---------- wajah ---------- */
@@ -121,6 +123,42 @@
 
   const tongkat = (a, b, r) => { const p = V3(...a), d = V3(...b).sub(p), l = d.length(); return new T.CapsuleGeometry(r, l, 3, 7).applyQuaternion(new T.Quaternion().setFromUnitVectors(V3(0, 1, 0), d.clone().normalize())).translate(...p.addScaledVector(d, .5).toArray()); };
   const LEAN = .3, NECK = .69;
+
+  /* ---------- rincian: jahitan, kancing, tali, dan aksesori yang menempel di permukaan ---------- */
+  const depan = (x, y, naik = 0) => { let z = .42; while (z > 0 && BADAN(x, y, z) > naik) z -= .004; return [x, y, z]; }; // titik di dada
+  const jepit = (w, j, ...gs) => gs.flat().map(q => cap(dye(q, w), j)), bulatan = (p, r, s = [1, 1, 1]) => new T.SphereGeometry(r, 14, 10).scale(...s).translate(...p), gelang = (p, r, t, rot = [0, 0, 0], s = [1, 1, 1]) => put(new T.TorusGeometry(r, t, 9, 30), p, rot, s), arah = (x, y, up) => { const l = sqrt(max(0, 1 - x * x - y * y)); return [x * R * up, HY + y * R * up, HZ + l * R * up]; };
+  const kancing = (x, y, w, r = .019) => { const p = depan(x, y, .004); return [...jepit(w, LICIN, bulatan(p, r, [1, 1, .45]), gelang([p[0], p[1], p[2] + .006], r * .82, .0035)), ...jepit('#3a2c28', LICIN, ...[-1, 1].map(s => bulatan([p[0] + s * r * .3, p[1], p[2] + r * .5], .003)))]; };
+  const jahitan = (P, w = '#ffffff', r = .0042) => jepit(w, LICIN, P.map((p, k) => (k ? tongkat(P[k - 1].map((v, i) => v + (p[i] - v) * .2), P[k - 1].map((v, i) => v + (p[i] - v) * .8), r) : null)).filter(Boolean)); // jahitan putus-putus
+  const titian = (a, b, n, naik = .006) => Array.from({ length: n + 1 }, (_, k) => depan(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n, naik)), tali = (P, r, w, j = LICIN) => jepit(w, j, P.slice(1).map((p, k) => tongkat(P[k], p, r)));
+  const rincianSepatu = c => { const K = [[.16, .385, .4, .07], [-.18, .43, -.4, .105]]; return K.flatMap(([x, z, a, y]) => { const m = (g, dx, dy, dz) => put(g, [x, y, z], [0, a, 0]).translate(0, 0, 0), t = (g, p) => m(g.translate(...p)); return [...jepit(c.celana, SEPATU, t(new T.SphereGeometry(1, 22, 12).scale(.121, .026, .079), [0, -.045, 0])), ...jepit('#e9e2d6', SEPATU, t(new T.TorusGeometry(1, .05, 8, 34).rotateX(PI / 2).scale(.114, .16, .072), [0, -.026, 0])), ...jepit(c.baju, LICIN, [-.028, 0, .028].map(k => t(new T.CapsuleGeometry(.0065, .05, 3, 7).rotateX(PI / 2), [k, .062 - abs(k) * .12, 0])))]; }); };
+  function rincianBadan(i) {
+    const bunga = (x, y, w, t, k = 1) => { const [a, b, z] = depan(x, y, .003); return [...jepit(w, RAJUT, Array.from({ length: 5 }, (_, n) => { const q = n * TAU / 5; return bulatan([a + sin(q) * .026 * k, b + cos(q) * .026 * k, z], .019 * k, [1, 1, .4]); })), ...jepit(t, LICIN, bulatan([a, b, z + .005], .014 * k, [1, 1, .6]))]; };
+    const garisDada = (y, w) => cap(dye(new T.TorusGeometry(1, .034, 8, 60).rotateX(PI / 2).scale(.3, .35, .24), w), RAJUT).translate(0, y, 0);
+    switch (i) {
+      case 0: return [...bunga(-.13, .4, C.putih, C.oranye), ...jahitan(titian([-.2, .19], [.2, .19], 12), C.oranye), ...jahitan(titian([-.2, .16], [.2, .16], 12), C.putih)];
+      case 1: return [...[.5, .38, .26].flatMap(y => kancing(0, y, C.putih)), ...jahitan(titian([.045, .56], [.045, .12], 12), '#5a94c8'), ...jepit(C.putih, CELANA, put(bulatan([0, 0, 0], .034, [.9, .9, .7]), [0, .668, .158]), ...sisi(s => put(new T.CapsuleGeometry(.024, .085, 4, 10).scale(1.25, 1, .55), [s * .04, .6, .2], [-.35, 0, s * .3])))];
+      case 2: { const k = depan(.17, .42, .02); return [...tali([depan(-.05, .665, .02), depan(-.062, .6, .012), depan(-.058, .52, .01)], .008, C.putih), ...tali([depan(.05, .665, .02), depan(.062, .6, .012), depan(.056, .5, .01)], .008, C.putih), ...jepit(C.mustar, LICIN, bulatan(depan(-.058, .505, .012), .012, [.8, 1.6, .8]), bulatan(depan(.056, .485, .012), .012, [.8, 1.6, .8])), ...jahitan([[.115, .365, .287], [.115, .47, .275], [.225, .47, .262], [.225, .365, .276]].flatMap((p, n, A) => { const q = A[n + 1]; return q ? [p, p.map((v, m) => v + (q[m] - v) / 3), p.map((v, m) => v + (q[m] - v) * 2 / 3)] : [p]; }), '#5a94c8', .0036), ...jepit('#d8474a', LICIN, tongkat([.19, .44, k[2] + .012], [.194, .53, k[2] - .006], .0095)), ...jepit(C.mustar, LICIN, tongkat([.194, .53, k[2] - .006], [.195, .548, k[2] - .01], .0095))]; }
+      case 3: return [...bunga(-.12, .44, C.putih, C.mustar, 1.05), ...bunga(-.055, .385, '#f7d766', '#d8474a', .75), ...jahitan(titian([-.22, .15], [.22, .15], 13), C.putih)];
+      case 4: return [...[.55, .46, .37].flatMap(y => kancing(0, y, '#8a5a30', .02)), ...jahitan(titian([.04, .62], [.04, .33], 9), '#a97c1f'), ...jahitan(titian([-.04, .62], [-.04, .33], 9), '#a97c1f'), ...jahitan(titian([.09, .43], [.2, .43], 4), '#a97c1f')];
+      case 5: return [...sisi(s => tali([[s * .118, .6, .235], [s * .108, .45, .285], [s * .106, .28, .305], [s * .108, .1, .3]], .0065, '#d9d6dc')).flat(), ...sisi(s => jepit('#b9b4bd', LICIN, Array.from({ length: 13 }, (_, k) => bulatan([s * .104, .11 + k * .037, .303 - abs(k - 5) * .0045], .0075, [1.1, .6, .8])))).flat(), ...jepit(C.mustar, LICIN, bulatan([.115, .56, .262], .014, [.8, 1.7, .7])), ...sisi(s => jahitan([[s * .17, .25, .288], [s * .22, .3, .27], [s * .265, .34, .24]], C.putih)).flat()];
+      case 6: { const z = depan(0, .36)[2]; return [...jepit(C.putih, TEPIAN, gelang([0, .705, .004], .118, .03, [PI / 2, 0, 0], [1, .96, 1]), gelang([0, .74, .006], .108, .022, [PI / 2, 0, 0], [1, .96, 1])), ...jepit('#f1936f', RAJUT, new T.SphereGeometry(1, 20, 12).scale(.092, .062, .022).translate(0, .35, z - .002)), ...jahitan(Array.from({ length: 17 }, (_, k) => [cos(k * TAU / 16) * .08, .35 + sin(k * TAU / 16) * .05, z + .012]), C.putih, .0036), ...kancing(0, .4, C.putih, .013)]; }
+      default: return [...jepit('#edba5e', LICIN, ...[.36, .26].map(y => bulatan(depan(0, y, .02), .017, [1, 1, .5]))), ...jahitan(titian([-.05, .6], [-.05, .12], 14, .016), '#c9cede'), ...jahitan(titian([.05, .6], [.05, .12], 14, .016), '#c9cede'), ...jepit('#d8474a', RAJUT, bulatan(depan(-.17, .47, .004), .03, [1, 1, .35])), ...jepit(C.putih, LICIN, bulatan(depan(-.17, .47, .014), .013, [1, 1, .5]))];
+    }
+  }
+  function rincianKepala(i) {
+    
+    const anting = (warna, r = .03) => sisi(s => jepit(warna, LICIN, gelang([s * 1.09 * R, HY - .36 * R, HZ + .05 * R], r, .0055, [0, PI / 2 + s * .35, 0]))).flat();
+    switch (i) {
+      case 0: return [...jepit('#799ee1', LICIN, [.0, .07].map(k => tongkat(arah(.6 + k * .3, .52 - k, 1.2), arah(.8 + k * .2, .3 - k, 1.2), .011))), ...jepit(C.putih, LICIN, bulatan(arah(.68, .45, 1.235), .02, [1, 1, .7]))];
+      case 1: return [...anting('#edba5e', .034)];
+      case 2: return [];
+      case 3: return [...jepit(C.langit, TEPIAN, gelang([.9 * R, HY + 1.36 * R, HZ - .18 * R], .1, .021, [PI / 2 - .1, .72, 0], [1, 1, 1])), ...jepit(C.putih, LICIN, bulatan([.72 * R, HY + 1.52 * R, HZ + .28 * R], .022, [1, 1, .8])), ...anting(C.langit, .024)];
+      case 4: return [...anting('#edba5e', .022).slice(0, 1)];
+      case 5: return [...sisi(s => jepit('#ffffff', LICIN, [0, .055].map(k => tongkat(arah(s * .325 - .1 + k, -.02 - k * .2, 1.115), arah(s * .325 - .02 + k, .06 - k * .2, 1.12), .0045)))).flat()];
+      case 6: return [...sisi(s => jepit('#f1936f', TEPIAN, gelang([s * .6 * R, HY + .66 * R, HZ - .1 * R], .098, .022, [PI / 2, s * .72, 0]))).flat(), ...sisi(s => jepit('#ff9db0', LICIN, ...[-1, 1].map(k => put(new T.SphereGeometry(1, 14, 10).scale(.04, .026, .016), [s * .7 * R + k * .034, HY + .74 * R, HZ + .46 * R], [0, 0, k * .4])), bulatan([s * .7 * R, HY + .74 * R, HZ + .48 * R], .013))).flat()];
+      default: return [...anting('#edba5e', .02).slice(0, 1)];
+    }
+  }
   // Bagian yang berat dari satu tokoh: pangkuan, badan, dan kepala beserta rambutnya.
   function* bentuk(i) {
     const c = CAST[i], H = RAMBUT[i], { kulit: warna } = c, rambut = kecil(H.f), kepala = kecil(KEPALA), cs = cos(LEAN), sn = sin(LEAN), extra = c.kerah(), jauh = 9;
@@ -131,26 +169,28 @@
     /* pangkuan: duduk bersila */
     const kaki = liat(['+', .05, batang([-.13, .14, -.06], [-.44, .125, .2], .125, .112)], ['+', .05, batang([.13, .14, -.06], [.44, .125, .2], .125, .112)], ['+', .05, telur([0, .12, -.08], [.3, .13, .24])], ['+', .035, batang([-.44, .115, .2], [.02, .085, .4], .105, .082)], ['+', .02, batang([.44, .125, .2], [-.04, .125, .44], .105, .082)]);
     const sepatu = liat(['+', .01, telur([.16, .07, .385], [.115, .066, .072], [0, .4, 0])], ['+', .01, telur([-.18, .105, .43], [.115, .066, .072], [0, -.4, 0])]);
-    const bawah = weld(yield* kulit(kaki, [-.6, -.03, -.36], [.6, .3, .58], .044, c.celana, (x, y, z) => min(kaki(x, y, z), y, sepatu(x, y, z))), yield* kulit(sepatu, [-.32, -.02, .28], [.32, .2, .54], .027, C.putih));
+    const bawah = weld(yield* kulit(kaki, [-.6, -.03, -.36], [.6, .3, .58], .041, c.celana, (x, y, z) => min(kaki(x, y, z), y, sepatu(x, y, z)), CELANA), yield* kulit(sepatu, [-.32, -.02, .28], [.32, .2, .54], .024, C.putih, sepatu, SEPATU), ...rincianSepatu(c));
 
     /* badan */
-    const potong = [], kain = function* (f, w, h = .04, lo = LO, hi = HI) { potong.push(yield* kulit(f, lo, hi, h, w, semuaBadan)); };
+    const potong = [], kain = function* (f, w, h = .037, lo = LO, hi = HI, j = RAJUT) { potong.push(yield* kulit(f, lo, hi, h, w, semuaBadan, j)); };
     if (c.jaket) { // jaket terbuka dengan kaus belang
       const celah = (x, y, z) => max(abs(x) - .1 - max(0, y - .56) * .35, -z); yield* kain(liat(['+', .1, tebal(BADAN, .012)], ['+', .05, cincin([0, .735, -.015], .135, .05, .95)], ['-', .03, celah]), c.baju, .026);
       const kaus = (t, ...x) => liat(['+', .01, tebal(BADAN, t)], ['&', .01, bidang(0, 0, -1, -.05)], ...x); yield* kain(kaus(-.011), C.putih, .026, [-.22, -.02, .02], [.22, .74, .32]);
       for (const [a, b] of [[.06, .145], [.23, .315], [.4, .485], [.565, .645]]) yield* kain(kaus(.002, ['&', .02, bidang(0, -1, 0, -a)], ['&', .02, bidang(0, 1, 0, b)]), C.kuning, .0165, [-.19, a - .035, .06], [.19, b + .035, .32]); // belang ditumpuk di atas kaus putih
     } else if (c.pita) { const [, b, w] = c.pita; yield* kain(liat(['+', .1, tebal(BADAN, .009)], ['&', .012, bidang(0, -1, 0, -b)]), c.baju, .026); yield* kain(liat(['+', .1, BADAN], ['&', .01, bidang(0, 1, 0, b + .06)]), w); } // rompi menutupi baju dalamnya
     else yield* kain(BADAN, c.baju);
-    for (const [f, w, lo, hi] of extra) yield* kain(f, w, .014, lo, hi);
+    for (const [f, w, lo, hi] of extra) yield* kain(f, w, .014, lo, hi, c.kerahJ ?? TEPIAN);
+    if (!c.pendek || c.bawahan) yield* kain(liat(['+', .1, tebal(BADAN, c.jaket ? .026 : .017)], ['&', .014, bidang(0, 1, 0, .085)]), c.pita ? C.putih : c.baju, .026, LO, [HI[0], .13, HI[2]], TEPIAN); // tepi bawah baju
+    potong.push(...rincianBadan(i));
     const badan = weld(...potong); yield;
 
     /* kepala */
     const geserLo = v => [v[0] * R, v[1] * R + HY, v[2] * R + HZ];
-    const tempelan = [yield* kulit(kepala, geserLo([-1.2, -1.75, -1.1]), geserLo([1.2, 1.08, 1.12]), .033, warna, semuaKepala), yield* kulit(rambut, geserLo(H.lo), geserLo(H.hi), .0215, H.warna, semuaKepala)];
+    const tempelan = [yield* kulit(kepala, geserLo([-1.2, -1.75, -1.1]), geserLo([1.2, 1.08, 1.12]), .033, warna, semuaKepala), yield* kulit(rambut, geserLo(H.lo), geserLo(H.hi), .0215, H.warna, semuaKepala, c.keriting ? KERITING : RAMBUT_), ...rincianKepala(i)];
     const telinga = (s, w, h, d, x, z, q) => dye(new T.SphereGeometry(1, 20, 14).scale(w * R, h * R, d * R).applyMatrix4(new T.Matrix4().makeRotationY(s * .35)).translate(s * x * R, HY - .08 * R, HZ + z * R), q);
     tempelan.push(dye(tempel(new T.SphereGeometry(1, 16, 12).scale(.07 * R, .06 * R, .06 * R), 0, -.225, 0, .01), warna)); if (c.telinga !== false) tempelan.push(...sisi(s => telinga(s, .15, .205, .12, 1.035, .02, warna)), ...sisi(s => telinga(s, .085, .125, .06, 1.075, .095, '#' + new T.Color(warna).lerp(new T.Color('#d9754a'), .3).getHexString())));
     if (c.pipi !== false) tempelan.push(...sisi(s => dye(tempel(bintik(.105, .066, .03), s * .46, -.3, s * -.12), '#ef8753')));
-    if (c.kacamata) { const kaca = sisi(s => dye(tempel(new T.TorusGeometry(.24 * R, .023 * R, 8, 36), s * .325, -.11, 0, .1), C.hitam)); tempelan.push(...kaca, dye(tempel(weldU(busur(.1, .023, PI * .1, PI * .9)), 0, -.12, 0, .13), C.hitam), ...sisi(s => dye(tongkat(muka(s * .57, -.06, .11), muka(s * .985, .06, .13), .02 * R), C.hitam))); }
+    if (c.kacamata) { const kaca = sisi(s => dye(tempel(new T.TorusGeometry(.24 * R, .023 * R, 8, 36), s * .325, -.11, 0, .1), C.hitam)).map(q => cap(q, LICIN)); tempelan.push(...kaca, dye(tempel(weldU(busur(.1, .023, PI * .1, PI * .9)), 0, -.12, 0, .13), C.hitam), ...sisi(s => dye(tongkat(muka(s * .57, -.06, .11), muka(s * .985, .06, .13), .02 * R), C.hitam))); }
     return { bawah, badan, kepala: weld(...tempelan) };
   }
   // Bagian berat hanya dibentuk sekali per tokoh. cicil() mengerjakannya sedikit demi sedikit, person() menyelesaikan sisanya kalau belum jadi.
@@ -160,14 +200,14 @@
 
   function person(i, mat) {
     while (!maju(i)); const c = CAST[i], H = RAMBUT[i], g = new T.Group(), torso = new T.Group(), head = new T.Group(), { kulit: warna } = c, INK = C.hitam, gelap = c.alis || INK;
-    const mesh = (o, m = mat.liat, cast = true) => { const q = new T.Mesh(o, m); q.castShadow = cast; q.receiveShadow = true; return q; };
+    mat.tokoh ||= root.BK.bahan.tokoh(); const mesh = (o, m = mat.tokoh, cast = true) => { const q = new T.Mesh(o, m); q.castShadow = cast; q.receiveShadow = true; return q; };
     g.add(mesh(jadi[i].bawah)); torso.position.set(0, .1, 0); torso.rotation.x = LEAN; g.add(torso); torso.add(mesh(jadi[i].badan)); head.position.set(0, .1 + NECK * cos(LEAN), NECK * sin(LEAN)); g.add(head); head.add(mesh(jadi[i].kepala));
 
     /* mata, alis, mulut: terpisah supaya bisa berekspresi */
     const ex = .315, ey = -.1, eyes = new T.Group(); eyes.position.set(0, HY + ey * R, 0); head.add(eyes); const naik = q => q.translate(0, -(HY + ey * R), 0);
-    eyes.add(mesh(weld(...sisi(s => [dye(naik(tempel(bintik(.078, .13, .045), s * ex, ey, 0, .004)), INK), dye(naik(tempel(bintik(.02, .034, .02, 10), s * ex - .022, ey + .045, 0, .04)), '#ffffff'), ...(c.bulu ? [[.088, .062, -.95]].map(([x, y, r]) => dye(naik(tempel(new T.CapsuleGeometry(.021 * R, .075 * R, 3, 8), s * (ex + x), ey + y, s * r, .006)), INK)) : [])]).flat()), mat.gloss, false));
-    const happy = mesh(weld(...sisi(s => busur(.088, .024, PI * .08, PI * .92).map(q => dye(tempel(q, s * ex, ey - .03, 0, .012), INK))).flat()), mat.liat, false); happy.visible = false; head.add(happy);
-    const brows = sisi(s => { const b = mesh(weld(...busur(.2, .035, PI * .32, PI * .68, 10).map(q => dye(q.translate(0, -.19 * R, 0).scale(1, 1, .7), gelap))), mat.liat, false), [x, y, z] = muka(s * .335, .155, .012); b.position.set(x, y, z); b.rotation.set(-.15, s * .33, 0, 'YXZ'); b.userData = { s, y }; head.add(b); return b; });
+    eyes.add(mesh(weld(...sisi(s => [dye(naik(tempel(bintik(.078, .13, .045, 26), s * ex, ey, 0, .004)), (x, y) => { const k = min(1, max(0, -y / (.13 * R))); return '#' + new T.Color(INK).lerp(new T.Color(c.iris || '#6b4a3a'), k * k * .75).getHexString(); }), dye(naik(tempel(bintik(.022, .036, .02, 12), s * ex - .022, ey + .048, 0, .04)), '#ffffff'), dye(naik(tempel(bintik(.011, .014, .012, 8), s * ex + .024, ey - .058, 0, .042)), '#ffe9d8'), ...(c.bulu ? [[.088, .062, -.95]].map(([x, y, r]) => dye(naik(tempel(new T.CapsuleGeometry(.021 * R, .075 * R, 3, 8), s * (ex + x), ey + y, s * r, .006)), INK)) : [])]).flat()), mat.gloss, false));
+    const happy = mesh(weld(...sisi(s => busur(.088, .024, PI * .08, PI * .92).map(q => dye(tempel(q, s * ex, ey - .03, 0, .012), INK))).flat()), mat.tokoh, false); happy.visible = false; head.add(happy);
+    const brows = sisi(s => { const b = mesh(weld(...busur(.2, .035, PI * .32, PI * .68, 10).map(q => dye(q.translate(0, -.19 * R, 0).scale(1, 1, .7), gelap))), mat.tokoh, false), [x, y, z] = muka(s * .335, .155, .012); b.position.set(x, y, z); b.rotation.set(-.15, s * .33, 0, 'YXZ'); b.userData = { s, y }; head.add(b); return b; });
     const my = -.45, gigi = dye(new T.SphereGeometry(1, 16, 8, 0, TAU, 0, PI / 2).scale(.1 * R, .02 * R, .03 * R), '#ffffff'), mulut = (w, h, d = .03) => new T.SphereGeometry(1, 18, 10, 0, TAU, PI / 2, PI / 2).scale(w * R, h * R, d * R);
     let timbul = .008; if (c.senyum === 'dalam') { const u = .02, v = my - .1, w = sqrt(1 - u * u - v * v); while (timbul < .4 && H.f(u * (1 + timbul), v * (1 + timbul), w * (1 + timbul)) < 0) timbul += .008; timbul += .012; } // mulut di permukaan janggut
     const garis = (...a) => weld(...busur(...a).map(q => dye(q, INK))), letak = (q, x = .02, y = my, r = 0) => tempel(q, x, y, r, timbul), naikMulut = c.senyum === 'dalam' ? -.1 : 0;
@@ -178,15 +218,17 @@
       marah: letak(garis(.125, .029, PI * .16, PI * .84), 0, my - .12 + naikMulut),
       oh: letak(dye(bintik(.07, .092, .03), '#5a1712'), 0, my + naikMulut),
     };
-    const mouth = {}; for (const m in mouths) { mouth[m] = mesh(mouths[m], mat.liat, false); mouth[m].visible = m === 'idle'; head.add(mouth[m]); }
+    const mouth = {}; for (const m in mouths) { mouth[m] = mesh(mouths[m], mat.tokoh, false); mouth[m].visible = m === 'idle'; head.add(mouth[m]); }
 
     // manset lengan pendek: hanya sisi luarnya, supaya tidak menembus badan saat lengan menempel
     const manset = s => { const L = PI * 1.2, u = L / 2, taruh = g => dye(g.scale(1, 1, 1.7).rotateX(PI / 2).rotateY(s > 0 ? 0 : PI).translate(0, .56, 0), C.putih); return [taruh(new T.TorusGeometry(.122, .026, 10, 22, L).rotateZ(-u)), ...[-1, 1].map(k => taruh(new T.SphereGeometry(.026, 10, 8).translate(cos(u) * .122, k * sin(u) * .122, 0)))]; };
+    // empat jari yang menekuk ke telapak, jempol, dan kukunya
+    const kuku = '#' + new T.Color(warna).lerp(new T.Color('#fff1ea'), .22).getHexString(), jari = (s, w) => [...[-1.5, -.5, .5, 1.5].flatMap((k, n) => { const x = k * .034, l = [.034, .042, .04, .028][n], y = .066 - abs(k) * .008; return [dye(tongkat([x, y - .02, .004], [x * 1.05, y + l * .7, .02], .0205), w), dye(tongkat([x * 1.05, y + l * .7, .02], [x * 1.05, y + l * .85, .05], .019), w), cap(dye(put(new T.SphereGeometry(.0125, 10, 8), [x * 1.05, y + l * .85 + .0165, .05], [.4, 0, 0], [1, .4, 1.15]), kuku), LICIN)]; }), dye(tongkat([s * -.06, -.005, .02], [s * -.088, .045, .046], .0235), w), dye(tongkat([s * -.088, .045, .046], [s * -.078, .072, .056], .02), w)];
     /* lengan: dua ruas, ikut tangan ke mana pun */
-    const tabung = (r1, r2, w) => mesh(dye(put(new T.CylinderGeometry(r2, r1, 1, 18, 1, true), [0, .5, 0]), w)), bulat = (r, w) => mesh(dye(new T.SphereGeometry(r, 18, 14), w)), lo = c.pendek ? warna : c.lengan;
-    const arms = sisi(s => ({ s, up: tabung(.148, .118, c.pendek ? warna : c.lengan), lo: c.pendek ? tabung(.092, .07, warna) : tabung(.118, .092, lo), elbow: bulat(c.pendek ? .093 : .1185, lo), hand: mesh(weld(dye(put(new T.SphereGeometry(.084, 18, 14), [0, .012, 0], [0, 0, 0], [1, 1.08, .86]), warna), dye(put(new T.SphereGeometry(.036, 12, 10), [s * -.064, .02, .03], [0, 0, s * .5], [.95, 1.45, 1]), warna), ...(c.pendek ? [] : [dye(put(new T.TorusGeometry(.07, .024, 10, 20), [0, -.05, 0], [PI / 2, 0, 0]), c.lengan)]))),
+    const J = w => (w === warna ? KULIT : RAJUT), tabung = (r1, r2, w) => mesh(cap(dye(put(new T.CylinderGeometry(r2, r1, 1, 26, 6, true), [0, .5, 0]), w), J(w))), bulat = (r, w) => mesh(cap(dye(new T.SphereGeometry(r, 24, 18), w), J(w))), lo = c.pendek ? warna : c.lengan;
+    const arms = sisi(s => ({ s, up: tabung(.148, .118, c.pendek ? warna : c.lengan), lo: c.pendek ? tabung(.092, .07, warna) : tabung(.118, .092, lo), elbow: bulat(c.pendek ? .093 : .1185, lo), hand: mesh(weld(dye(put(new T.SphereGeometry(.078, 22, 16), [0, .008, -.004], [0, 0, 0], [1, 1.0, .8]), warna), ...jari(s, warna), ...(c.pendek ? [] : [-.074, -.05, -.026].map((y, k) => cap(dye(put(new T.TorusGeometry(.068 + (k === 1 ? .004 : 0), .0175, 9, 26), [0, y, 0], [PI / 2, 0, 0]), c.lengan), TEPIAN))), ...(i === 2 && s > 0 ? [cap(dye(put(new T.TorusGeometry(.083, .013, 8, 28), [0, -.088, 0], [PI / 2, 0, 0]), '#3b2a22'), LICIN), cap(dye(put(new T.CylinderGeometry(.03, .03, .016, 20), [0, -.088, .092], [PI / 2, 0, 0]), C.mustar), LICIN)] : i === 3 ? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(k => cap(dye(bulatan([sin(k * TAU / 10) * .072, -.07, cos(k * TAU / 10) * .064], .014), k % 2 ? '#799ee1' : C.putih), LICIN)) : []))),
       shoulder: V3(s * .395, .475, .0).applyAxisAngle(V3(1, 0, 0), LEAN).add(torso.position) }));
-    for (const a of arms) { g.add(a.up, a.lo, a.elbow, a.hand); if (c.pendek) { a.up.geometry = weld(dye(put(new T.CylinderGeometry(.14, .15, .56, 22, 1, true), [0, .28, 0]), c.lengan), dye(put(new T.CylinderGeometry(.092, .104, .62, 18, 1, true), [0, .69, 0]), warna), ...manset(a.s)); } }
+    for (const a of arms) { g.add(a.up, a.lo, a.elbow, a.hand); if (c.pendek) { a.up.geometry = weld(cap(dye(put(new T.CylinderGeometry(.14, .15, .56, 26, 4, true), [0, .28, 0]), c.lengan), RAJUT), dye(put(new T.CylinderGeometry(.092, .104, .62, 18, 1, true), [0, .69, 0]), warna), ...manset(a.s)); } }
     let puncak = 0; { const P = head.children[0].geometry.attributes.position; for (let k = 0; k < P.count; k++) puncak = max(puncak, P.getY(k)); } // tinggi rambut dari leher, untuk penanda dan balon omongan
     return { i, root: g, torso, head, eyes, happy, brows, mouth, arms, puncak };
   }

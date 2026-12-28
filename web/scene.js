@@ -382,7 +382,7 @@
     }
 
     /* ---------- putaran gambar: penuh saat ada gerak, hemat saat sepi ---------- */
-    R.info.autoReset = false; const gambar = (hemat = false) => { R.info.reset(); efek.render(S, cam, [tanah, pile, hero, ...hut.air || []], quiet ? 0 : jam, hemat); }; // yang disembunyikan dari cermin: lantainya sendiri dan kartu di tangan
+    R.info.autoReset = false; const gambar = (hemat = false) => { R.info.reset(); efek.render(S, cam, [tanah, pile, hero, ...hut.air || [], ...(small || panjang ? folks.map(f => f.root) : [])], quiet ? 0 : jam, hemat); }; // yang disembunyikan dari cermin: lantainya sendiri dan kartu di tangan
     let raf = 0, last = 0, tick = 0, idle = 40, dpr = Math.min(root.devicePixelRatio || 1, 1.75), born = Infinity, med = 0, gaps = [], prev = 0;
     // Galat di satu bingkai tidak boleh menggantung permainan yang menunggu animasinya: serahkan ke meja 2D.
     function frame(n) { raf = requestAnimationFrame(frame); try { paint(n); } catch (e) { console.warn(e); opt.onLost?.(); } }

@@ -87,7 +87,7 @@ Pilih di Setelan. Sama seperti latar, pilihanmu tidak mengubah kartu di layar or
 
 <p><img src="docs/tokoh.webp" width="100%" alt="Delapan avatar: Nadin, Kirana, Bagas, Luna, Raka, Dito, Kiki, dan Tama"></p>
 
-Di satu ruang tidak ada wajah yang kembar.
+Di satu ruang tidak ada wajah yang kembar. Rambutnya berhelai, bajunya rajutan, dan masing-masing punya aksesori sendiri.
 
 ## Di balik mejanya
 
