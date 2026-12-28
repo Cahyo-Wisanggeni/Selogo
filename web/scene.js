@@ -134,6 +134,7 @@
     const cam = new T.PerspectiveCamera(40, 1, .1, 70), V = { az: 0, pitch: .2, D: 6, f: 900, tx: 0, ty: .2, tz: 0, px: 0, py: 0 }; let seen = 0, cw = 1, ch = 1, shot = null, lean = { x: 0, y: 0, u: 0, v: 0 };
     const SHOT = {
       home: { pitch: .19, D: 5.4, t: [0, .22, -.1], pts: [[-1.72, -.28, 0], [1.72, -.28, 0], [0, 1.12, -1.2], [0, -.34, 1.1]] },
+      judul: { pitch: .19, D: 5.4, t: [0, .22, -.1], pts: [[-1.72, -.28, 0], [1.72, -.28, 0], [0, 1.12, -1.2], [0, -.34, 1.1]] }, // beranda pembuka: sama dengan home, tanpa kipas kartu karena tempatnya dipakai tombol Main
       lobby: { pitch: .46, D: 5.6, t: [0, .1, 0], pts: [[-1.72, -.1, 0], [1.72, -.1, 0], [0, 1.02, -1.2], [0, -.2, 1.12]] },
       play: { pitch: .93, D: 5.3, t: [0, .05, 0], low: .66, pts: [[-1.09, 0, 1.06], [1.09, 0, 1.06], [-1.6, .5, 0], [1.6, .5, 0], [0, 1.06, -1.3]], slim: [[-1.07, 0, 1.06], [1.07, 0, 1.06], [-1.5, .5, 0], [1.5, .5, 0], [0, 1.04, -1.3]] },
       win: { pitch: .2, D: 3.6, t: [0, .5, 0], pts: [[-.84, -.42, 0], [.84, -.42, 0], [0, 1.2, 0]], slim: [[-.55, .09, 0], [.55, .09, 0], [0, 1.12, 0]] },
@@ -159,7 +160,7 @@
       cam.position.set(V.tx + Math.sin(az) * Math.cos(p) * V.D, V.ty + Math.sin(p) * V.D, V.tz + Math.cos(az) * Math.cos(p) * V.D); cam.lookAt(V.tx, V.ty, V.tz);
       cam.fov = 2 * Math.atan(ch / 2 / V.f) * 180 / Math.PI; cam.aspect = cw / ch; cam.setViewOffset(cw, ch, cw / 2 - V.px, ch / 2 - V.py, cw, ch); cam.updateMatrixWorld();
       const sum = az * 7 + p * 11 + V.D * 13 + V.f + V.px * 17 + V.py * 19 + V.tx * 23 + V.tz * 29; if (sum !== seen) { seen = sum; rev++; } // nama dan tombol ikut pindah setelah kamera benar-benar berubah
-      rig.rotation.y = shot?.name === 'win' ? az : V.az; const low = V.pitch < .72; hut.root.visible = low; motes.visible = low || !!rasa.kunang; hut.lamp.visible = shot?.name !== 'home' && shot?.name !== 'cermin'; hut.roof.visible = cam.position.y < 2.2;
+      rig.rotation.y = shot?.name === 'win' ? az : V.az; const low = V.pitch < .72; hut.root.visible = low; motes.visible = low || !!rasa.kunang; hut.lamp.visible = shot?.name !== 'home' && shot?.name !== 'judul' && shot?.name !== 'cermin'; hut.roof.visible = cam.position.y < 2.2;
       for (const p of props.userData.big) { const hide = !low && p.position.x * Math.sin(az) + p.position.z * Math.cos(az) > .6; p.userData.k0 ??= p.scale.x; p.userData.k = lerp(p.userData.k ?? 1, hide ? .001 : 1, quiet ? 1 : .12); p.scale.setScalar(p.userData.k * p.userData.k0); p.visible = p.userData.k > .01; }
     }
     const spot = p => { const q = p.clone().project(cam); return { x: (q.x + 1) / 2 * cw, y: (1 - q.y) / 2 * ch }; };

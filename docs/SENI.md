@@ -37,6 +37,8 @@ Warna antarmukanya ada di `:root[data-latar]` (`web/style.css`), warna dunia, ca
 
 **Efek suara.** Momen besar memakai alat yang sama di `sound.js`: dentum, taiko, tiup, genta, dan naik, semuanya lewat satu gaung, dan musik mengecil selama bunyinya berjalan. Bunyi yang sering diulang (ketuk, ambil, bagi) tetap pendek. Tiap dentuman punya lapisan nada tengah, karena speaker HP tidak bisa membunyikan nada rendah.
 
+**Pembuka.** Huruf logo jatuh dan kepingnya menggelinding, lalu logo pindah ke beranda yang hanya berisi tombol Main. Panel pengaturan muncul setelah tombol itu ditekan. Intro dilewati untuk tautan undangan, untuk halaman yang dimuat ulang, dan saat gerakan tenang menyala. Fotonya untuk tampilan ringan: `awal-N-lebar.webp` dan `awal-N-tegak.webp`, N = nomor latar.
+
 **Undian kartu skill.** Empat baris miring 15 derajat dengan garis krem, bergulir kanan, kiri, kanan, kiri, lalu berhenti satu per satu. Hasilnya dari engine; layar hanya menampilkannya. Lamanya dihitung `UNDIAN` di `bot.js` supaya bot dan timer menunggu.
 
 **Kartu skill dadu.** Bidang 120 x 164, sinar dan warna dasarnya mengikuti latar lewat variabel CSS. Bingkai emas untuk kartu kuat, krem untuk yang ringan. Satu lambang per kartu dengan outline cokelat tua, tanpa emoji. Resepnya di `web/jurus.js`; efeknya ditulis sekali saja di `dadu.js`.

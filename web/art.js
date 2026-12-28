@@ -140,13 +140,24 @@
 
   /* ---------- logo ---------- */
   // Huruf: [bentuk, x, putaran, y]. Kedua huruf O diganti keping waru: logonya sama, persis tujuan mainnya.
+  const HURUF = [['S', 30, -7, 6], ['E', 103, 5, -4], ['L', 171.5, -4, 4], ['G', 335, -5, 5]], KEPING = [288, 473], TUMPUL = 'stroke-linejoin="round"';
+  const satu = ([c, x, a, y], f) => `<path transform="translate(${x} ${y + 142}) rotate(${a} ${GLYPH[c][0] / 2} -50)" d="${GLYPH[c][1]}" ${f}/>`, bulat = (x, f) => `<circle cx="${x}" cy="86" r="51" ${f}/>`;
+  const koin = x => `<circle cx="${x}" cy="91" r="51" style="fill:var(--logo1,#6b2f20)"/><circle cx="${x}" cy="86" r="51" style="fill:var(--logo3,#a94e36)"/><g fill="#fff">${Array.from({ length: 8 }, (_, i) => `<path d="M${x - 7} 35h14l-2 15h-10z" transform="rotate(${i * 45} ${x} 86)"/>`).join('')}</g><circle cx="${x}" cy="86" r="35" fill="#fff"/><circle cx="${x}" cy="86" r="31" fill="none" style="stroke:var(--logo3,#a94e36)" stroke-width="2.5"/>${pip('S', x, 85, 44, TONE.S)}`;
+  const LAPIS = [['var(--logo2,#4b1f15)', 30, 12], ['var(--logo1,#6b2f20)', 30, 0], ['#fff', 13, 0]]; // alas gelap, alas berwarna, tepi putih
+  // Logo yang terpisah per huruf untuk intro: tiap huruf punya tiga alas dan satu muka, masing-masing SVG sendiri supaya bisa bergerak tanpa menggambar ulang. Gradasinya meminjam logo utama di beranda.
+  function hurufLogo() {
+    const urut = [HURUF[0], HURUF[1], HURUF[2], KEPING[0], HURUF[3], KEPING[1]];
+    return urut.map(h => {
+      const O = typeof h === 'number', w = O ? 102 : GLYPH[h[0]][0], x = (O ? h - 51 : h[1]) - 26, W = w + 52, svg = isi => `<svg viewBox="${x} 0 ${W} 196" style="left:${((x - 2) / 5.48).toFixed(3)}%;width:${(W / 5.48).toFixed(3)}%">${isi}</svg>`, bentuk = f => (O ? bulat(h, f) : satu(h, f));
+      return { O, tengah: (x + W / 2 - 2) / 548, alas: LAPIS.map(([c, t, y]) => svg(`<g transform="translate(0 ${y})" style="fill:${c};stroke:${c}" stroke-width="${t}" ${TUMPUL}>${bentuk('')}</g>`)), muka: svg(O ? koin(h) : `<g transform="translate(0 5)" fill="#ba7331">${satu(h, '')}</g><g fill="url(#lg)">${satu(h, '')}</g><g clip-path="url(#lk)"><path d="M0 0H556V74Q420 100 278 84T0 96z" fill="#fff" opacity=".34"/></g>`), kilat: svg(bentuk('fill="#fff"')) };
+    });
+  }
   function logo() {
-    const huruf = [['S', 30, -7, 6], ['E', 103, 5, -4], ['L', 171.5, -4, 4], ['G', 335, -5, 5]], keping = [288, 473], j = 'stroke-linejoin="round"';
-    const at = f => huruf.map(([c, x, a, y]) => `<path transform="translate(${x} ${y + 142}) rotate(${a} ${GLYPH[c][0] / 2} -50)" d="${GLYPH[c][1]}" ${f}/>`).join(''), chip = f => keping.map(x => `<circle cx="${x}" cy="86" r="51" ${f}/>`).join(''), semua = at('') + chip('');
+    const at = f => HURUF.map(h => satu(h, f)).join(''), semua = at('') + KEPING.map(x => bulat(x, '')).join('');
     return `<svg class="logo" viewBox="2 0 548 196" role="img" aria-label="SELOGO"><defs><linearGradient id="lg" x2="0" y2="1"><stop offset="0" stop-color="#fce7a6"/><stop offset=".5" stop-color="#f8c451"/><stop offset="1" stop-color="#eb9e41"/></linearGradient><clipPath id="lk">${at('')}</clipPath></defs>
-      <g transform="translate(0 12)" style="fill:var(--logo2,#4b1f15);stroke:var(--logo2,#4b1f15)" stroke-width="30" ${j}>${semua}</g><g style="fill:var(--logo1,#6b2f20);stroke:var(--logo1,#6b2f20)" stroke-width="30" ${j}>${semua}</g><g fill="#fff" stroke="#fff" stroke-width="13" ${j}>${semua}</g>
+      ${LAPIS.map(([c, t, y]) => `<g transform="translate(0 ${y})" style="fill:${c};stroke:${c}" stroke-width="${t}" ${TUMPUL}>${semua}</g>`).join('')}
       <g transform="translate(0 5)" fill="#ba7331">${at('')}</g><g fill="url(#lg)">${at('')}</g><g clip-path="url(#lk)"><path d="M0 0H556V74Q420 100 278 84T0 96z" fill="#fff" opacity=".34"/></g>
-      ${keping.map(x => `<circle cx="${x}" cy="91" r="51" style="fill:var(--logo1,#6b2f20)"/><circle cx="${x}" cy="86" r="51" style="fill:var(--logo3,#a94e36)"/><g fill="#fff">${Array.from({ length: 8 }, (_, i) => `<path d="M${x - 7} 35h14l-2 15h-10z" transform="rotate(${i * 45} ${x} 86)"/>`).join('')}</g><circle cx="${x}" cy="86" r="35" fill="#fff"/><circle cx="${x}" cy="86" r="31" fill="none" style="stroke:var(--logo3,#a94e36)" stroke-width="2.5"/>${pip('S', x, 85, 44, TONE.S)}`).join('')}</svg>`;
+      ${KEPING.map(koin).join('')}</svg>`;
   }
 
   /* ---------- avatar: nama dan warna latarnya (terang dan pekatnya seragam). Nomornya sama dengan CAST di tokoh.js dan wajah-N.webp ---------- */
@@ -160,5 +171,5 @@
     '<path fill="#c0e5d3" d="M0 0h64v64H0z"/><circle cx="16" cy="18" r="8" fill="#fffbd2"/><path fill="#87b7a1" d="M14 44L38 11q3 3 6 0l20 28v10H14z"/><path fill="#f4fff2" d="M33 18l5-7q3 3 6 0l5 7-4 1-4 3-4-3z"/><path fill="#a4c88a" d="M0 38q20-10 64-1v27H0z"/><path fill="#77a86c" d="M0 45q26-9 64 0v19H0z"/><path fill="#4f8553" d="M0 53q30-8 64 0v11H0z"/>',
   ], latar = i => `<svg viewBox="0 0 64 64" aria-hidden="true">${bulatan[i]}</svg>`;
 
-  root.BK = Object.assign(root.BK || {}, { art: { TONE, SHAPE, GLYPH, cardSVG, cardURL, sideURL, KARTU, BARANG, barang, telapak, tema, muat, cssKartu, gambar, sisi, VER, logo, FOLK, LATAR, latar, punggung, uri, seal: (k, z = 60) => `<svg viewBox="-26 -26 52 52" width="${z}" height="${z}" aria-hidden="true">${seal(k, 0, 0)}</svg>` } });
+  root.BK = Object.assign(root.BK || {}, { art: { TONE, SHAPE, GLYPH, cardSVG, cardURL, sideURL, KARTU, BARANG, barang, telapak, tema, muat, cssKartu, gambar, sisi, VER, logo, hurufLogo, FOLK, LATAR, latar, punggung, uri, seal: (k, z = 60) => `<svg viewBox="-26 -26 52 52" width="${z}" height="${z}" aria-hidden="true">${seal(k, 0, 0)}</svg>` } });
 })(self);

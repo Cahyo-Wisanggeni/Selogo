@@ -59,7 +59,7 @@ let gulung = false; // dadu giliran pertama sesi sedang menggelinding
 let banyak = []; // kartu sendiri yang sedang dipilih untuk skill dadu
 let sel = null, busy = false, queue = [], epoch = 0, spin = false, dealing = false;
 let fresh = -1e5, keys = false; // kapan meja terakhir berubah; pemain memakai keyboard?
-let D3 = null, where = 'home';
+let D3 = null, where = 'home', awal = false; // awal: beranda pembuka, sebelum tombol Main ditekan
 const deep = () => !!D3 && root.classList.contains('tiga');
 // Kursi di layar. Sampai 4 pemain: tempat tetap di meja persegi. 5-6 pemain: meja panjang 1-2-1-2, setiap orang melihat dirinya di ujung bawah dan urutan main tetap searah jarum jam.
 const RUPA6 = { 5: [10, 11, 12, 13, 16], 6: [10, 11, 12, 13, 14, 15] }, kursiN = (n, i, aku, asal = B.seats(n)) => (n > 4 ? RUPA6[n][(i - aku + n) % n] : asal[i]), kursi = (s, p, v = V) => kursiN(s.players.length, p, v, s.players.map(q => q.seat));
@@ -118,18 +118,19 @@ addEventListener('popstate', () => {
 const mood = () => sound.music(true, where !== 'game' ? 0 : G && G.stock.length <= 12 && G.actor >= 0 ? 2 : 1);
 function rectOf(name) { // bagian layar yang kosong untuk adegan 3D
   const W = innerWidth, H = innerHeight, tall = W <= 860 && !(H <= 520 && W >= 600);
-  if (name === 'home') { const p = $('#logo'), s = $('.setup'), y = p.offsetTop + p.offsetHeight + 10; return tall ? { x: 0, y, w: W, h: Math.max(150, s.offsetTop - y - 6) } : { x: 8, y, w: s.offsetLeft - 24, h: Math.max(150, H - y - 24) }; }
+  if (name === 'home') { const p = $('#logo'), s = $('.setup'), y = p.offsetTop + p.offsetHeight + 10; if (awal) { const h = Math.max(120, H - y - 14), t = Math.min(h, W * .56), geser = tall ? -Math.min(60, (h - t) * .16) : 0; $('#masuk').style.top = y + h / 2 + geser + t * (tall ? .33 : .25) + 'px'; return { x: 0, y: y + geser, w: W, h }; } return tall ? { x: 0, y, w: W, h: Math.max(150, s.offsetTop - y - 6) } : { x: 8, y, w: s.offsetLeft - 24, h: Math.max(150, H - y - 24) }; }
   if (name === 'lobby') { const s = $('.room'); return tall ? { x: 0, y: 14, w: W, h: Math.max(150, s.offsetTop - 26) } : { x: 8, y: 40, w: Math.max(260, s.offsetLeft - 30), h: H - 80 }; }
   if (name === 'cermin') { const d = $('#d-avatar'); return tall ? { x: 0, y: 12, w: W, h: Math.max(120, d.offsetTop - 14) } : { x: 8, y: 20, w: Math.max(220, d.offsetLeft - 24), h: H - 50 }; }
   if (name === 'win') { const t = $('.top').offsetHeight; return tall ? { x: W * .1, y: t + 4, w: W * .8, h: Math.min(330, Math.max(210, H * .36)) - 14 } : { x: 10, y: t + 10, w: Math.min(W * .54, W - Math.min(560, W * .5) - 60), h: H - t - 40 }; }
   const b = $('#stage').getBoundingClientRect(); return { x: b.x, y: b.y - 6, w: b.width, h: b.height - 2 };
 }
 function pose(ms = 700) { // arahkan kamera sesuai layar yang tampil
+  if (awal && where === 'home') rectOf('home'); // letak tombol Main, juga tanpa 3D
   if (!deep()) return;
   if (pal !== null) return D3.mirror(chosen(), rectOf('cermin'), ms);
   if (where === 'home') {
     const bot = set.tab === 'bot', trio = guests(), lawan = musuh(), rupa = set.tab === 'net' ? [0, ...trio] : bot ? [0, ...lawan.slice(0, set.bots)] : isiKursi().map(i => set.looks[i]), n = rupa.length, seats = rupa.map((_, i) => kursiN(n, i, 0)).slice(set.tab === 'local' ? 0 : 1), wajah = rupa.slice(set.tab === 'local' ? 0 : 1);
-    D3.people(seats.map((seat, k) => ({ seat, look: wajah[k] }))); D3.sync({ stock: 22, open: 0, fans: seats.map(seat => ({ seat, n: 4 })), turn: null, me: 0 }); return D3.view({ name: 'home', rect: rectOf('home'), seat: 0 }, ms);
+    D3.people(seats.map((seat, k) => ({ seat, look: wajah[k] }))); D3.sync({ stock: 22, open: 0, fans: seats.map(seat => ({ seat, n: 4 })), turn: null, me: 0 }); return D3.view({ name: awal ? 'judul' : 'home', rect: rectOf('home'), seat: 0 }, ms);
   }
   if (where === 'lobby') {
     const n = room.players.length, me = Math.max(0, room.players.findIndex(p => p.id === room.me)), at = n > 1 ? room.players.map((_, i) => kursiN(n, i, me)) : [0];
@@ -226,6 +227,35 @@ function change(patch) {
 // Tombol yang menunggu jaringan menulis apa yang sedang dikerjakan, lalu kembali seperti semula kalau gagal.
 const press = async (b, t, p) => { const h = b.innerHTML; b.disabled = true; b.textContent = t; await run(p); if (b.isConnected) { b.disabled = false; b.innerHTML = h; } };
 const run = p => Promise.resolve(p).catch(e => toast(e?.say || 'Koneksi bermasalah. Coba lagi.'));
+
+/* ---------- pembuka: intro logo, lalu beranda dengan satu tombol Main; panel pengaturan muncul setelah ditekan ---------- */
+const ingat = (k, v) => { try { return v === undefined ? sessionStorage[k] : (sessionStorage[k] = v); } catch { /* bingkai tidak mengizinkan */ } };
+function masuk(diam) {
+  if (!awal && !$('#home').classList.contains('awal')) return; awal = false; ingat('masuk', 1); $('#intro')?.remove(); const l = $('#logo'), a = l.getBoundingClientRect(); $('#home').classList.remove('awal', 'tunggu'); root.classList.remove('judul'); const b = l.getBoundingClientRect();
+  if (diam || calm()) return pose(0); sound.play('terpilih'); buzz(35); scrollTo(0, 0); pose(1000);
+  l.animate([{ transformOrigin: '0 0', transform: `translate(${a.x - b.x}px,${a.y - b.y}px) scale(${a.width / b.width})` }, { transformOrigin: '0 0', transform: 'none' }], { duration: 620, easing: 'cubic-bezier(.3,1.25,.5,1)' });
+}
+async function pembuka() {
+  awal = true; root.classList.add('judul'); const e = $('#intro'), H = $('#home'); if (calm() || document.hidden || (window.SELOGO_SERVER && ingat('segar') === window.SELOGO_SERVER)) { e.remove(); return pose(0); }
+  H.classList.add('tunggu'); const P = art.hurufLogo(); e.innerHTML = `<i class="sinar"></i><div class="besar">${[0, 1, 2].map(k => P.map((p, i) => `<b data-i="${i}">${p.alas[k]}</b>`).join('')).join('')}${P.map((p, i) => `<b data-i="${i}">${p.muka}</b>`).join('')}<u>${P.map(p => p.kilat).join('')}</u></div>`;
+  let lewati = false, lepas; const ketuk = new Promise(ok => { lepas = () => { lewati = true; ok(); }; }), jeda = ms => (lewati ? Promise.resolve() : Promise.race([wait(ms), ketuk])); e.addEventListener('pointerdown', lepas); const tombol = k => { if (['Enter', ' ', 'Escape'].includes(k.key)) lepas(); }; addEventListener('keydown', tombol);
+  sound.wake(); const L = e.lastElementChild, W = innerWidth, T = innerHeight, tiba = [0, 1, 2, 3, 4, 5].map(i => 520 + i * 130), gerak = [];
+  for (const b of L.querySelectorAll('b')) { // huruf jatuh dari atas, keping menggelinding dari kiri dan kanan
+    const i = +b.dataset.i, p = P[i], s = b.firstChild; s.style.transformOrigin = p.O ? '50% 44%' : '50% 72%'; const sisi = i === 3 ? -1 : 1;
+    gerak.push(p.O ? s.animate([{ transform: `translate(${sisi * W * .75}px,0) rotate(${sisi * 900}deg)`, easing: 'cubic-bezier(.2,.7,.3,1)' }, { transform: `translate(${-sisi * 10}px,0) rotate(${-sisi * 14}deg)`, offset: .82 }, { transform: 'none' }], { duration: 760, delay: tiba[i] - 620, fill: 'both' })
+      : s.animate([{ transform: `translateY(${-T * .8}px) rotate(${i % 2 ? 24 : -24}deg) scale(1.25)`, easing: 'cubic-bezier(.5,0,.9,.6)' }, { transform: 'translateY(0) scale(1.14,.82)', offset: .55, easing: 'ease-out' }, { transform: 'translateY(-14px) scale(.95,1.07)', offset: .76, easing: 'ease-in' }, { transform: 'none' }], { duration: 760, delay: tiba[i] - 418, fill: 'both' }));
+  }
+  (async () => { for (let i = 0; i < 6 && !lewati; i++) { await jeda(i ? 130 : tiba[0]); if (!lewati) sound.play('genderang', .5 + i * .1); } })();
+  await jeda(tiba[5] + 300);
+  if (!lewati) { // semua sudah mendarat: kilat, hentakan, dan logo kartu berhamburan
+    sound.play('henti', 3); $('u', L).animate([{ opacity: 0 }, { opacity: .95, offset: .25 }, { opacity: 0 }], { duration: 420 }); L.animate([{ transform: 'none' }, { transform: 'scale(1.13)', offset: .3 }, { transform: 'scale(.985)', offset: .7 }, { transform: 'none' }], { duration: 480, easing: 'ease-out' });
+    const r = L.getBoundingClientRect(); for (let i = 0; i < 20; i++) { const c = document.createElement('span'), a = i / 20 * 6.283 + .2, d = Math.min(W, T) * (.42 + (i * 37 % 10) / 28); c.className = 'percik'; c.innerHTML = ico('SHCD'[i % 4]); c.style.cssText = `left:${r.x + r.width / 2}px;top:${r.y + r.height / 2}px;color:${art.TONE['SHCD'[i % 4]]}`; e.insertBefore(c, L); c.animate([{ transform: 'translate(-50%,-50%) scale(.2)', opacity: 1 }, { transform: `translate(calc(-50% + ${Math.cos(a) * d * 1.35}px),calc(-50% + ${Math.sin(a) * d}px)) rotate(${i % 2 ? 260 : -260}deg) scale(1)`, opacity: 1, offset: .7 }, { transform: `translate(calc(-50% + ${Math.cos(a) * d * 1.5}px),calc(-50% + ${Math.sin(a) * d * 1.1 + 40}px)) rotate(${i % 2 ? 330 : -330}deg) scale(.5)`, opacity: 0 }], { duration: 1050, easing: 'cubic-bezier(.1,.7,.4,1)', fill: 'both' }); }
+  }
+  await jeda(950); if (!set.flat && !D3) { L.classList.add('napas'); await jeda(200); await Promise.race([ketuk, building, wait(4200)]); } // sekalian menunggu meja 3D
+  removeEventListener('keydown', tombol); if (!e.isConnected) return; for (const g of gerak) g.finish(); L.classList.remove('napas'); pose(0);
+  const a = L.getBoundingClientRect(), b = $('#logo').getBoundingClientRect(), ke = { transform: `translate(${b.x - a.x}px,${b.y - a.y}px) scale(${b.width / a.width})` }; e.classList.add('buka'); sound.play('terbang');
+  await L.animate([{ transform: 'none' }, ke], { duration: 620, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }).finished.catch(() => {}); e.remove(); H.classList.remove('tunggu');
+}
 
 /* ---------- beranda ---------- */
 function home(msg) {
@@ -820,7 +850,7 @@ const DO = {
   face: () => palette(where === 'lobby' ? 'room' : 'me'), swap: d => palette(+d.v), muka: d => wear(+d.v),
   latar: () => { sound.play('flip'); latar((set.latar + 1) % art.LATAR.length); }, pilihlatar: d => { sound.play('flip'); latar(+d.v); },
   acak: () => { const rest = art.FOLK.map((_, k) => k).filter(k => k !== chosen() && !owner(k)); wear(rest[Math.floor(Math.random() * rest.length)]); },
-  practice: async (d, b) => { $('#d-rules').close(); await ready(b.closest('.result') ? null : b); practice(d.v); }, uninvite: () => { mark(''); home(); },
+  practice: async (d, b) => { $('#d-rules').close(); await ready(b.closest('.result') ? null : b); practice(d.v); }, uninvite: () => { mark(''); home(); }, masuk: () => masuk(),
   mute: () => { set.bisu = !set.bisu; save(); voice(); if (!set.bisu) sound.play('turn'); },
   sapa: d => { const to = d.v === undefined ? undefined : +d.v, sama = !$('#sapa').hidden && (bidik ?? undefined) === to; barangKini = null; if (sama) tutupSapa(); else bukaSapa(to); },
   raut: d => sapa('muka:' + d.v), kata: d => sapa('kata:' + d.v), kena: d => sapa(`lempar:${barangKini}:${G.players[+d.v].id}`),
@@ -868,7 +898,7 @@ const voice = () => { const b = $('#b-suara'); b.innerHTML = ico(set.bisu ? 'i-b
 // Halaman yang dibiarkan terbuka di HP tetap mendapat versi terbaru. Hanya diganti saat di beranda, jadi tidak ada permainan yang terputus.
 let dicek = -1e5;
 async function segar() {
-  const luang = () => where === 'home' && !document.hidden && !$('dialog[open]') && !document.activeElement?.matches?.('input');
+  const luang = () => where === 'home' && !$('#intro') && !document.hidden && !$('dialog[open]') && !document.activeElement?.matches?.('input');
   if (!window.SELOGO_SERVER || !luang() || performance.now() - dicek < 15e3) return; dicek = performance.now();
   try {
     const v = (await (await fetch('./?cek=' + Date.now(), { cache: 'no-store' })).text()).match(/SELOGO_SERVER="([\w-]+)"/)?.[1];
@@ -925,7 +955,7 @@ if (document.fullscreenEnabled) {
 // Saat mengetik, dunia 3D bergerak lebih jarang supaya papan ketik HP tetap ringan.
 for (const k of ['focusin', 'focusout']) addEventListener(k, e => { if (e.target.matches?.('input:not([type=range],[type=checkbox])')) D3?.slack(k === 'focusin' ? 200 : 40); });
 for (const d of all('dialog')) d.addEventListener('click', e => { if (e.target === d) d.close(); });
-let turning = 0; addEventListener('resize', () => { clearTimeout(turning); turning = setTimeout(() => { if (!deep()) return; D3.size(); sizes = null; if (!busy) pose(0); place(); }, 120); });
+let turning = 0; addEventListener('resize', () => { clearTimeout(turning); turning = setTimeout(() => { if (!deep()) return pose(0); D3.size(); sizes = null; if (!busy) pose(0); place(); }, 120); });
 
 const neterr = t => { $('#neterr').textContent = t || ''; $('#neterr').hidden = !t; };
 async function enter(fn) {
@@ -983,6 +1013,7 @@ function boot(d) {
   if (inv) invited(inv);
   home();
   const c = last && Date.now() - last.at < 3 * 3600e3 && (!inv || inv === last.code) && last.code;
+  if (d?.g?.players || inv || c || ingat('masuk')) masuk(true); else pembuka().catch(e => { console.warn(e); $('#intro')?.remove(); $('#home').classList.remove('tunggu'); });
   if (d?.g?.players) resume(d.g);
   else if (c) getNet().then(n => n.back(c)).catch(e => { if (e?.gone) { mem.set('room', null); if (!inv || /tidak ditemukan/.test(e.say || '')) mark(''); } else if (e?.say && !e.gone) toast(e.say); });
   // Simpanan luring dibuat paling akhir, supaya tidak berebut jaringan dengan halaman yang sedang dibuka.
@@ -990,8 +1021,9 @@ function boot(d) {
   if (!window.SELOGO_SERVER) getNet().catch(e => { $('#nethint').textContent = e.say; $('#nethint').hidden = false; if (!guest && where === 'home' && set.tab === 'net') tab('bot'); });
   requestAnimationFrame(() => setTimeout(async () => { await build(); if (window.SELOGO_SERVER && 'serviceWorker' in navigator) setTimeout(() => navigator.serviceWorker.register('sw.js').catch(() => {}), 1500); setTimeout(segar, 4000); }, 60));
 }
+addEventListener('keydown', e => { if (e.key === 'Enter' && awal && !$('#intro') && where === 'home' && !e.target.closest?.('button')) masuk(); });
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); asked = e; $('#pasang').hidden = false; });
-addEventListener('hashchange', () => { if (linked() && where === 'home') { invited(linked()); pose(300); } });
+addEventListener('hashchange', () => { if (linked() && where === 'home') { masuk(true); invited(linked()); pose(300); } });
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => (kind === 'local' && full ? { g: full } : {}));
 if (hot?.ready) hot.ready(boot); else boot(hot?.data);
