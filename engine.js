@@ -3,6 +3,7 @@
   const SUITS = ['S', 'H', 'C', 'D'];
   const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
   const LOOKS = 8; // jumlah avatar; daftarnya di art.js (FOLK) dan tokoh.js (CAST)
+  const MAKS = 6; // pemain terbanyak di satu meja
   const rank = c => c.slice(0, -1);
   const suit = c => c.slice(-1);
   const isCard = c => typeof c === 'string' && /^(10|[2-9JQKA])[SHCD]$/.test(c);
@@ -42,8 +43,8 @@
     return { total: best.total, suit: best.suit };
   }
 
-  // Makin besar makin bagus. Di Maks 31, lewat dari 31 jatuh ke bawah, makin jauh makin bawah.
-  const merit = (total, mode) => mode === 31 && total > 31 ? -1000 - total : total;
+  // Makin besar makin bagus. null = belum ikut main di sesi itu. Di Maks 31, lewat dari 31 jatuh ke bawah, makin jauh makin bawah.
+  const merit = (total, mode) => total === null ? -1e6 : mode === 31 && total > 31 ? -1000 - total : total;
 
   function create({ mode, sessions, players, seed, skill, timer }) {
     const s = {
@@ -133,7 +134,7 @@
   function apply(prev, a) {
     const s = JSON.parse(JSON.stringify(prev));
     s.ev = [];
-    if (a.t === 'next') return s.phase === 'end' ? deal(s) : null;
+    if (a.t === 'next') { if (s.phase !== 'end') return null; for (const p of a.baru || []) ajak(s, p); return deal(s); }
     if (a.p !== s.actor) return null;
     s.v++; delete s.players[s.actor].skip;
     const me = s.actor, hand = s.hands[me], n = s.players.length;
@@ -207,6 +208,14 @@
     return null;
   }
 
+  // Yang datang di tengah permainan duduk mulai sesi berikutnya. Sesi yang terlewat tidak punya skor dan dihitung peringkat terakhir.
+  const duduk = s => { const at = seats(s.players.length); s.players.forEach((p, i) => { p.seat = at[i]; }); };
+  function ajak(s, p) {
+    if (s.players.length >= MAKS || s.players.some(q => q.id === p.id)) return;
+    s.players.push({ id: p.id, name: p.name, seat: 0, look: p.look, ...(p.bot ? { bot: p.bot } : {}) }); duduk(s);
+    for (const r of s.results) { r.totals.push(null); r.ranks = place(r.totals, s.mode); }
+  }
+
   // Yang boleh dilihat pemain `me` (-1 = penonton). Kartu tersembunyi jadi '' sehingga jumlahnya tetap terbaca.
   function view(s, me) {
     const v = JSON.parse(JSON.stringify(s));
@@ -225,16 +234,16 @@
   function valid(s) {
     try {
       const n = s.players.length, all = [...s.stock, ...s.open, ...s.hands.flat()];
-      return s.ver === 1 && n >= 2 && n <= 4 && (s.mode === 41 || s.mode === 31) && s.hands.length === n && s.fresh.length === n
+      return s.ver === 1 && n >= 2 && n <= MAKS && (s.mode === 41 || s.mode === 31) && s.hands.length === n && s.fresh.length === n
         && (s.skill === undefined || s.skill === susun(s.skill)) && (s.timer === undefined || TIMER.includes(s.timer)) && Array.isArray(s.log) && Array.isArray(s.ev) && Array.isArray(s.results) && s.rng.length === 4
-        && s.players.every(p => typeof p.name === 'string' && p.seat >= 0 && p.seat <= 3 && (p.look === undefined || (Number.isInteger(p.look) && p.look >= 0 && p.look < LOOKS)) && (p.bot === undefined || [1, 2, 3].includes(p.bot))) && s.turn >= 0 && s.turn < n && s.actor >= -1 && s.actor < n
+        && s.players.every(p => typeof p.name === 'string' && p.seat >= 0 && p.seat < MAKS && (p.look === undefined || (Number.isInteger(p.look) && p.look >= 0 && p.look < LOOKS)) && (p.bot === undefined || [1, 2, 3].includes(p.bot))) && s.turn >= 0 && s.turn < n && s.actor >= -1 && s.actor < n
         && ['draw', 'discard', 'two', 'ace', 'target', 'pick', 'peek', 'end', 'over'].includes(s.phase)
         && all.length === 52 && all.every(isCard) && new Set(all).size === 52;
     } catch { return false; }
   }
 
-  // Kursi di meja kotak: 2 pemain berhadapan, 3-4 pemain berurutan searah jarum jam.
-  const seats = n => (n === 2 ? [0, 2] : [0, 1, 2, 3].slice(0, n));
+  // Kursi: 2 pemain berhadapan, selebihnya berurutan searah jarum jam. Sampai 4 pemain mejanya persegi, 5-6 pemain persegi panjang (1-2-1-2).
+  const seats = n => (n === 2 ? [0, 2] : Array.from({ length: n }, (_, k) => k));
 
   // Buangan terbaik dari kartu di tangan, dan skor yang tersisa setelahnya.
   function best(hand, mode) {
@@ -262,6 +271,7 @@
     const s = JSON.parse(JSON.stringify(prev)), who = s.players[p].name, to = i => (i > p ? i - 1 : i === p ? p % (n - 1) : i);
     s.v++; s.ev = []; s.stock = shuffle(s, [...s.stock, ...s.hands[p]]);
     for (const k of ['players', 'hands', 'fresh']) s[k].splice(p, 1);
+    if (n > 4) duduk(s); // mejanya bisa kembali persegi
     s.log = s.log.filter(e => e.p !== p && e.q !== p).map(e => ({ ...e, p: to(e.p), q: to(e.q) }));
     s.results = s.results.map(r => { const totals = r.totals.filter((_, i) => i !== p), ranks = place(totals, s.mode), lost = r.win === p; return { ...r, totals, ranks, win: lost ? ranks.indexOf(1) : to(r.win), why: lost ? 'out' : r.why }; });
     const gone = s.actor === p, aimed = s.ctx && s.ctx.to === p, turn = s.turn === p; s.turn = to(s.turn);
@@ -280,7 +290,7 @@
   // Papan skor semua sesi: menang terbanyak, lalu jumlah peringkat terkecil.
   function board(s) {
     const rows = s.players.map((p, i) => ({
-      i, wins: s.results.filter(r => r.ranks[i] === 1).length,
+      i, wins: s.results.filter(r => r.ranks[i] === 1 && r.totals[i] !== null).length,
       sum: s.results.reduce((t, r) => t + r.ranks[i], 0),
       totals: s.results.map(r => r.totals[i]),
     }));
@@ -289,6 +299,6 @@
     return rows;
   }
 
-  const api = { SUITS, RANKS, LOOKS, SKILL, TIMER, susun, aktif, rank, suit, value, isCard, isAce, takeable, score, merit, create, apply, view, valid, seats, board, best, gain, pass, quit };
+  const api = { SUITS, RANKS, LOOKS, MAKS, SKILL, TIMER, susun, aktif, rank, suit, value, isCard, isAce, takeable, score, merit, create, apply, view, valid, seats, board, best, gain, pass, quit };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Selogo = api;
 })(typeof self !== 'undefined' ? self : globalThis);

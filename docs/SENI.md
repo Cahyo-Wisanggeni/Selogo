@@ -2,7 +2,7 @@
 
 Pegangan supaya gambar, animasi, dan suara baru tetap satu keluarga.
 
-**Dunia.** Satu pendopo, empat latar. Empat pemain duduk lesehan mengelilingi meja kotak, ditemani dua cangkir kopi, sepiring donat, tanaman pot, dan si oyen. Tikarnya hanya bergaris sederhana supaya tokohnya yang menonjol.
+**Dunia.** Satu pendopo, empat latar. Pemain duduk lesehan mengelilingi meja: persegi untuk 1-4 orang, persegi panjang (1-2-1-2) untuk 5-6 orang. Isi mejanya khas tiap latar, dan si oyen selalu ada. Tikarnya hanya bergaris sederhana supaya tokohnya yang menonjol.
 
 **Palet.** Satu resep dipakai di semua latar, jadi layarnya selalu serasi walau suasananya berjauhan:
 
@@ -11,12 +11,14 @@ Pegangan supaya gambar, animasi, dan suara baru tetap satu keluarga.
 3. **Kuning madu hanya untuk aksi**: tombol yang harus ditekan, pilihanmu, pemain yang sedang giliran, dan kemenangan. Sama di semua latar.
 4. **Merah hanya untuk galat** dan skor yang lewat batas.
 
-| Latar | Warna utama | Suasana | Yang langsung dikenali |
-| --- | --- | --- | --- |
-| Senja | Terakota `#9a3e25` | Aprikot dan krem | Matahari besar dan siluet palem |
-| Malam | Nila `#8772dc` | Ungu tua, lampu serba hangat, antarmuka gelap | Lampion, bianglala, warung |
-| Pantai | Biru laut `#176595` | Biru muda, putih, dan pasir | Perahu layar, papan selancar, tikar bergaris |
-| Sawah | Hijau daun `#2b6e46` | Hijau lembut dan jerami | Terasering, padi, saung, gunung |
+| Latar | Warna utama | Suasana | Yang langsung dikenali | Di meja dan tikar | Yang bergerak |
+| --- | --- | --- | --- | --- | --- |
+| Senja | Terakota `#9a3e25` | Aprikot dan krem | Matahari besar dan siluet palem | Radio tua, singkong rebus, kipas anyaman | Burung pulang, daun jatuh |
+| Malam | Nila `#8772dc` | Ungu tua, lampu serba hangat, antarmuka gelap | Lampion, bianglala, warung | Jagung bakar, wedang, lilin | Kembang api, api lilin |
+| Pantai | Biru laut `#176595` | Biru muda, putih, dan pasir | Perahu layar, papan selancar, tikar bergaris | Kelapa muda, kacamata hitam, sandal jepit | Kepiting, burung camar |
+| Sawah | Hijau daun `#2b6e46` | Hijau lembut dan jerami | Terasering, padi, saung, gunung | Pisang goreng, kendi, caping | Capung dan kupu-kupu, padi kena angin |
+
+**Hiasan.** Tidak boleh menutupi kartu, nama, atau tombol. Benda di sudut meja saja, dan yang bergerak selalu di seberang meja, paling banyak dua jenis per latar. Benda diam dilebur jadi satu bentuk supaya ringan. Di HP yang kewalahan, yang bergerak tidak digambar.
 
 Terang dan pekatnya disusun di ruang warna OKLCH, sehingga warna utama tiap latar sama kuatnya. Isi huruf dan outline-nya selalu berkontras minimal 4,5 banding 1. Bidang luas dibuat redup, warna pekat disimpan untuk tokoh, kartu, dan tombol.
 

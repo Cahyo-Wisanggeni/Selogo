@@ -30,12 +30,12 @@
 
   // Yang dikirim ke satu pemain: kartu orang lain sudah disensor oleh B.view.
   function view(r, p, on) {
-    const i = r.game ? r.game.players.findIndex(q => q.id === p.id) : -1; // datang di tengah permainan: menunggu di ruang, tanpa melihat kartu siapa pun
+    const i = r.game ? r.game.players.findIndex(q => q.id === p.id) : -1; // datang di tengah permainan: menonton tanpa melihat kartu siapa pun, dan ikut main di ronde berikutnya
     return {
       code: r.code, status: !r.game ? 'lobby' : i < 0 ? 'wait' : 'play', mode: r.mode, sessions: r.sessions, level: r.level || 2, skill: B.susun(r.skill), timer: r.timer || 0, sisa: r.game && r.batas ? Math.max(0, r.batas - Date.now()) : 0, note: r.note, rev: r.rev,
       me: p.id, host: host(r, on)?.id, players: r.players.map(q => ({ id: q.id, name: q.name, on: on(q), look: q.look, main: playing(r, q), ...(q.bot ? { bot: true } : {}) })),
       since: r.game ? Date.now() - r.moved : 0, gone: r.game ? r.players.filter(q => !on(q)).map(q => [q.id, Date.now() - q.lost]) : [],
-      game: i < 0 ? null : B.view(r.game, i),
+      game: r.game ? B.view(r.game, i) : null,
     };
   }
 
@@ -43,8 +43,8 @@
   const ops = {
     join(b, r, p) {
       if (p) { if (b.name && !r.game) p.name = clean(b.name); return; }
-      if (r.players.length >= 4) { // teman selalu didahulukan: satu bot mengalah
-        const bots = r.players.filter(q => q.bot), b1 = bots.find(q => q.look === b.look) || bots.pop(); if (!b1) throw new Oops('Ruang sudah penuh, maksimal 4 pemain.'); r.players = r.players.filter(q => q !== b1);
+      if (r.players.length >= B.MAKS) { // teman selalu didahulukan: satu bot mengalah, asal tidak sedang bermain
+        const bots = r.players.filter(q => q.bot && (!playing(r, q) || r.game.phase === 'over')), b1 = bots.find(q => q.look === b.look) || bots.pop(); if (!b1) throw new Oops('Ruang sudah penuh, maksimal ' + B.MAKS + ' pemain.'); r.players = r.players.filter(q => q !== b1);
       }
       if (!r.game) r.note = '';
       geser(r, b.look); add(r, b);
@@ -60,7 +60,7 @@
     },
     bot({ buang }, r, p, on) { // host menambah satu bot, atau mengeluarkan bot tertentu
       if (p !== host(r, on) || r.game) return;
-      if (buang) r.players = r.players.filter(q => !(q.bot && q.id === buang)); else if (r.players.length < 4) addBot(r);
+      if (buang) r.players = r.players.filter(q => !(q.bot && q.id === buang)); else if (r.players.length < B.MAKS) addBot(r);
     },
     look({ look }, r, p) { if (playing(r, p)) return; geser(r, look); if (free(r, look, p)) p.look = look; },
     poke({ id }, r, p) { const q = r.players.find(x => x.id === id); if (q && q !== p && !often(p, 'poke', 4000)) return { sig: { by: p.id, poke: q.id } }; },
@@ -86,6 +86,7 @@
     act({ a, v }, r, p, on) {
       if (!r.game || !a || typeof a !== 'object' || v !== r.game.v) return; // langkah ganda atau basi diabaikan
       if (a.t === 'next' && p !== host(r, on)) return;
+      if (a.t === 'next') { const n = B.apply(r.game, { t: 'next', baru: r.players.filter(q => !playing(r, q) && on(q)).map(q => ({ id: q.id, name: q.name, look: q.look })) }); if (n) langkah(r, n); return; } // penonton ikut mulai sesi ini
       const next = B.apply(r.game, { t: a.t, c: a.c, i: a.i, to: a.to, p: r.game.players.findIndex(q => q.id === p.id) }); if (next) langkah(r, next);
     },
     end(b, r, p, on) { if (r.game && p === host(r, on)) { r.note = r.game.phase === 'over' ? '' : p.name + ' menghentikan permainan'; r.game = null; } },

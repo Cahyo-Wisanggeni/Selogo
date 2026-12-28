@@ -8,7 +8,10 @@
   const EASE = { out: k => 1 - (1 - k) ** 3, io: k => (k < .5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2), sine: k => .5 - .5 * Math.cos(Math.PI * k), back: k => 1 + 2.4 * (k - 1) ** 3 + 1.4 * (k - 1) ** 2, quart: k => 1 - (1 - k) ** 4 };
   const euler = (x, y, z) => new T.Quaternion().setFromEuler(new T.Euler(x, y, z));
   const UP = euler(-Math.PI / 2, 0, 0), DOWN = euler(Math.PI / 2, 0, 0), HALF = euler(0, Math.PI, 0), Y = v3(0, 1, 0);
-  const phi = s => -s * Math.PI / 2; // kursi 0 di dekat kamera, lalu searah jarum jam
+  // Tempat duduk: arah hadap (a) dan geserannya di sepanjang meja (z). 0-3 meja persegi: 0 di dekat kamera, lalu searah jarum jam.
+  // 10-16 meja panjang untuk 5-6 pemain: 10 bawah, 11-12 kiri (dekat, jauh), 13 atas, 14-15 kanan (jauh, dekat), 16 kanan tengah.
+  const ULUR = .52, JARAK = .6, PANJANG = { 10: [0, ULUR], 11: [-Math.PI / 2, JARAK], 12: [-Math.PI / 2, -JARAK], 13: [-Math.PI, -ULUR], 14: [Math.PI / 2, -JARAK], 15: [Math.PI / 2, JARAK], 16: [Math.PI / 2, 0] };
+  const phi = s => (s >= 10 ? PANJANG[s][0] : -s * Math.PI / 2), ulur = s => (s >= 10 ? PANJANG[s][1] : 0), tepi = (s, r, y = 0) => v3(Math.sin(phi(s)) * r, y, Math.cos(phi(s)) * r + ulur(s)); // tepi: titik di depan kursi, berjarak r dari poros mejanya
   const tilt = c => { let h = 7; for (const x of String(c)) h = (h * 31 + x.charCodeAt(0)) % 997; return (h / 997 - .5) * .3; };
 
   async function make(canvas, opt = {}) {
@@ -40,8 +43,15 @@
     key.castShadow = true; key.shadow.mapSize.setScalar(small ? 1024 : 2048); Object.assign(key.shadow.camera, { left: -2.6, right: 2.6, top: 2.7, bottom: -2.7, near: 1, far: 13 }); key.shadow.bias = -.0006; key.shadow.normalBias = .018; key.shadow.radius = 3.5;
 
     /* ---------- isi dunia ---------- */
-    let tanah, props, hut; const bangun = async t => { // dicicil: tiap lukisan dan bentuk dikirim ke GPU satu per satu, jadi layar tidak membeku
-      const tex = []; for (const n of [t.langit, t.jauh, t.dekat]) { const x = W.lukis(n); await rest(); R.initTexture(x); tex.push(x); await done(); } const a = W.ground(mat, t); await rest(); const b = W.props(mat, t); await rest(); const c = W.hut(mat, t, tex); await rest(); return [a, b, c]; }, susun = q => { [tanah, props, hut] = q; world.add(tanah, props); rig.add(hut.root, hut.tepian); };
+    // uap minuman: dua titik, tempatnya mengikuti isi meja tiap latar
+    const puffs = Array.from({ length: 6 }, (_, b) => { const s = new T.Sprite(new T.SpriteMaterial({ map: mat.glow, color: '#ffffff', transparent: true, opacity: 0, depthWrite: false })); s.userData = { k: b % 3 / 3, ada: false }; world.add(s); return s; }), uapkan = u => puffs.forEach((s, b) => { const p = u[b / 3 | 0]; s.userData.ada = !!p; if (p) [s.userData.x, s.userData.z, s.userData.y] = p; });
+    const buang = o => o.traverse(m => { if (!m.isSprite) m.geometry?.dispose(); if (m.material && m.material !== mat.liat && m.material !== mat.gloss) { if (m.material.map && m.material.map !== mat.glow) m.material.map.dispose(); m.material.dispose(); } m.dispose?.(); }); // melepas memori GPU
+    let lentera = [], terang = -1, pesta = false; // pesta: ada yang pas di target, semua lampu lebih terang
+    let tanah, props, hut, papan, panjang = false; const bangun = async t => { // dicicil: tiap lukisan dan bentuk dikirim ke GPU satu per satu, jadi layar tidak membeku
+      const tex = []; for (const n of [t.langit, t.jauh, t.dekat]) { const x = W.lukis(n); await rest(); R.initTexture(x); tex.push(x); await done(); } const a = W.ground(mat, t); await rest(); const b = W.props(mat, t); await rest(); const c = W.hut(mat, t, tex); await rest(); return [a, b, c]; }, susun = q => { [tanah, props, hut] = q; alas(); lentera = [...props.userData.big, ...hut.nyala].filter(o => o.userData.terang); terang = -1; world.add(tanah, props); rig.add(hut.root, hut.tepian); };
+    function alas() { // meja persegi atau panjang, beserta isinya
+      if (papan) { world.remove(papan); buang(papan); } const dz = panjang ? ULUR : 0; papan = W.meja(mat, rasa, dz); world.add(papan); props.userData.geser(dz); uapkan(props.userData.uap.map(([x, z, y]) => [x, z + Math.sign(z) * dz, y])); hut.hias.root.position.z = -dz * .5;
+    }
     await rest(); susun(await bangun(rasa)); const oyen = W.cat(mat); world.add(oyen.root); await rest();
     const pile = new T.Group(); world.add(pile);
     const cardMesh = (f, b) => { const m = new T.Mesh(C.geo(f || 'back', b || 'back'), C.mat); m.castShadow = m.receiveShadow = true; return m; };
@@ -58,8 +68,7 @@
     const beamTex = W.paint(256, 128, (x, w, h) => { const g = x.createRadialGradient(w / 2, h, 0, w / 2, h, w / 2); g.addColorStop(0, 'rgba(255,214,90,.95)'); g.addColorStop(.4, 'rgba(255,190,50,.4)'); g.addColorStop(1, 'rgba(255,190,50,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); });
     const beam = new T.Group(), glow = plane(1.5, .62, { map: beamTex, opacity: 0, blending: T.AdditiveBlending }); glow.position.set(0, .004, .62); beam.add(glow); world.add(beam);
     const mark = new T.Sprite(new T.SpriteMaterial({ map: W.paint(128, 128, x => { x.lineJoin = 'round'; x.beginPath(); x.moveTo(26, 40); x.lineTo(102, 40); x.lineTo(64, 92); x.closePath(); x.strokeStyle = '#ffffff'; x.lineWidth = 34; x.stroke(); x.strokeStyle = x.fillStyle = '#f8c451'; x.lineWidth = 20; x.stroke(); x.fill(); }), transparent: true, depthWrite: false, toneMapped: false, fog: false })); mark.scale.setScalar(.2); mark.renderOrder = 4; mark.visible = false; world.add(mark); const pins = [0, 1, 2, 3].map(() => { const m = mark.clone(); world.add(m); return m; }); let aimed = [];
-    // uap minuman dan debu halus
-    const puffs = [[-.7, -.7], [.72, .7]].flatMap(([x, z], a) => [0, 1, 2].map(b => { const s = new T.Sprite(new T.SpriteMaterial({ map: mat.glow, color: '#ffffff', transparent: true, opacity: 0, depthWrite: false })); s.userData = { x, z, k: b / 3 }; world.add(s); return s; }));
+    // debu halus
     const motes = (() => { const n = 46, P = new Float32Array(n * 3); for (let i = 0; i < n; i++) { P[i * 3] = Math.sin(i * 7.1) * 2.6; P[i * 3 + 1] = .1 + ((i * .37) % 1) * 1.9; P[i * 3 + 2] = Math.cos(i * 4.3) * 2.2; } const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(P, 3)); const m = new T.Points(g, new T.PointsMaterial({ map: mat.glow, color: rasa.debu[0], size: rasa.debu[1], transparent: true, opacity: rasa.debu[2], depthWrite: false, blending: T.AdditiveBlending })); rig.add(m); return m; })();
     const hero = new T.Group(); ['AS', 'KS', 'QS', 'JS'].forEach((c, i) => { const m = cardMesh(c), a = (1.5 - i) * .24; m.position.set(-Math.sin(a) * .62, Math.cos(a) * .62, i * .012); m.quaternion.copy(euler(0, 0, a)); m.scale.setScalar(.4); hero.add(m); }); hero.position.set(0, -.5, 1.42); hero.rotation.x = -.2; rig.add(hero);
     // sinar berputar di belakang pemenang, sama seperti latar kartu J, Q, K
@@ -68,6 +77,7 @@
     // latar polos di belakang avatar yang sedang dipilih, warnanya ikut avatarnya
     const latar = new T.Mesh(new T.CircleGeometry(1, 56), new T.MeshBasicMaterial({ fog: false, toneMapped: false })), warna = new T.Color('#c0c6ff'); latar.userData.k = 0; latar.visible = false; world.add(latar);
     const barang = W.barang(mat); world.add(...barang);
+    const trofi = W.piala(mat); trofi.userData.seat = null; world.add(trofi);
     const jar = W.bottle(mat); jar.visible = false; world.add(jar);
     const bits = (() => { const n = 130, m = new T.InstancedMesh(new T.PlaneGeometry(.075, .05), new T.MeshStandardMaterial({ side: T.DoubleSide, roughness: .5 }), n), c = new T.Color(); const warnai = () => { for (let i = 0; i < n; i++) m.setColorAt(i, c.set(['#f8c451', '#ffffff', rasa.pokok, '#f5e3b8', rasa.tepi][i % 5])); m.instanceColor.needsUpdate = true; }; warnai(); m.count = n; m.visible = false; m.frustumCulled = false; world.add(m); return { m, t: -1, at: v3(), warnai }; })();
 
@@ -80,8 +90,8 @@
       f.rest = [v3(-.1, .672, .6), v3(.11, .664, .585)]; f.hand = f.rest.map(x => x.clone()); f.root.scale.setScalar(.001); f.root.visible = false; world.add(f.root);
       folks.push(f); sit(f, folks.length % 4); return f;
     }
-    const at = seat => folks.find(f => f.on && f.seat === seat);
-    function sit(f, seat) { f.seat = seat; rev++; const a = phi(seat); f.home = v3(Math.sin(a) * SEAT, FLOOR, Math.cos(a) * SEAT); f.root.position.copy(f.home); f.root.rotation.y = a + Math.PI; }
+    const at = seat => folks.find(f => f.on && f.seat === seat), arah = s => { const p = tepi(s, SEAT); return Math.atan2(p.x, p.z); };
+    function sit(f, seat) { f.seat = seat; rev++; const a = phi(seat); f.home = tepi(seat, SEAT, FLOOR); f.root.position.copy(f.home); f.root.rotation.y = a + Math.PI; }
     for (const i of new Set(opt.looks || [0, 1, 2])) { await W.cicil(i, rest); folk(i); await rest(); }
     const headAt = (f, up = .3) => f.head.localToWorld(v3(0, up, .02)), crown = (f, up) => f.home.clone().add(v3(0, f.head.position.y + up, -f.head.position.z).applyAxisAngle(Y, phi(f.seat))); // crown: tidak ikut anggukan kepala
 
@@ -130,7 +140,8 @@
     }; // win: pemenang dari dekat. cermin: karakter yang sedang dipilih, lebih lapang karena ia melambai
     function solve({ name, rect, seat = 0 }) {
       const s = SHOT[name], win = name === 'win' || name === 'cermin', cp = Math.cos(s.pitch), sp = Math.sin(s.pitch); let x0 = 9, x1 = -9, y0 = 9, y1 = -9;
-      for (const p of s.slim && (win ? rect.h < 420 : rect.w < rect.h * .95) ? s.slim : s.pts) { const x = p[0] - s.t[0], y = p[1] - s.t[1], z = p[2] - s.t[2], d = s.D - (y * sp + z * cp), a = x / d, b = (y * cp - z * sp) / d; x0 = Math.min(x0, a); x1 = Math.max(x1, a); y0 = Math.min(y0, b); y1 = Math.max(y1, b); }
+      const titik = s.slim && (win ? rect.h < 420 : rect.w < rect.h * .95) ? s.slim : s.pts;
+      for (const p of !panjang || win ? titik : titik.flatMap(([x, y, z]) => (Math.abs(z) < .1 ? [[x, y, JARAK], [x, y, -JARAK]] : [[x, y, z + Math.sign(z) * ULUR]]))) { const x = p[0] - s.t[0], y = p[1] - s.t[1], z = p[2] - s.t[2], d = s.D - (y * sp + z * cp), a = x / d, b = (y * cp - z * sp) / d; x0 = Math.min(x0, a); x1 = Math.max(x1, a); y0 = Math.min(y0, b); y1 = Math.max(y1, b); }
       const f = Math.min(rect.w / (x1 - x0), rect.h / (y1 - y0)), a = phi(seat), c = win ? at(seat)?.home || v3() : v3();
       return { az: win ? a + Math.PI + .3 : a, pitch: s.pitch, D: s.D, f, tx: c.x + s.t[0], ty: s.t[1], tz: c.z + s.t[2], px: rect.x + rect.w / 2 - f * (x0 + x1) / 2, py: rect.y + rect.h / 2 + f * (y0 + y1) / 2 + (rect.h - f * (y1 - y0)) * ((s.low || .5) - .5) };
     }
@@ -177,21 +188,28 @@
       canvas, cam, folks, R, S,
       // siapa duduk di mana: [{ seat, look }], look = nomor avatar
       people(list, pop = true) {
+        const p6 = list.some(p => p.seat >= 10); if (list.length && p6 !== panjang) { panjang = p6; alas(); seen = 0; if (dead3) R.shadowMap.needsUpdate = true; }
         duduk = list; tunggu(list.map(p => p.look), () => { if (duduk !== list) return; api.people(list, pop); if (meja) api.sync(meja); });
         const siapa = list.filter(p => W.siap(p.look)); for (const p of siapa) folk(p.look);
-        for (const f of folks) { const p = siapa.find(q => q.look === f.i), was = f.on; f.on = !!p; if (p && f.seat !== p.seat) sit(f, p.seat); if (f.on === was) continue; const s0 = f.size, s1 = f.on ? 1 : 0; if (f.on) { f.root.visible = true; mood(f, 'win', 1100); } if (pop && !quiet) tween(f.on ? 520 : 200, k => { f.size = lerp(s0, s1, k); }, f.on ? EASE.back : EASE.out); else f.size = s1; }
+        for (const f of folks) { const p = siapa.find(q => q.look === f.i), was = f.on; f.on = !!p; if (p && f.seat !== p.seat) { sit(f, p.seat); if (was && panjang && pop && !quiet) tween(420, k => { f.size = Math.max(.001, k); }, EASE.back); } if (f.on === was) continue; const s0 = f.size, s1 = f.on ? 1 : 0; if (f.on) { f.root.visible = true; mood(f, 'win', 1100); } if (pop && !quiet) tween(f.on ? 520 : 200, k => { f.size = lerp(s0, s1, k); }, f.on ? EASE.back : EASE.out); else f.size = s1; }
         stir(900);
       },
       // samakan meja dengan keadaan permainan, tanpa animasi
       sync(isi) {
         const { stock: n, open, top: c, fans, turn, me, hot } = meja = isi;
         heapTo('stock', n); heapTo('open', open, c); for (const f of folks) if (f.on) { const x = fans.find(q => q.seat === f.seat); if (x) setFan(f, x.n, x.faces); }
-        api.turn(turn, me); api.hot(hot || {});
+        api.turn(turn, me); api.hot(hot || {}); api.piala(isi.piala ?? null, me);
       },
       turn(seat, me) {
-        const on = seat != null && seat >= 0, to = on ? phi(seat) : beam.rotation.y, from = beam.rotation.y, d = near(from, to), o0 = glow.material.opacity, o1 = on ? 1 : 0;
-        beam.userData.seat = on ? seat : null; beam.userData.me = seat === me; tween(420, k => { beam.rotation.y = from + d * k; glow.material.opacity = lerp(o0, o1, k); }, EASE.io);
+        const on = seat != null && seat >= 0, to = on ? phi(seat) : beam.rotation.y, from = beam.rotation.y, z0 = beam.position.z, z1 = on ? ulur(seat) : z0, d = near(from, to), o0 = glow.material.opacity, o1 = on ? 1 : 0;
+        beam.userData.seat = on ? seat : null; beam.userData.me = seat === me; tween(420, k => { beam.rotation.y = from + d * k; beam.position.z = lerp(z0, z1, k); glow.material.opacity = lerp(o0, o1, k); }, EASE.io);
       },
+      // Piala kecil di depan pemenang sesi sebelumnya, di samping kartunya.
+      piala(seat, me) {
+        const u = trofi.userData; if (u.seat === seat && u.me === me) return; const baru = u.seat !== seat; u.seat = seat; u.me = me; trofi.visible = seat != null; if (seat == null) return;
+        const a = phi(seat), x = ulur(seat) * Math.sin(a) < 0 ? -.4 : .4, z = .86; trofi.position.set(Math.cos(a) * x + Math.sin(a) * z, 0, Math.cos(a) * z - Math.sin(a) * x + ulur(seat)); trofi.rotation.y = V.az; if (baru) tween(520, k => trofi.scale.setScalar(Math.max(.001, k)), EASE.back); else trofi.scale.setScalar(1);
+      },
+      kaget() { oyen.aksi('kaget', jam); stir(1700); }, // skill dipakai: si oyen melompat
       hot({ stock: a, open: b }) { rings.stock.userData.on = !!a; rings.open.userData.on = !!b; stir(200); },
       aims(list) { if (list.join() === aimed.join()) return; aimed = list; for (const s of list) mood(at(s), 'oh', 1500); stir(300); },
       // Ganti suasana: yang baru disusun di belakang layar, gambar terakhir ditahan sebentar, lalu memudar.
@@ -204,7 +222,7 @@
           rasa = t; world.remove(tanah, props); rig.remove(hut.root, hut.tepian); susun(baru); kartu(); cahaya(); pendar(); bits.warnai(); motes.material.color.set(t.debu[0]); motes.material.size = t.debu[1]; motes.material.opacity = t.debu[2]; seen = 0; stir(1200); if (dead3) R.shadowMap.needsUpdate = true;
           if (foto) requestAnimationFrame(() => requestAnimationFrame(() => { foto.style.opacity = 0; setTimeout(() => foto.remove(), 480); }));
         }
-        for (const o of lama) o.traverse(m => { if (!m.isSprite) m.geometry?.dispose(); if (m.material && m.material !== mat.liat && m.material !== mat.gloss) { if (m.material.map && m.material.map !== mat.glow) m.material.map.dispose(); m.material.dispose(); } m.dispose?.(); }); // memori GPU suasana lama dilepas
+        lama.forEach(buang); // memori GPU suasana lama dilepas
       },
       slack(ms) { idle = ms; },
       kartu() { ganti = ganti.then(() => C.load(C.DECK)).then(() => stir(200)); return ganti; }, // tema kartu atau skillnya berubah: semua gambar kartu dibuat ulang
@@ -246,25 +264,26 @@
         focus = null; stir(500);
       },
       async drop({ seat, c, me, rect, index }) {
+        oyen.aksi('lihat', jam);
         const f = me ? null : at(seat), n = f ? f.cards.length : 0, i = f ? index ?? Math.floor(n / 2) : 0, m = flyer(c, f ? slotWorld(f, i, n) : fromRect(rect));
         if (f) { f.fan.remove(f.cards[i]); f.cards.splice(i, 1); await reach(f, m.position, 120); f.hold = m; }
         const to = topPose('open', c); await fly(m, to, 430, f ? .3 : .16, EASE.io); if (f) { letGo(f); relax(f); }
-        world.remove(m); heapTo('open', count.open + 1, c); focus = null; const y = pile.position.y; tween(170, k => { pile.position.y = y - Math.sin(k * Math.PI) * .008; }); stir(500);
+        world.remove(m); heapTo('open', count.open + 1, c); focus = null; oyen.aksi('lihat', jam); const y = pile.position.y; tween(170, k => { pile.position.y = y - Math.sin(k * Math.PI) * .008; }); stir(500);
       },
-      async point({ seat, to }) { const f = at(seat), g = at(to); if (g) mood(g, 'oh', 1600); if (!f) return nap(120); const p = g ? g.root.localToWorld(v3(0, .95, .45)) : v3(Math.sin(phi(to)) * 1.05, .25, Math.cos(phi(to)) * 1.05); focus = g ? g.head : null; const q = headAt(f, .1).lerp(p, .55); q.y += .1; await reach(f, q, 260); await nap(420); relax(f, 240); focus = null; },
+      async point({ seat, to }) { const f = at(seat), g = at(to); if (g) mood(g, 'oh', 1600); if (!f) return nap(120); const p = g ? g.root.localToWorld(v3(0, .95, .45)) : tepi(to, 1.05, .25); focus = g ? g.head : null; const q = headAt(f, .1).lerp(p, .55); q.y += .1; await reach(f, q, 260); await nap(420); relax(f, 240); focus = null; },
       async steal({ seat, me, to, toMe, rect, c, index, myRect, land }) { // seat mengambil kartu milik `to`
         const p = me ? null : at(seat), q = toMe ? null : at(to), n = q ? q.cards.length : 0, i = q ? clamp(index ?? 1, 0, n - 1) : 0, m = flyer((me || toMe) && c ? c : 'back', q ? slotWorld(q, i, n) : fromRect(myRect));
         if (q) mood(q, 'oh', 1900); if (p) mood(p, 'win', 1700); focus = m;
-        const edge = v3(Math.sin(phi(to)) * .95, .16, Math.cos(phi(to)) * .95);
+        const edge = tepi(to, .95, .16);
         if (p) { if (toMe) { await Promise.all([reach(p, edge, 300), fly(m, { p: edge, q: m.quaternion.clone(), s: FAN }, 320, .05)]); } else await reach(p, m.position, 280); p.hold = m; }
         if (q) { q.fan.remove(q.cards[i]); q.cards.splice(i, 1); stir(500); }
         if (p) { const k = p.cards.length; await fly(m, slotWorld(p, k, k + 1), 480, .3); letGo(p); addCard(p, k); relax(p); } else { const up = { p: m.position.clone().add(v3(0, .25, 0)), q: m.quaternion.clone(), s: FAN * 1.15 }; await fly(m, up, 180, 0, EASE.out); await fly(m, fromRect(rect), 440, .12); land?.(); }
         world.remove(m); focus = null;
       },
-      async peek({ seat, to, me }) { const p = me ? null : at(seat), q = at(to); if (q) mood(q, 'oh', 1200); if (p) { const g = q ? slotWorld(q, 1, q.cards.length).p : v3(Math.sin(phi(to)) * .95, .16, Math.cos(phi(to)) * .95); await reach(p, g, 280); await nap(260); await relax(p, 260); } },
+      async peek({ seat, to, me }) { const p = me ? null : at(seat), q = at(to); if (q) mood(q, 'oh', 1200); if (p) { const g = q ? slotWorld(q, 1, q.cards.length).p : tepi(to, .95, .16); await reach(p, g, 280); await nap(260); await relax(p, 260); } },
       // botol kecap diputar searah jarum jam, berhenti menunjuk pemain pertama
       async spin(seat, tick) {
-        jar.visible = true; jar.scale.setScalar(.001); const a = phi(seat), start = V.az + .5; let last = 0;
+        jar.visible = true; jar.scale.setScalar(.001); const a = arah(seat), start = V.az + .5; let last = 0;
         const total = near(start, a) - TAU * 3 - (near(start, a) > 0 ? TAU : 0);
         focus = jar; await tween(260, k => { jar.scale.setScalar(Math.max(.001, k)); jar.position.y = (1 - k) * .5; jar.rotation.y = start; }, EASE.back);
         await tween(2500, k => { jar.rotation.y = start + total * k; const s = Math.floor(-total * k / (Math.PI / 2)); if (s !== last) { last = s; tick?.(); } }, EASE.quart);
@@ -276,8 +295,8 @@
         for (let r = 0; r < 4; r++) for (const s of order) { const f = s === me ? null : at(s), m = flyer((!f && faces && faces[r]) || 'back', topPose('stock')); heapTo('stock', count.stock - 1); done?.(r, s, 'go'); all.push(f ? fly(m, slotWorld(f, r, r + 1), 330, .3).then(() => { world.remove(m); if (f.cards.length < 4) addCard(f); }) : fly(m, fromRect(rects[r]), 360, .2).then(() => { world.remove(m); done?.(r, s, 'in'); })); await nap(72); }
         await Promise.all(all); focus = null;
       },
-      async cheer(seat, rect) { const f = at(seat); api.turn(null); folks.forEach(g => { if (g.on) { mood(g, g === f ? 'win' : 'bust', 0); g.dance = g === f ? 1 : 0; } }); if (!f) return; if (rect) view({ name: 'win', rect, seat }, 1000); if (!quiet) { bits.t = 0; bits.at.copy(f.home); bits.m.visible = true; } stir(900); await nap(900); },
-      calmDown() { folks.forEach(f => { f.dance = f.riang = 0; mood(f, 'idle', 0); f.hand.forEach((h, i) => h.copy(f.rest[i])); f.reveal = false; }); bits.m.visible = false; bits.t = -1; },
+      async cheer(seat, rect, pas) { const f = at(seat); pesta = !!pas; api.piala(null); api.turn(null); folks.forEach(g => { if (g.on) { mood(g, g === f ? 'win' : 'bust', 0); g.dance = g === f ? 1 : 0; } }); if (!f) return; if (rect) view({ name: 'win', rect, seat }, 1000); if (!quiet) { bits.t = 0; bits.at.copy(f.home); bits.m.visible = true; } stir(900); await nap(900); },
+      calmDown() { pesta = false; folks.forEach(f => { f.dance = f.riang = 0; mood(f, 'idle', 0); f.hand.forEach((h, i) => h.copy(f.rest[i])); f.reveal = false; }); bits.m.visible = false; bits.t = -1; },
       calm(b) { quiet = b; if (b) flush(); stir(300); wake(); },
       size() { const b = canvas.getBoundingClientRect(); if (!b.width) return; cw = b.width; ch = b.height; R.setPixelRatio(dpr); R.setSize(cw, ch, false); if (shot) Object.assign(V, solve(shot), { az: V.az }); rev++; stir(200); wake(); },
       again() { if (shot) Object.assign(V, solve(shot)); rev++; stir(100); },
@@ -306,7 +325,7 @@
     const g1 = v3(), g2 = v3();
     function live(f, t, dt) {
       const i = f.i, show = f.on || f.size > .02; if (f.until < now) mood(f, 'idle', 0);
-      const mine = shot?.name !== 'win' && Math.abs(near(V.az, phi(f.seat))) < .62; f.root.visible = show && !mine && (shot?.name !== 'win' || !!f.dance); if (!f.root.visible) return;
+      const mine = shot?.name !== 'win' && (panjang ? f.seat === 10 : Math.abs(near(V.az, phi(f.seat))) < .62); f.root.visible = show && !mine && (shot?.name !== 'win' || !!f.dance); if (!f.root.visible) return;
       f.root.scale.setScalar(Math.max(.001, f.size)); const slow = 1 - Math.exp(-dt * 7);
       f.torso.scale.set(1, 1 + Math.sin(t * 1.7 + i * 1.9) * .011, 1);
       // tatapan: ikuti kartu yang bergerak, kalau sepi lirik kamera, tumpukan, atau tetangga
@@ -324,18 +343,22 @@
       if (f.hold) { g2.copy(f.hold.position); f.root.worldToLocal(g2); g2.y -= .02; g2.z -= .1; f.hand[0].copy(g2); }
       reachArm(f.arms[0], f.hand[0]); reachArm(f.arms[1], f.hand[1]);
     }
-    const mx = new T.Matrix4(), mp = v3(), mq = new T.Quaternion(), me2 = new T.Euler(), one = v3(1, 1, 1);
+    let jam = 0; const mx = new T.Matrix4(), mp = v3(), mq = new T.Quaternion(), me2 = new T.Euler(), one = v3(1, 1, 1);
     function animate(t, dt) {
+      jam = t;
       aim(t); pile.rotation.y += near(pile.rotation.y, shot?.name === 'win' ? pile.rotation.y : V.az); for (const f of folks) live(f, t, dt);
       const w = .5 + .5 * Math.sin(t * 4.2); for (const k of ['stock', 'open']) { const r = rings[k], on = r.userData.on; r.material.opacity += ((on ? .72 + .28 * w : 0) - r.material.opacity) * Math.min(1, dt * 10); r.visible = r.material.opacity > .01; r.position.y = GAP * (count[k] + .8) + (on ? w * .01 : 0); const s = 1 + (r.userData.up ? .05 : 0); r.scale.set(s, 1, s); }
       const s = beam.userData.seat, f = s != null ? at(s) : null; mark.visible = !!f && f.root.visible && shot?.name === 'play'; if (mark.visible) { mark.position.copy(headAt(f, f.puncak + .15 + Math.sin(t * 3.4) * .03)); }
       pins.forEach((m, i) => { const f = at(aimed[i]); m.visible = !!f && f.root.visible; if (m.visible) { m.position.copy(headAt(f, f.puncak + .13 + Math.abs(Math.sin(t * 5 + i)) * .08)); m.scale.setScalar(.25); } });
-      for (const p of puffs) { const u = p.userData, k = (t * .22 + u.k) % 1; p.position.set(u.x + Math.sin(t * .9 + u.k * 9 + k * 4) * .04 * (1 + k), .2 + k * .36, u.z + Math.cos(t * .7 + u.k * 5) * .02); p.scale.setScalar(.06 + k * .2); p.material.opacity = Math.sin(k * Math.PI) * .24; p.visible = !quiet; }
+      for (const p of puffs) { const u = p.userData, k = (t * .22 + u.k) % 1; p.position.set(u.x + Math.sin(t * .9 + u.k * 9 + k * 4) * .04 * (1 + k), .02 + u.y + k * .36, u.z + Math.cos(t * .7 + u.k * 5) * .02); p.scale.setScalar(.06 + k * .2); p.material.opacity = Math.sin(k * Math.PI) * .24; p.visible = u.ada && !quiet; }
       { const u = latar.userData; u.k += ((shot?.name === 'cermin' ? 1 : 0) - u.k) * (quiet ? 1 : 1 - Math.exp(-dt * 7)); latar.visible = u.k > .01; if (latar.visible) { latar.material.color.lerp(warna, quiet ? 1 : 1 - Math.exp(-dt * 8)); latar.position.set(0, .45, SEAT + .9); latar.quaternion.copy(cam.quaternion); latar.scale.setScalar(u.k * 8); } }
       const star = shot?.name === 'win' && folks.find(f => f.dance), ro = rays.material; ro.opacity += ((star ? .8 : 0) - ro.opacity) * Math.min(1, dt * 4 + (quiet ? 1 : 0)); rays.visible = ro.opacity > .01; if (star) { mp.copy(star.home).setY(.42); rays.position.copy(mp).sub(cam.position).setLength(mp.distanceTo(cam.position) + 1.7).add(cam.position); rays.quaternion.copy(cam.quaternion).multiply(mq.setFromEuler(me2.set(0, 0, t * .16))); }
       for (const o of hut.tepian.children) if (o.userData.ombak !== undefined) o.position.z = Math.sin(t * .8 - o.userData.ombak * .7) * .13; // ombak datang dan pergi
+      { const jauh = hut.root.visible, boleh = !quiet && R.shadowMap.enabled; hut.hias.jalan(t, jauh, boleh); for (const o of hut.angin) { const k = quiet ? 0 : (Math.sin(t * 1.15 - o.userData.angin * .9) * .5 + Math.sin(t * .47) * .5 + .35) * .2; o.matrix.set(1, k, 0, 0, 0, 1, 0, FLOOR + .02, 0, k * .25, 1, 0, 0, 0, 0, 1); o.matrixWorldNeedsUpdate = true; } } // HP yang kewalahan (bayangannya sudah dimatikan) tidak menggambar hiasan bergerak
+      if (props.userData.api) { const o = props.userData.api, a = Math.sin(t * 7.3) * .5 + Math.sin(t * 11.9 + 1) * .3 + Math.sin(t * 3.1) * .4; o.children[0].rotation.set(a * .1, 0, a * .16); o.children[0].scale.set(1 + a * .05, 1 + a * .13, 1 + a * .05); o.children[1].material.opacity = .72 + a * .1; o.children[2].material.opacity = .4 + a * .06; } // api lilin
+      { const k = pesta && shot?.name === 'win' ? 1 : 0; if (terang !== k) { const n = quiet || Math.abs(k - terang) < .004 || terang < 0 ? k : terang + (k - terang) * Math.min(1, dt * 3.5); terang = n; for (const o of lentera) o.userData.terang(n); hut.halo.scale.setScalar(1.1 + n * 1.5); hut.halo.material.opacity = Math.min(1, rasa.halo[1] + n * .45); if (hut.untai) hut.untai.material.color.setScalar(1 + n * .5); hemi.intensity = rasa.hemi[2] * (1 + n * .1); } }
       motes.rotation.y = t * .02; motes.position.y = Math.sin(t * .2) * .1;
-      oyen.tail.forEach((j, k) => { j.rotation.y = Math.sin(t * 1.5 - k * .55) * (.12 + k * .05); j.rotation.x = k ? .1 : .2; }); oyen.eyes.scale.y = (t * .37 % 1) < .03 ? .1 : 1; oyen.head.rotation.y = Math.sin(t * .35) * .4; oyen.head.rotation.z = Math.sin(t * .5) * .05;
+      if (oyen.hidup(t, dt, focus ? focus.getWorldPosition(mp) : null, quiet)) busyTo = Math.max(busyTo, now + 60);
       const hk = hero.userData.k = lerp(hero.userData.k ?? 0, shot?.name === 'home' ? 1 : 0, quiet ? 1 : 1 - Math.exp(-dt * 9)); hero.visible = hk > .02; hero.scale.setScalar(Math.max(.01, hk)); hero.position.y = -.5 + Math.sin(t * 1.1) * .012; hero.rotation.z = Math.sin(t * .7) * .015; hut.lamp.rotation.z = Math.sin(t * .8) * .02;
       if (bits.t >= 0) { bits.t += dt; for (let i = 0; i < 130; i++) { const a = i * 2.4, v = 1.1 + (i * .618 % 1) * 1.5, b = Math.max(0, bits.t - (i % 9) * .03), y = Math.max(FLOOR + .02, .3 + (2.6 + (i * .37 % 1) * 1.7) * b - 2.1 * b * b); mp.set(bits.at.x * .8 + Math.cos(a) * v * Math.min(b, 1.6) * .75, y, bits.at.z * .8 + Math.sin(a) * v * Math.min(b, 1.6) * .75); const sp = y > FLOOR + .03 ? b * 7 + i : i; bits.m.setMatrixAt(i, mx.compose(mp, mq.setFromEuler(me2.set(sp, sp * .7, i)), one)); } bits.m.instanceMatrix.needsUpdate = true; if (bits.t > 7) bits.t = -1; }
     }

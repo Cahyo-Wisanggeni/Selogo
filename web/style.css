@@ -194,6 +194,14 @@ input[type=range]{min-height:40px;padding:0;border:0;background:none;accent-colo
 @keyframes bob{to{transform:translateY(-6px)}}
 .say{position:absolute;left:9%;right:9%;bottom:7.500%;text-align:center;font-weight:700;font-size:clamp(15px,4.200cqw,20px);line-height:1.25;text-wrap:balance}
 
+.tiga [data-tropi]{display:none} /* di meja 3D pialanya sungguhan */
+
+/* meja panjang untuk 5-6 pemain: 1-2-1-2 */
+.table.panjang{aspect-ratio:.8;width:min(100cqw - 24px,(100cqh - 30px)*.8)}
+html:not(.tiga) .panjang .dekat{top:68%}html:not(.tiga) .panjang .jauh{top:29%}
+html:not(.tiga) .panjang .cards .card{--w:clamp(20px,7.400cqw,40px)}html:not(.tiga) .panjang :is(.l,.r) .id{gap:4px}html:not(.tiga) .panjang :is(.l,.r) .cards .card+.card{margin-top:calc(var(--w)*-.62)}
+html:not(.tiga) .panjang .piles{top:49%;gap:clamp(8px,2.500cqw,20px)}html:not(.tiga) .panjang .pile :is(.card,.hole){--w:clamp(40px,16cqw,92px);width:var(--w)}
+
 /* di atas dunia 3D: gambar DOM meja disembunyikan, yang tersisa nama, tombol tumpukan, dan kalimat */
 .tiga .table{position:absolute;inset:0;width:auto;aspect-ratio:auto;margin:0;container-type:normal}
 .tiga .top-wood,.tiga .seat .cards,.tiga .seat .av{display:none}

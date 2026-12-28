@@ -5,7 +5,7 @@ const part = +process.argv[2] || 0, games = +process.argv[3] || 1500;
 const mk = i => [part + 1, i + 1, 77, 1234567];
 function bot(seed) { let x = seed * 2654435761 >>> 0; return n => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x % n; }; }
 function play(i, watch) {
-  const n = 2 + i % 3, mode = i % 2 ? 41 : 31, r = bot(i + part * 1e5 + 1), pick = a => a[r(a.length)];
+  const n = 2 + i % 5, mode = i % 2 ? 41 : 31, r = bot(i + part * 1e5 + 1), pick = a => a[r(a.length)];
   let s = B.create({ mode, sessions: 3, skill: ['23A', '23A', '', '2', '3A', '23'][i % 6], seed: mk(i), players: Array.from({ length: n }, (_, k) => ({ id: k, name: 'P' + k, seat: k })) }), k = 0, chain = 0;
   while (s.phase !== 'over') {
     A.ok(++k < 3000, 'tidak selesai');
@@ -17,7 +17,7 @@ function play(i, watch) {
     }
     if (watch && s.players.length > 2 && !r(260)) { // ada yang keluar di tengah permainan
       const out = r(s.players.length), id = s.players[out].id, was = s, left = s.players.filter(q => q.id !== id), top = s.open.at(-1); s = B.quit(s, out); quits++;
-      A.ok(B.valid(s), 'state rusak setelah ada yang keluar'); A.deepEqual(s.players, left); A.equal(s.v, was.v + 1); A.equal(s.open.at(-1), top); A.equal(s.ev.at(-1).k, 'out');
+      A.ok(B.valid(s), 'state rusak setelah ada yang keluar'); A.deepEqual(s.players.map(q => ({ ...q, seat: 0 })), left.map(q => ({ ...q, seat: 0 }))); A.equal(new Set(s.players.map(q => q.seat)).size, s.players.length); if (s.players.length < 5) A.ok(s.players.every(q => q.seat < 4)); A.equal(s.v, was.v + 1); A.equal(s.open.at(-1), top); A.equal(s.ev.at(-1).k, 'out');
       s.players.forEach((q, j) => { const o = was.players.findIndex(x => x.id === q.id); A.deepEqual([...s.hands[j]].sort(), [...was.hands[o]].sort()); s.results.forEach((x, k2) => { A.equal(x.totals[j], was.results[k2].totals[o]); }); });
       for (const x of s.results) { A.equal(x.ranks[x.win], 1); A.equal(x.totals.length, s.players.length); }
       if (was.actor >= 0 && was.actor !== out) A.equal(s.players[s.actor].id, was.players[was.actor].id, 'yang sedang bermain tidak boleh berganti'); if (was.turn !== out && was.actor >= 0) A.equal(s.players[s.turn].id, was.players[was.turn].id);
@@ -25,7 +25,7 @@ function play(i, watch) {
     }
     const p = s.actor, h = s.hands[p]; let a;
     switch (s.phase) {
-      case 'end': { const w = s.results.at(-1).win; s = B.apply(s, { t: 'next' }); if (s.phase === 'draw') A.equal(s.turn, w); continue; }
+      case 'end': { const w = s.results.at(-1).win; const n0 = s.players.length, baru = watch && !r(4) ? Array.from({ length: 1 + r(3) }, (_, k) => ({ id: `t${i}-${s.session}-${k}`, name: 'T' + k, look: 0 })) : []; s = B.apply(s, { t: 'next', baru }); if (baru.length) { joins++; A.ok(B.valid(s)); A.equal(s.players.length, Math.min(6, n0 + baru.length)); A.deepEqual(s.players.map(q => q.seat), B.seats(s.players.length)); for (const x of s.results) { A.equal(x.totals.length, s.players.length); for (let k = n0; k < s.players.length; k++) { A.equal(x.totals[k], null); A.equal(x.ranks[k], 1 + x.totals.filter(t => t !== null).length); } } A.equal(B.board(s).length, s.players.length); } if (s.phase === 'draw') A.equal(s.turn, w); continue; }
       case 'draw': a = { t: B.takeable(s.open.at(-1)) && r(5) < 2 ? 'open' : 'stock' }; break;
       case 'discard': a = { t: 'discard', c: pick(h) }; break;
       case 'two': a = r(5) ? { t: 'take', c: pick(s.open.filter(B.takeable)) } : { t: 'skip' }; break;
@@ -38,7 +38,7 @@ function play(i, watch) {
   }
   return s;
 }
-let turns = 0, quits = 0;
+let turns = 0, quits = 0, joins = 0;
 for (let i = 0; i < games; i++) play(i, true);
 for (let i = 0; i < 60; i++) { const a = play(i), b = play(i); a.gid = b.gid = 0; A.deepEqual(a, b); } // seed sama, hasil sama
-console.log(`Bagian ${part}: ${games} permainan, ${turns} langkah, ${quits} kali ada yang keluar OK`);
+console.log(`Bagian ${part}: ${games} permainan, ${turns} langkah, ${quits} kali ada yang keluar, ${joins} kali ada yang menyusul OK`);

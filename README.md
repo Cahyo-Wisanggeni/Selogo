@@ -47,17 +47,25 @@ Kalau tumpukan tertutup habis duluan, skor tertinggi yang menang. Sudah bosan 41
 
 <p><img src="docs/layar.webp" width="100%" alt="Tiga layar HP: ruang online dengan kode dan QR, permainan lawan tiga bot, dan mode satu layar yang meminta HP diserahkan ke pemain berikutnya"></p>
 
-**Online.** Sampai empat orang, masuk lewat tautan, kode, atau QR. Sinyal putus sebentar tidak masalah, kursimu tetap disimpan. Host yang menentukan aturannya: target, jumlah sesi, skill mana yang jalan, dan timer giliran 10 sampai 30 detik. Kalau waktumu habis, satu kartu tertutup diambil dan langsung dibuang untukmu.
+**Online.** Sampai enam orang, masuk lewat tautan, kode, atau QR. Telat datang? Masuk saja, kamu menonton dulu lalu ikut main di ronde berikutnya selama kursinya masih ada. Sinyal putus sebentar tidak masalah, kursimu tetap disimpan. Host yang menentukan aturannya: target, jumlah sesi, skill mana yang jalan, dan timer giliran 10 sampai 30 detik. Kalau waktumu habis, satu kartu tertutup diambil dan langsung dibuang untukmu.
 
-**Lawan bot.** Ada Santai, Biasa, dan Jago. Yang Jago mengingat semua kartu buangan dan menang sekitar 7 dari 10 permainan melawan Biasa.
+**Lawan bot.** Satu sampai lima bot. Ada Santai, Biasa, dan Jago. Yang Jago mengingat semua kartu buangan dan menang sekitar 7 dari 10 permainan melawan Biasa.
 
 **Satu layar.** Satu HP dioper keliling meja. Kursi yang kosong boleh diisi bot.
 
 **Biar tidak sepi.** Ketuk avatarmu: tokohmu bisa tertawa, kaget, marah, atau bertepuk tangan, dan ada kalimat siap pakai seperti "Cepetan dong". Ketuk lawan untuk melempar donat, sandal, atau bunga. Bot membalas juga.
 
+## Meja untuk enam orang
+
+<p><img src="docs/enam.webp" width="100%" alt="Meja persegi untuk empat pemain di latar Sawah dan meja persegi panjang untuk enam pemain di latar Pantai"></p>
+
+Sampai empat orang mejanya persegi, satu orang di tiap sisi. Berlima atau berenam mejanya memanjang, dan sisi panjangnya diisi dua orang.
+
 ## Empat latar
 
 <p><img src="docs/latar.webp" width="100%" alt="Empat latar permainan: Senja yang hangat, Malam ungu dengan lampion, Pantai biru dengan tikar bergaris, dan Sawah hijau"></p>
+
+Isi mejanya ikut berganti: radio tua dan singkong rebus saat Senja, jagung bakar dan wedang saat Malam, kelapa muda di Pantai, kendi dan pisang goreng di Sawah. Di sekitarnya ada daun jatuh, kembang api, kepiting, atau capung. Si oyen kadang menguap, kadang berguling, dan melompat kaget kalau ada yang memakai skill.
 
 Pilih di beranda, atau ganti di tengah permainan dari tombol di atas meja. Latarmu hanya berlaku di layarmu, jadi satu meja bisa berisi orang yang sedang di pantai dan orang yang sedang di pasar malam. Malam sekaligus jadi mode gelapnya.
 
@@ -75,7 +83,7 @@ Di satu ruang tidak ada wajah yang kembar.
 
 ## Di balik mejanya
 
-Game ini tidak punya berkas model 3D maupun berkas suara. Delapan tokoh dan empat latarnya dibentuk dari rumus di browsermu (`web/tokoh.js` dan `web/world.js`). Musik dan efek suaranya dibunyikan nada demi nada saat dimainkan (`web/sound.js`, 8 KB). Kartu tema Selogo juga digambar dari kode.
+Game ini tidak punya berkas model 3D maupun berkas suara. Delapan tokoh dan empat latarnya dibentuk dari rumus di browsermu (`web/tokoh.js`, `web/world.js`, dan `web/hiasan.js`). Musik dan efek suaranya dibunyikan nada demi nada saat dimainkan (`web/sound.js`, 8 KB). Kartu tema Selogo juga digambar dari kode.
 
 Tidak ada framework dan tidak ada paket npm. Satu-satunya pustaka adalah three.js, dan itu sudah ikut di repo.
 
@@ -95,7 +103,7 @@ node server.js
 
 Buka alamat yang muncul. Teman di Wi-Fi yang sama tinggal memindai QR di layarmu.
 
-Sebelum mengubah aturan, jalankan `npm test`. Ia memainkan 2.000 permainan acak sampai selesai, termasuk yang pemainnya kabur di tengah jalan.
+Sebelum mengubah aturan, jalankan `npm test`. Ia memainkan 2.000 permainan acak sampai selesai, dua sampai enam pemain, termasuk yang pemainnya kabur atau menyusul di tengah jalan.
 
 - [Pasang di akunmu sendiri](docs/PASANG.md): Cloudflare gratis, Render, atau Docker
 - [Peta kode](docs/KODE.md): berkas mana mengurus apa

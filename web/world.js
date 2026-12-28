@@ -1,4 +1,4 @@
-// Bahan diorama SELOGO: langit, bentuk, meja, dan benda-benda di sekitarnya. Karakter ada di tokoh.js. Semuanya dibuat dari kode.
+// Bahan diorama SELOGO: langit, bentuk, dan meja. Hiasan tiap latar ada di hiasan.js, karakter di tokoh.js. Semuanya dibuat dari kode.
 // Satuan: sisi meja sekitar 2, permukaan taplak ada di y = 0, lantai di y = FLOOR.
 (function (root) {
   'use strict';
@@ -144,68 +144,31 @@
   const datar = c => new T.Color(c).multiplyScalar(.9), flatM = c => new T.MeshLambertMaterial({ color: datar(c) }); // bidang mendatar menerima cahaya sedikit lebih, jadi warnanya diimbangi. Lambert: tampil sama, kerja GPU jauh lebih ringan
 
   /* ---------- meja, lantai, properti ---------- */
-  const petak = (h, r) => { const s = new T.Shape(); s.moveTo(-h + r, -h); s.lineTo(h - r, -h); s.absarc(h - r, -h + r, r, -Math.PI / 2, 0); s.lineTo(h, h - r); s.absarc(h - r, h - r, r, 0, Math.PI / 2); s.lineTo(-h + r, h); s.absarc(-h + r, h - r, r, Math.PI / 2, Math.PI); s.lineTo(-h, -h + r); s.absarc(-h + r, -h + r, r, Math.PI, Math.PI * 1.5); return s; }; // kotak bersudut bulat
-  const bingkai = (h, r, t) => { const s = petak(h, r); s.holes.push(petak(h - t, r - t)); return new T.ShapeGeometry(s, 10).rotateX(-Math.PI / 2); };
+  const petak = (h, r, j = h) => { const s = new T.Shape(); s.moveTo(-h + r, -j); s.lineTo(h - r, -j); s.absarc(h - r, -j + r, r, -Math.PI / 2, 0); s.lineTo(h, j - r); s.absarc(h - r, j - r, r, 0, Math.PI / 2); s.lineTo(-h + r, j); s.absarc(-h + r, j - r, r, Math.PI / 2, Math.PI); s.lineTo(-h, -j + r); s.absarc(-h + r, -j + r, r, Math.PI, Math.PI * 1.5); return s; }; // kotak bersudut bulat
+  const bingkai = (h, r, t, j = h) => { const s = petak(h, r, j); s.holes.push(petak(h - t, r - t, j - t)); return new T.ShapeGeometry(s, 10).rotateX(-Math.PI / 2); };
   const MOTIF = { // corak karpet, dilihat terus selama bermain
     langitMalam: add => { add(bingkai(2.12, .24, .02), '#7d6fbf'); for (const a of [-1, 1]) for (const b of [-1, 1]) for (const [d, r] of [[0, .075], [.2, .045], [.36, .03]]) { add(new T.CircleGeometry(r, 4).rotateX(-Math.PI / 2).translate(a * (1.86 - d), 0, b * 1.86), '#f8c451'); if (d) add(new T.CircleGeometry(r, 4).rotateX(-Math.PI / 2).translate(a * 1.86, 0, b * (1.86 - d)), '#f8c451'); } },
     langitPantai: add => { for (let k = -4; k <= 4; k++) add(new T.PlaneGeometry(.25, 4.48).rotateX(-Math.PI / 2).translate(k * .5, 0, 0), '#c2deeb'); },
     langitSawah: add => { add(bingkai(2.14, .22, .11), '#d2bb8a'); add(bingkai(1.94, .16, .03), '#93744a'); },
   };
+  const wadah = () => { const g = new T.Group(); return [g, (geo, m, y) => { const o = new T.Mesh(geo, m); o.position.y = y; o.receiveShadow = true; g.add(o); return o; }]; }, lempeng = (h, r, d, b, j) => new T.ExtrudeGeometry(petak(h, r, j), { depth: d, bevelEnabled: true, bevelSize: b, bevelThickness: b, bevelSegments: 5, curveSegments: 10 }).rotateX(-Math.PI / 2);
   function ground(mat, t) {
-    const g = new T.Group(), add = (geo, m, y) => { const o = new T.Mesh(geo, m); o.position.y = y; o.receiveShadow = true; g.add(o); return o; }, lempeng = (h, r, d, b) => new T.ExtrudeGeometry(petak(h, r), { depth: d, bevelEnabled: true, bevelSize: b, bevelThickness: b, bevelSegments: 5, curveSegments: 10 }).rotateX(-Math.PI / 2);
+    const [g, add] = wadah();
     add(new T.PlaneGeometry(30, 30).rotateX(-Math.PI / 2), flatM(t.lantai), FLOOR); add(lempeng(2.5, .5, .012, .018), flatM(t.karpet), FLOOR + .012); add(bingkai(2.3, .36, .05), flatM(t.garis), FLOOR + .0435); MOTIF[t.langit]?.((geo, c, y = 0) => add(geo, flatM(c), FLOOR + .0432 + y));
-    add(lempeng(1.02, .16, .062, .045), std({ color: datar(t.kayu), roughness: .55 }), -.119).castShadow = true;
-    const kaki = new T.Mesh(weld(...[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => dye(put(tube(.085, .062, .5, 18), [a * .84, -.38, b * .84]), t.kayu2)), ...[0, 1, 2, 3].map(k => dye(put(rbox(1.62, .1, .05, .02), [0, -.17, .84]).rotateY(k * Math.PI / 2), t.kayu2))), mat.liat); kaki.castShadow = true; g.add(kaki);
-    add(new T.ShapeGeometry(petak(.94, .1), 10).rotateX(-Math.PI / 2), flatM(t.taplak), -.0055); add(bingkai(.885, .07, .014), flatM(t.tepi), -.0035);
+    return g;
+  }
+  function meja(mat, t, dz = 0) { // dz: tambahan setengah panjang untuk meja 5-6 pemain
+    const [g, add] = wadah(), j = 1.02 + dz;
+    add(lempeng(1.02, .16, .062, .045, j), std({ color: datar(t.kayu), roughness: .55 }), -.119).castShadow = true;
+    const kaki = new T.Mesh(weld(...[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => dye(put(tube(.085, .062, .5, 18), [a * .84, -.38, b * (.84 + dz)]), t.kayu2)), ...[0, 1, 2, 3].map(k => dye(put(rbox(k % 2 ? 1.62 + dz * 2 : 1.62, .1, .05, .02), [0, -.17, k % 2 ? .84 : .84 + dz]).rotateY(k * Math.PI / 2), t.kayu2))), mat.liat); kaki.castShadow = true; g.add(kaki);
+    add(new T.ShapeGeometry(petak(.94, .1, .94 + dz), 10).rotateX(-Math.PI / 2), flatM(t.taplak), -.0055); add(bingkai(.885, .07, .014, .885 + dz), flatM(t.tepi), -.0035);
     return g;
   }
   function lampion(mat, k, c) { // menyala sendiri, dengan kolam cahaya di lantai
     const o = new T.Group(), rusuk = (a, b) => 1 - .16 * Math.abs(Math.sin(Math.atan2(b, a) * 6)), badan = new T.Mesh(dye(put(ball(.34, 36, 18), [0, .5, 0], [0, 0, 0], [1, .92, 1]), (a, y, b) => mix(c, '#fff0b0', rusuk(a, b) + y * .1 - .62)), new T.MeshBasicMaterial({ vertexColors: true, toneMapped: false }));
     const besi = new T.Mesh(weld(dye(put(tube(.15, .17, .08, 24), [0, .06, 0]), '#493224'), dye(put(tube(.15, .15, .07, 24), [0, .83, 0]), '#493224'), dye(put(ring(.1, .014, Math.PI, 16, 8), [0, .86, 0]), '#f8c451')), mat.liat); besi.castShadow = true;
     const cahaya = o => ({ map: mat.glow, color: c, transparent: true, opacity: o, blending: T.AdditiveBlending, depthWrite: false }), sinar = new T.Sprite(new T.SpriteMaterial(cahaya(.55))), kolam = new T.Mesh(new T.PlaneGeometry(2.6, 2.6).rotateX(-Math.PI / 2), new T.MeshBasicMaterial(cahaya(.5))); sinar.scale.setScalar(1.9); sinar.position.y = .5; kolam.position.y = .05; kolam.renderOrder = 2;
-    o.add(badan, besi, sinar, kolam); o.scale.setScalar(k); return o;
-  }
-  function props(mat, t) { // cangkir, donat, dan tanaman: bentuk sederhana, warna polos
-    const g = new T.Group(), solid = [], P = PUTIH;
-    const cangkir = (x, z, c, a) => solid.push(...[put(dye(lathe([[0, .012], [.074, .012], [.094, .03], [.1, .07], [.1, .17], [.095, .178], [.087, .172], [.085, .06], [0, .05]], 28), c), [0, 0, 0]), dye(put(new T.CircleGeometry(.086, 24).rotateX(-Math.PI / 2), [0, .148, 0]), '#7a4426'), dye(put(ring(.048, .016, TAU, 20, 8), [.112, .098, 0], [0, 0, 0], [.95, 1.1, 1]), c), dye(lathe([[0, .002], [.12, .004], [.158, .022], [.16, .03], [.12, .016], [0, .014]], 28), P)].map(q => put(q, [x, 0, z], [0, a, 0])));
-    cangkir(-.7, -.7, t.pokok, 2.4); cangkir(.72, .7, MADU, -.6);
-    solid.push(put(dye(lathe([[0, .01], [.13, .012], [.2, .036], [.206, .046], [.13, .026], [0, .024]], 32), P), [.7, 0, -.7])); // piring donat
-    [[.635, .062, -.73, '#f0bea8', 0], [.775, .062, -.735, '#7e5a48', 1], [.7, .062, -.615, '#fffdf8', 2]].forEach(([x, y, z, c, k]) => solid.push(dye(put(ring(.042, .029, TAU, 22, 10), [x, y, z], [Math.PI / 2, 0, 0]), '#e9a05c'), dye(put(ring(.042, .0295, TAU, 22, 10), [x, y + .008, z], [Math.PI / 2, 0, 0], [1, 1, .86]), c), ...Array.from({ length: 6 }, (_, i) => { const a = i * 1.05 + k; return dye(put(pill(.0045, .012, 5), [x + Math.cos(a) * .042, y + .034, z + Math.sin(a) * .042], [Math.PI / 2, 0, a * 2]), [MADU, PUTIH, '#dc9064'][i % 3]); })));
-    const tanaman = (x, y, z, k, pot, n) => { const q = [dye(lathe([[0, 0], [.1, 0], [.115, .012], [.138, .15], [.146, .155], [.146, .19], [.128, .19], [.124, .165], [0, .165]], 28), pot)]; for (let i = 0; i < n; i++) { const a = i * 2.4, t = i / n, m = .95 - t * .8, L = .2 + (1 - t) * .09; const daun = ball(1, 16, 10).scale(.058, L * .62, .03).translate(0, L * .55, 0).rotateX(m).rotateY(a).translate(0, .17, 0); q.push(dye(daun, DAUN[i % 2])); } return q.map(o => o.scale(k, k, k).translate(x, y, z)); };
-    solid.push(...tanaman(-.72, 0, .7, .62, t.pot[1], 9));
-    const m = new T.Mesh(weld(solid), mat.liat); m.castShadow = m.receiveShadow = true; g.add(m);
-    // benda besar di sudut karpet, khas tiap suasana: disembunyikan kalau menghalangi pandangan
-    const big = [], taruh = (geo, x, z, r = 0, m = mat.liat) => { const o = new T.Mesh(weld(geo), m); o.position.set(x, FLOOR, z); o.rotation.y = r; o.castShadow = o.receiveShadow = true; g.add(o); big.push(o); return o; };
-    if (t.langit === 'langitSenja') {
-      taruh(tanaman(0, 0, 0, 2.7, t.pot[0], 13), -2.15, -2.05);
-      taruh([dye(put(rbox(.66, .42, .24, .09, 4), [0, .23, 0]), MADU), dye(put(tube(.13, .13, .03, 28), [-.13, .23, .115], [Math.PI / 2, 0, 0]), P), dye(put(tube(.085, .085, .03, 24), [-.13, .23, .122], [Math.PI / 2, 0, 0]), '#e4b290'), dye(put(rbox(.2, .07, .03, .014), [.15, .31, .112]), P), ...[.09, .21].map(x => dye(put(tube(.036, .036, .04, 18), [x, .17, .122], [Math.PI / 2, 0, 0]), t.pokok))], 2.15, 2.15, -2.45);
-    }
-    if (t.langit === 'langitMalam') { // lampion menyala, dengan kolam cahaya di lantai
-      for (const [x, z, k, c] of [[-2.2, -2.1, 1.12, '#f4a761'], [-2.95, -1.05, .74, '#f2d492'], [2.2, 2.2, .9, '#f7c066']]) { const o = lampion(mat, k, c); o.position.set(x, FLOOR, z); g.add(o); big.push(o); }
-    }
-    if (t.langit === 'langitPantai') { // papan selancar, bola, bintang laut, dan kerang
-      const papan = ball(1, 28, 18).scale(.34, 1.08, .055); taruh([dye(put(papan, [0, 1.02, 0], [-.2, 0, .12]), (x, y) => (Math.abs(x + (y - 1.02) * .12) < .035 ? '#fffaf0' : y > 1.52 ? MADU : y > 1.32 ? '#fffaf0' : t.pokok))], -2.2, -2.15, .5);
-      taruh([dye(put(ball(.33, 32, 20), [0, .33, 0], [.5, 0, .4]), (x, y, z) => [t.pokok, '#fffaf0', MADU, '#fffaf0', '#6cafcc', '#fffaf0'][Math.floor((Math.atan2(z, x) / TAU + .5) * 5.999)])], -3.0, -.85);
-      const bintang = (x, z, r, k, c) => taruh([0, 1, 2, 3, 4].map(i => dye(put(ball(1, 12, 8), [Math.sin(i * TAU / 5) * .11, .03, Math.cos(i * TAU / 5) * .11], [0, i * TAU / 5, 0], [.05, .032, .13]), c)), x, z, r).scale.setScalar(k); bintang(1.15, -2.95, .4, 1.15, '#ebac6b'); bintang(-2.84, 1.15, 1.2, .9, '#edc291');
-      taruh([dye(put(new T.ConeGeometry(.11, .3, 18), [0, .1, 0], [Math.PI / 2, 0, .3]), (x, y, z) => (Math.sin(z * 60) > 0 ? '#f0d9c7' : '#fffaf0'))], -.75, -2.95, .7);
-    }
-    if (t.langit === 'langitSawah') { // rumpun padi, caping, dan bakul jeruk
-      const rumpun = (n, k) => Array.from({ length: n }, (_, i) => { const a = i * 2.4, m = .12 + (i / n) * .42; return dye(ball(1, 6, 8).scale(.035, .42, .02).translate(0, .4, 0).rotateX(m).rotateY(a).scale(k, k, k), (x, y) => (y > .5 * k ? '#eaca7b' : i % 2 ? '#558956' : '#74a46a')); });
-      taruh(rumpun(26, 1.45), -2.2, -2.15);
-      taruh([dye(lathe([[0, .0], [.25, 0], [.31, .05], [.36, .27], [.37, .31], [.33, .31], [.3, .24], [0, .22]], 30), (x, y) => (Math.sin(y * 90) > .2 ? '#b49268' : '#caac7f')), ...[[0, 0], [.15, .05], [-.14, .07], [.04, -.16], [-.05, .16], [.08, .02]].map(([a, b], i) => dye(put(ball(.115, 14, 10), [a, .3 + (i === 5 ? .13 : 0), b]), i % 2 ? '#e9a35e' : '#f2b860'))], -2.95, -1.1);
-      taruh([dye(lathe([[.52, .02], [.5, .0], [.26, .2], [0, .36], [0, .39], [.27, .225], [.53, .03]].reverse(), 34), (x, y) => (Math.sin(y * 70) > .55 ? '#cfb887' : '#e7d6ab'))], .95, -2.98, 0);
-    }
-    g.userData.big = big;
-    return g;
-  }
-  function cat(mat) { // si oyen
-    const g = new T.Group(), O = '#f0903a', stripe = (f, k = .35) => (x, y, z) => (Math.sin(f(x, y, z)) > k ? '#c9621c' : O), mesh = x => { const o = new T.Mesh(x, mat.liat); o.castShadow = o.receiveShadow = true; return o; };
-    g.add(mesh(weld(dye(put(ball(.3, 24, 16), [0, .2, 0], [0, 0, 0], [.95, .78, 1.35]), stripe((x, y, z) => z * 24)), dye(put(ball(.17, 14, 10), [0, .12, .26], [0, 0, 0], [1.1, .7, .8]), '#fff3dc'), ...[-1, 1].map(s => dye(put(ball(.06, 10, 8), [s * .1, .05, .42], [0, 0, 0], [1, .7, 1.3]), '#fff3dc')))));
-    const head = new T.Group(); head.position.set(0, .36, .36); g.add(head);
-    head.add(mesh(weld(dye(put(ball(.185, 20, 14), [0, 0, 0], [0, 0, 0], [1.08, .92, .92]), stripe((x, y) => x * 46 + (y < .05 ? 9 : 0), .5)), dye(put(ball(.085, 12, 8), [0, -.05, .13], [0, 0, 0], [1.2, .75, .7]), '#fff3dc'), dye(put(ball(.017, 8, 6), [0, -.018, .188]), '#e2563a'), ...[-1, 1].flatMap(s => [dye(put(new T.ConeGeometry(.066, .13, 4), [s * .115, .165, -.01], [0, .78, s * -.24]), O), dye(put(new T.ConeGeometry(.036, .08, 4), [s * .112, .158, .02], [.1, .78, s * -.24]), '#ffc0a0')]))));
-    const eyes = new T.Group(); eyes.position.set(0, .03, 0); eyes.add(mesh(weld(...[-1, 1].map(s => dye(put(ball(.026, 10, 8), [s * .075, 0, .15], [0, 0, 0], [.8, 1.2, .6]), INK))))); head.add(eyes);
-    const tail = []; let at = g; for (let k = 0; k < 6; k++) { const j = new T.Group(); j.position.set(0, k ? 0 : .12, k ? -.115 : -.36); j.add(mesh(dye(put(pill(.05 - k * .003, .1, 8), [0, 0, -.055], [Math.PI / 2, 0, 0]), k % 2 ? '#c9621c' : O))); at.add(j); at = j; tail.push(j); }
-    g.position.set(2.0, FLOOR, -1.95); g.rotation.y = -.8; return { root: g, head, eyes, tail };
+    o.add(badan, besi, sinar, kolam); o.scale.setScalar(k); o.userData.terang = x => { sinar.material.opacity = .55 + x * .4; sinar.scale.setScalar(1.9 + x * 1.5); kolam.material.opacity = .5 + x * .45; }; return o;
   }
   function hut(mat, t, tex) { // tiang, pagar, atap, lampu, dan langit (tex: tiga lukisan dari lukis). Mengikuti arah pandang.
     const g = new T.Group(), s = [], K = t.tiang, B = t.pagar;
@@ -216,7 +179,7 @@
     for (let k = 0; k < 9; k++) top.push(dye(put(rbox(7.4, .08, .5, .035), [0, 2.8 + k * .13, -2.9 + k * .42], [-.3, 0, 0]), t.atap[k % 2]));
     for (let k = -3; k <= 3; k++) top.push(dye(put(rbox(.1, .1, 4.2, .04), [k * 1.05, 3.2, -1.2], [-.3, 0, 0]), t.kayu2));
     const m = new T.Mesh(weld(s), mat.liat), roof = new T.Mesh(weld(top), mat.liat); m.receiveShadow = true; g.add(m, roof);
-    const lamp = new T.Group(); lamp.add(new T.Mesh(weld(dye(put(tube(.008, .008, 1.6, 6), [0, 1.0, 0]), '#795c47'), dye(lathe([[0, .16], [.05, .15], [.29, -.004], [.31, -.01], [.3, .01], [.05, .17], [.03, .2]].reverse(), 34), (x, y, z) => (y > .02 || Math.hypot(x, z) > .285 ? t.lampu : PUTIH))), mat.liat));
+    let untai = null; const lamp = new T.Group(); lamp.add(new T.Mesh(weld(dye(put(tube(.008, .008, 1.6, 6), [0, 1.0, 0]), '#795c47'), dye(lathe([[0, .16], [.05, .15], [.29, -.004], [.31, -.01], [.3, .01], [.05, .17], [.03, .2]].reverse(), 34), (x, y, z) => (y > .02 || Math.hypot(x, z) > .285 ? t.lampu : PUTIH))), mat.liat));
     const bulb = new T.Mesh(ball(.062, 16, 12), new T.MeshBasicMaterial({ color: '#fff6d8' })); bulb.position.y = -.02; lamp.add(bulb);
     const halo = new T.Sprite(new T.SpriteMaterial({ map: mat.glow, color: t.halo[0], transparent: true, opacity: t.halo[1], blending: T.AdditiveBlending, depthWrite: false })); halo.scale.setScalar(1.1); halo.position.y = -.03; lamp.add(halo);
     lamp.position.set(0, 1.62, -.5); g.add(lamp);
@@ -225,18 +188,19 @@
     if (t.langit === 'langitMalam') { // untaian lampu pesta di antara tiang
       const w = ['#fdcd68', '#fbedcd', '#f1af64', '#f9da98', '#fbbe61'], q = [], m2 = new T.MeshBasicMaterial({ vertexColors: true, toneMapped: false });
       for (const [y0, d, z] of [[2.45, .62, -2.62], [2.6, .95, -2.2]]) for (let k = 0; k <= 16; k++) { const u = k / 8 - 1, y = y0 - d * (1 - u * u), x = u * 2.75; q.push(dye(put(ball(.062, 12, 8), [x, y - .07, z]), w[(k + (z < -2.5 ? 0 : 2)) % 5])); if (k < 16) { const v = (k + 1) / 8 - 1, y2 = y0 - d * (1 - v * v), L = Math.hypot(.344, y2 - y); q.push(dye(put(tube(.009, .009, L, 5), [(x + v * 2.75) / 2, (y + y2) / 2, z], [0, 0, Math.atan2(y2 - y, .344) + Math.PI / 2]), '#211749')); } }
-      g.add(new T.Mesh(weld(q), m2));
+      untai = new T.Mesh(weld(q), m2); g.add(untai);
     }
     // tepi lantai di seberang meja: tetap terlihat saat kamera melihat dari atas
-    const tepian = new T.Group(), hampar = (geo, c, y) => { const o = new T.Mesh(geo, flatM(c)); o.position.y = FLOOR + y; o.receiveShadow = true; tepian.add(o); return o; };
+    const angin = [], nyala = [], tepian = new T.Group(), hampar = (geo, c, y) => { const o = new T.Mesh(geo, flatM(c)); o.position.y = FLOOR + y; o.receiveShadow = true; tepian.add(o); return o; };
     const pita = (z, tebal, ampl, lebar = 15) => { const p = new T.Shape(); p.moveTo(-lebar, z); for (let k = 0; k <= 60; k++) { const x = -lebar + k * lebar / 30; p.lineTo(x, z + Math.sin(x * 1.5) * ampl + Math.sin(x * .6 + 1) * ampl); } p.lineTo(lebar, z + tebal); p.lineTo(-lebar, z + tebal); return new T.ShapeGeometry(p, 1).rotateX(-Math.PI / 2); };
     if (t.langit === 'langitPantai') { hampar(pita(3.42, .3, .1), '#ffffff', .012); hampar(pita(3.7, .5, .1), '#b6e0e8', .014); hampar(pita(4.1, 12, .12), '#80c0d2', .016); tepian.children.forEach((o, k) => { o.userData.ombak = k; }); }
-    if (t.langit === 'langitMalam') for (const [x, z, k, c] of [[-1.15, -3.25, .72, '#f7c066'], [.95, -3.05, .6, '#f6dba1'], [2.75, -3.7, .95, '#f4a761'], [-3.3, -3.9, .9, '#f2d492'], [-.1, -4.7, .85, '#f7c066'], [1.7, -5.4, .8, '#f6dba1'], [-2.0, -5.7, .8, '#f4a761']]) { const o = lampion(mat, k, c); o.position.set(x, FLOOR, z); tepian.add(o); }
+    if (t.langit === 'langitMalam') for (const [x, z, k, c] of [[-1.15, -3.25, .72, '#f7c066'], [.95, -3.05, .6, '#f6dba1'], [2.75, -3.7, .95, '#f4a761'], [-3.3, -3.9, .9, '#f2d492'], [-.1, -4.7, .85, '#f7c066'], [1.7, -5.4, .8, '#f6dba1'], [-2.0, -5.7, .8, '#f4a761']]) { const o = lampion(mat, k, c); o.position.set(x, FLOOR, z); tepian.add(o); nyala.push(o); }
     if (t.langit === 'langitSawah') {
       const c = ['#94be81', '#669660', '#a7cb8f', '#558756']; for (let k = 0; k < 9; k++) hampar(pita(3.3 + k * .62, .64, .05), c[k % 4], .012 + k * .002);
-      const n = 150, padi = new T.InstancedMesh(weld([0, 1, 2, 3, 4].map(i => dye(ball(1, 5, 6).scale(.03, .24, .018).translate(0, .22, 0).rotateX(.32).rotateY(i * 1.26), (x, y) => (y > .3 ? '#eacf83' : '#528451')))), mat.liat, n), m4 = new T.Matrix4(); for (let k = 0; k < n; k++) { const b = k % 5, x = -6.6 + Math.floor(k / 5) * .455 + (b % 2) * .2; m4.makeScale(1, .9 + (k * .37 % 1) * .4, 1).setPosition(x, FLOOR + .02, -3.55 - b * .62); padi.setMatrixAt(k, m4); } padi.castShadow = true; tepian.add(padi);
+      const n = 50, helai = weld([0, 1, 2, 3, 4].map(i => dye(ball(1, 5, 6).scale(.03, .24, .018).translate(0, .22, 0).rotateX(.32).rotateY(i * 1.26), (x, y) => (y > .3 ? '#eacf83' : '#528451')))), m4 = new T.Matrix4(); // tiga petak padi, condongnya bergantian seperti kena angin
+      for (let j = 0; j < 3; j++) { const padi = new T.InstancedMesh(helai, mat.liat, n); for (let i = 0; i < n; i++) { const k = i * 3 + j, b = k % 5, x = -6.6 + Math.floor(k / 5) * .455 + (b % 2) * .2; m4.makeScale(1, .9 + (k * .37 % 1) * .4, 1).setPosition(x, 0, -3.55 - b * .62); padi.setMatrixAt(i, m4); } padi.castShadow = true; padi.frustumCulled = padi.matrixAutoUpdate = false; padi.userData.angin = j; tepian.add(padi); angin.push(padi); }
     }
-    return { root: g, lamp, roof, tepian };
+    const hias = BK.world.gerak(mat, t); tepian.add(hias.root); return { root: g, lamp, halo, roof, tepian, hias, angin, nyala, untai };
   }
   function bottle(mat) { // botol kecap untuk mengundi
     const b = new T.Mesh(weld(put(dye(lathe([[0, -.42], [.1, -.42], [.112, -.39], [.112, -.331], [.1135, -.33], [.1135, -.301], [.1135, -.3], [.1135, -.091], [.1135, -.09], [.1135, -.061], [.112, -.06], [.112, -.02], [.1, .06], [.045, .17], [.04, .3], [.05, .3], [.05, .335], [.032, .34], [0, .34]], 26), (x, y) => (y > .295 ? '#ae593a' : y > -.33 && y < -.06 ? (y >= -.3 && y <= -.0905 ? MADU : '#ae593a') : '#2d1208')), [0, .112, 0], [Math.PI / 2, 0, 0])), mat.gloss);
@@ -276,7 +240,7 @@
     return { map, load, punggung, geo, mat: std({ map, roughness: .52, envMapIntensity: .55 }), DECK };
   }
 
-  BK.world = { FLOOR, TAU, T, SUASANA, lukis: n => TEX[n](), ground, props, cat, hut, bottle, barang, cards, put, dye, weld, rbox, ball, ring, tube, pill, lathe, mix, paint, std, // person ada di tokoh.js
+  BK.world = { FLOOR, TAU, T, SUASANA, lukis: n => TEX[n](), ground, meja, lampion, hut, bottle, barang, cards, put, dye, weld, rbox, ball, ring, tube, pill, lathe, mix, paint, std, PUTIH, MADU, DAUN, INK, // props dan cat ada di hiasan.js, person di tokoh.js
     mats() { const glow = TEX.glow(); return { glow, liat: std({ vertexColors: true, roughness: .62, envMapIntensity: .8 }), // satu bahan untuk hampir semuanya
       gloss: std({ vertexColors: true, roughness: .18, envMapIntensity: 1.5 }) }; } };
 })(self);

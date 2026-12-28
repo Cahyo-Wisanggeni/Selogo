@@ -42,12 +42,12 @@
     let ref = null, code = null, un = null, doc = null, F = null, chain = Promise.resolve(), moved = 0, batas = 0, heard;
     const maju = s => { batas = BOT.batas(F, s, batas, performance.now()); F = s; moved = performance.now(); }; // permainan melangkah: batas waktunya ikut
     const me = token.slice(0, 12), LOOKS = Array.from({ length: B.LOOKS }, (_, k) => k);
-    const mentah = d => Object.entries(d?.players || {}).filter(([, p]) => p && !p.left).sort((a, b) => a[1].at - b[1].at).slice(0, 4).map(([id, p]) => ({ id, name: String(p.name || 'Pemain').slice(0, 14), on: true, look: p.look, ...(p.bot ? { bot: true } : {}) }));
+    const mentah = d => Object.entries(d?.players || {}).filter(([, p]) => p && !p.left).sort((a, b) => a[1].at - b[1].at).slice(0, B.MAKS).map(([id, p]) => ({ id, name: String(p.name || 'Pemain').slice(0, 14), on: true, look: p.look, ...(p.bot ? { bot: true } : {}) }));
     const rapikan = ps => { const used = []; for (const p of [...ps.filter(p => !p.bot), ...ps.filter(p => p.bot)]) { if (!LOOKS.includes(p.look) || used.includes(p.look)) { p.look = LOOKS.find(k => !used.includes(k)); if (p.bot) p.name = BOT.NAMA[p.look]; } used.push(p.look); } return ps; }; // avatar unik: orang didahulukan, lalu yang masuk lebih dulu
     const alive = d => rapikan(mentah(d));
     const emit = () => {
       const ps = alive(doc), i = F ? F.players.findIndex(p => p.id === me) : -1; for (const p of ps) p.main = !!F && F.players.some(q => q.id === p.id);
-      onRoom({ code, status: !F ? 'lobby' : i < 0 ? 'wait' : 'play', mode: doc.mode === 31 ? 31 : 41, sessions: Math.min(20, Math.max(1, doc.sessions | 0)), level: tingkat(), skill: B.susun(doc.skill), timer: B.TIMER.includes(doc.timer) ? doc.timer : 0, sisa: F && batas ? Math.max(0, batas - performance.now()) : 0, note: doc.note || '', me, host: orang()[0]?.id, players: ps, since: performance.now() - moved, got: performance.now(), gone: [], game: i < 0 ? null : B.view(F, i) }); bot();
+      onRoom({ code, status: !F ? 'lobby' : i < 0 ? 'wait' : 'play', mode: doc.mode === 31 ? 31 : 41, sessions: Math.min(20, Math.max(1, doc.sessions | 0)), level: tingkat(), skill: B.susun(doc.skill), timer: B.TIMER.includes(doc.timer) ? doc.timer : 0, sisa: F && batas ? Math.max(0, batas - performance.now()) : 0, note: doc.note || '', me, host: orang()[0]?.id, players: ps, since: performance.now() - moved, got: performance.now(), gone: [], game: F ? B.view(F, i) : null }); bot();
     };
     const orang = () => alive(doc).filter(p => !p.bot), tingkat = () => ([1, 2, 3].includes(doc.level) ? doc.level : 2);
     // Tidak ada server di sini, jadi langkah bot dijalankan perangkat host. Kalau host menghilang, pemain berikutnya mengambil alih beberapa detik kemudian.
@@ -92,7 +92,7 @@
       const d = s.data(), ps = alive(d), mine = ps.some(p => p.id === me);
       if (!mine) {
         if (!name) throw { gone: true };
-        const b1 = ps.length >= 4 && ps.filter(p => p.bot).pop(); if (ps.length >= 4 && !b1) throw { say: 'Ruang sudah penuh, maksimal 4 pemain.' }; // teman selalu didahulukan: satu bot mengalah
+        const penuh = ps.length >= B.MAKS, b1 = penuh && d.status !== 'play' && ps.filter(p => p.bot).pop(); if (penuh && !b1) throw { say: `Ruang sudah penuh, maksimal ${B.MAKS} pemain.` }; // teman selalu didahulukan: satu bot mengalah, asal tidak sedang bermain
         await write(() => r.update({ players: { ...(b1 ? { [b1.id]: { left: true } } : {}), [me]: { name, look, at: Date.now(), left: false } } }));
       }
       ref = r; code = c; listen();
@@ -109,7 +109,7 @@
       set: async p => { if (isHost()) await write(() => ref.update(p)); },
       bot: async buang => {
         if (!isHost() || F) return; const ps = alive(doc); if (buang) return ps.some(p => p.bot && p.id === buang) && write(() => ref.update({ players: { [buang]: { left: true } } }));
-        if (ps.length >= 4) return; const kosong = LOOKS.filter(k => !ps.some(p => p.look === k)), beda = kosong.filter(k => !ps.some(p => p.name.toLowerCase() === BOT.NAMA[k].toLowerCase())), look = (beda.length ? beda : kosong)[Math.random() * (beda.length || kosong.length) | 0];
+        if (ps.length >= B.MAKS) return; const kosong = LOOKS.filter(k => !ps.some(p => p.look === k)), beda = kosong.filter(k => !ps.some(p => p.name.toLowerCase() === BOT.NAMA[k].toLowerCase())), look = (beda.length ? beda : kosong)[Math.random() * (beda.length || kosong.length) | 0];
         await write(() => ref.update({ players: { ['bot' + Math.random().toString(36).slice(2, 10)]: { name: BOT.NAMA[look], look, bot: true, at: Date.now(), left: false } } }));
       },
       start: async () => {
@@ -120,7 +120,7 @@
       },
       act: async a => {
         if (a.t === 'next' && !isHost()) return;
-        const s = B.apply(F, { ...a, p: F.players.findIndex(p => p.id === me) });
+        const s = B.apply(F, a.t === 'next' ? { t: 'next', baru: alive(doc).filter(p => !F.players.some(q => q.id === p.id)) } : { ...a, p: F.players.findIndex(p => p.id === me) }); // penonton ikut mulai sesi berikutnya
         if (s) { maju(s); emit(); push(); }
       },
       look: k => write(() => ref.update({ players: { [me]: { look: k } } })), poke: id => signal({ poke: id }), sapa: s => signal({ sapa: s }),
