@@ -77,6 +77,7 @@
     // latar polos di belakang avatar yang sedang dipilih, warnanya ikut avatarnya
     const latar = new T.Mesh(new T.CircleGeometry(1, 56), new T.MeshBasicMaterial({ fog: false, toneMapped: false })), warna = new T.Color('#c0c6ff'); latar.userData.k = 0; latar.visible = false; world.add(latar);
     const barang = W.barang(mat); world.add(...barang);
+    const dadu = [0, 1, 2].map(() => { const m = W.dadu(mat); m.visible = false; pile.add(m); return m; }); let mataDadu = ''; const BESAR = 1.5;
     const trofi = W.piala(mat); trofi.userData.seat = null; world.add(trofi);
     const jar = W.bottle(mat); jar.visible = false; world.add(jar);
     const bits = (() => { const n = 130, m = new T.InstancedMesh(new T.PlaneGeometry(.075, .05), new T.MeshStandardMaterial({ side: T.DoubleSide, roughness: .5 }), n), c = new T.Color(); const warnai = () => { for (let i = 0; i < n; i++) m.setColorAt(i, c.set(['#f8c451', '#ffffff', rasa.pokok, '#f5e3b8', rasa.tepi][i % 5])); m.instanceColor.needsUpdate = true; }; warnai(); m.count = n; m.visible = false; m.frustumCulled = false; world.add(m); return { m, t: -1, at: v3(), warnai }; })();
@@ -198,7 +199,7 @@
       sync(isi) {
         const { stock: n, open, top: c, fans, turn, me, hot } = meja = isi;
         heapTo('stock', n); heapTo('open', open, c); for (const f of folks) if (f.on) { const x = fans.find(q => q.seat === f.seat); if (x) setFan(f, x.n, x.faces); }
-        api.turn(turn, me); api.hot(hot || {}); api.piala(isi.piala ?? null, me);
+        api.turn(turn, me); api.hot(hot || {}); api.piala(isi.piala ?? null, me); if (String(isi.dadu || '') !== mataDadu) api.dadu(isi.dadu || null);
       },
       turn(seat, me) {
         const on = seat != null && seat >= 0, to = on ? phi(seat) : beam.rotation.y, from = beam.rotation.y, z0 = beam.position.z, z1 = on ? ulur(seat) : z0, d = near(from, to), o0 = glow.material.opacity, o1 = on ? 1 : 0;
@@ -208,6 +209,19 @@
       piala(seat, me) {
         const u = trofi.userData; if (u.seat === seat && u.me === me) return; const baru = u.seat !== seat; u.seat = seat; u.me = me; trofi.visible = seat != null; if (seat == null) return;
         const a = phi(seat), x = ulur(seat) * Math.sin(a) < 0 ? -.4 : .4, z = .86; trofi.position.set(Math.cos(a) * x + Math.sin(a) * z, 0, Math.cos(a) * z - Math.sin(a) * x + ulur(seat)); trofi.rotation.y = V.az; if (baru) tween(520, k => trofi.scale.setScalar(Math.max(.001, k)), EASE.back); else trofi.scale.setScalar(1);
+      },
+      // Dadu menggelinding dari arah pemainnya dan berhenti di sisi jauh meja. Tanpa kursi: langsung diletakkan. null: disimpan.
+      async dadu(m, seat) {
+        mataDadu = String(m || ''); if (!m) { if (dadu[0].visible) await tween(160, k => dadu.forEach(d => d.scale.setScalar(Math.max(.001, (1 - k) * BESAR)))); if (!mataDadu) dadu.forEach(d => { d.visible = false; }); return; }
+        const n = m.length, z = -.56 - (panjang ? .12 : 0), akhir = m.map((x, i) => ({ p: v3((i - (n - 1) / 2) * .27, .068 * BESAR, z + (i % 2) * .05), q: euler(0, .5 - i * .85, 0).multiply(W.SISI[x]) })); pile.updateWorldMatrix(true, false);
+        dadu.forEach((d, i) => { d.visible = i < n; d.scale.setScalar(BESAR); }); if (seat === undefined) { akhir.forEach((a, i) => { dadu[i].position.copy(a.p); dadu[i].quaternion.copy(a.q); }); return stir(300); }
+        const dari = pile.worldToLocal(tepi(seat, .86, .5)), putar = m.map((_, i) => ({ s: v3(1, .3 + i * .4, i - 1).normalize(), a: 13 + i * 2.6 })), q = new T.Quaternion(); oyen.aksi('lihat', jam);
+        await tween(1000, k => akhir.forEach((a, i) => { const t = clamp(k * (1 + i * .06), 0, 1), s = 1 - (1 - t) ** 2.4, d = dadu[i]; d.position.lerpVectors(dari, a.p, s); d.position.y = a.p.y + Math.abs(Math.cos(t * Math.PI * 2.5)) * (1 - t) ** 1.5 * .55; d.quaternion.copy(q.setFromAxisAngle(putar[i].s, -(1 - s) * putar[i].a)).multiply(a.q); stir(60); }), x => x);
+      },
+      // Kartu tertutup berpindah bersamaan: [dari, ke, jumlah]. Tempatnya nomor kursi, 'stock', 'open', atau kotak DOM untuk tanganku.
+      async kirim(list) {
+        const tempat = (x, i, n) => { const f = typeof x === 'number' && at(x); if (typeof x === 'string') return topPose(x); if (!f) { const r = x?.width ? x : null, p = r ? fromRect(new DOMRect(r.x + r.width / 2 - 28 + (i - (n - 1) / 2) * 34, r.y + 8, 56, 80)) : { p: tepi(x, .95, .3), q: DOWN.clone(), s: FAN }; return { ...p, q: p.q.clone().multiply(HALF) }; } return slotWorld(f, clamp(1 + i, 0, 3), 4); };
+        const all = []; for (const [a, b, n] of list) for (let i = 0; i < n; i++) { const m = flyer('back', tempat(a, i, n)); all.push(nap(i * 90).then(() => fly(m, tempat(b, i, n), 620, .42)).then(() => world.remove(m))); } await Promise.all(all); focus = null; stir(300);
       },
       kaget() { oyen.aksi('kaget', jam); stir(1700); }, // skill dipakai: si oyen melompat
       hot({ stock: a, open: b }) { rings.stock.userData.on = !!a; rings.open.userData.on = !!b; stir(200); },

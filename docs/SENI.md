@@ -35,6 +35,8 @@ Warna antarmukanya ada di `:root[data-latar]` (`web/style.css`), warna dunia, ca
 | Huruf | Titan One untuk judul dan angka besar, Fredoka untuk teks. Semuanya putih dengan outline gelap, termasuk ikon. Tebalnya mengikuti ukuran huruf (`--tebal`), warnanya mengikuti latar (`--tepi`) dan cokelat di atas kuning. Angka dan logo di kartu ikut beroutline |
 | Gerak | Tangan karet yang bisa melar, kartu terasa berbobot, semua kembali diam. Efek besar hanya untuk skill dan kemenangan. Pemenang duduk tenang, hanya kepalanya yang menoleh ke kanan dan ke kiri |
 
+**Kartu skill dadu.** Bidang 120 x 164, sinar dan warna dasarnya mengikuti latar lewat variabel CSS. Bingkai emas untuk kartu kuat, krem untuk yang ringan. Satu lambang per kartu dengan outline cokelat tua, tanpa emoji. Resepnya di `web/jurus.js`; efeknya ditulis sekali saja di `dadu.js`.
+
 **Avatar.** Delapan tokoh memakai rangka dan gerakan yang sama. Resepnya di `web/tokoh.js`: rambut, kepala, dan badan ditulis sebagai gabungan bola, telur, dan batang yang dilebur halus, lalu dijadikan permukaan. Nama dan warna latarnya di `web/art.js`, jumlahnya di `engine.js` (`LOOKS`). Wajah kecilnya (`wajah-*.webp`) dipotret dari model 3D dengan `alat/wajah.js`, jadi harus dibuat ulang kalau modelnya berubah. Di layar pilih avatar, latarnya polos mengikuti warna tokohnya.
 
 **Anggaran.** Sekitar 60 sampai 150 panggilan gambar dan 70 sampai 200 ribu segitiga per bingkai, termasuk bayangan. Kualitas turun sendiri kalau perangkat kewalahan: resolusi, lalu bayangan, lalu pindah ke meja 2D. Persiapan 3D dan pembentukan avatar dicicil supaya halaman tidak pernah membeku lebih dari sekitar sepertiga detik di HP lambat.

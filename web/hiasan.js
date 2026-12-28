@@ -100,6 +100,14 @@ taruh(caping().map(g => put(g, [0, .0, 0], [.1, 0, .05])), .98, -2.95, .4);
     o.castShadow = true; o.visible = false; return o;
   }
 
+  /* ---------- dadu ---------- */
+  const TITIK = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]] };
+  const HADAP = { 1: [0, 0, 0], 6: [PI, 0, 0], 2: [PI / 2, 0, 0], 5: [-PI / 2, 0, 0], 3: [0, 0, -PI / 2], 4: [0, 0, PI / 2] }, SISI = Object.fromEntries(Object.entries(HADAP).map(([n, r]) => [n, new T.Quaternion().setFromEuler(new T.Euler(...r)).invert()])); // memutar sisi n ke atas
+  let bentukDadu = null; function dadu(mat) {
+    bentukDadu ||= weld(dye(rbox(.136, .136, .136, .03, 3), '#fffaf0'), ...Object.entries(TITIK).flatMap(([n, P]) => P.map(([x, z]) => dye(put(put(ball(n === '1' ? .021 : .0145, 12, 8), [x * .034, .0665, z * .034], [0, 0, 0], [1, .28, 1]), [0, 0, 0], HADAP[n]), n === '1' ? '#d8474a' : '#2c1a13'))));
+    const m = new T.Mesh(bentukDadu, mat.gloss); m.castShadow = m.receiveShadow = true; return m;
+  }
+
   /* ---------- yang bergerak ----------
      jauh = kamera rendah (beranda, ruang tunggu, pemenang) sehingga langit terlihat. Selain itu yang tampak hanya lantai di seberang meja. */
   const SEBERANG = -2.7; // jalur di antara tikar dan tepi lantai
@@ -169,5 +177,5 @@ taruh(caping().map(g => put(g, [0, .0, 0], [.1, 0, .05])), .98, -2.95, .4);
       } };
   }
 
-  Object.assign(W, { props, cat, piala, gerak });
+  Object.assign(W, { props, cat, piala, gerak, dadu, SISI });
 })(self);

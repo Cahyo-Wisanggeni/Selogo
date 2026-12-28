@@ -47,7 +47,7 @@
     const alive = d => rapikan(mentah(d));
     const emit = () => {
       const ps = alive(doc), i = F ? F.players.findIndex(p => p.id === me) : -1; for (const p of ps) p.main = !!F && F.players.some(q => q.id === p.id);
-      onRoom({ code, status: !F ? 'lobby' : i < 0 ? 'wait' : 'play', mode: doc.mode === 31 ? 31 : 41, sessions: Math.min(20, Math.max(1, doc.sessions | 0)), level: tingkat(), skill: B.susun(doc.skill), timer: B.TIMER.includes(doc.timer) ? doc.timer : 0, sisa: F && batas ? Math.max(0, batas - performance.now()) : 0, note: doc.note || '', me, host: orang()[0]?.id, players: ps, since: performance.now() - moved, got: performance.now(), gone: [], game: F ? B.view(F, i) : null }); bot();
+      onRoom({ code, status: !F ? 'lobby' : i < 0 ? 'wait' : 'play', mode: doc.mode === 31 ? 31 : 41, sessions: Math.min(20, Math.max(1, doc.sessions | 0)), level: tingkat(), skill: B.susun(doc.skill), timer: B.TIMER.includes(doc.timer) ? doc.timer : 0, dadu: B.DADU.DADU.includes(doc.dadu) ? doc.dadu : 0, sisa: F && batas ? Math.max(0, batas - performance.now()) : 0, note: doc.note || '', me, host: orang()[0]?.id, players: ps, since: performance.now() - moved, got: performance.now(), gone: [], game: F ? B.view(F, i) : null }); bot();
     };
     const orang = () => alive(doc).filter(p => !p.bot), tingkat = () => ([1, 2, 3].includes(doc.level) ? doc.level : 2);
     // Tidak ada server di sini, jadi langkah bot dijalankan perangkat host. Kalau host menghilang, pemain berikutnya mengambil alih beberapa detik kemudian.
@@ -56,7 +56,7 @@
       const a = F && F.actor >= 0 && F.players[F.actor]; if (!a || !(a.bot || batas)) { clearTimeout(botT); botV = ''; return; }
       const kunci = F.gid + F.v; if (botV === kunci) return; botV = kunci; clearTimeout(botT); const urut = Math.max(0, orang().findIndex(p => p.id === me));
       botT = setTimeout(() => {
-        if (!F || F.gid + F.v !== kunci) return; const x = a.bot && BOT.langkah(B.view(F, F.actor), F.actor, a.bot), s = (x && B.apply(F, { ...x, p: F.actor })) || B.pass(F); if (!s) return;
+        if (!F || F.gid + F.v !== kunci) return; const x = a.bot && BOT.langkah(B.view(F, F.actor), F.actor, a.bot), s = (x && B.apply(F, { ...x, p: F.actor })) || B.pass(F, !a.bot); if (!s) return;
         delete s.players[F.actor].skip; maju(s); emit(); push();
       }, a.bot ? BOT.jeda(F) + urut * 7000 : Math.max(150, batas - performance.now()) + 900 + (a.id === me ? 0 : 1500 + urut * 3000)); // waktunya habis: perangkatnya sendiri yang melewati, yang lain berjaga
     }
@@ -101,7 +101,7 @@
       async create(name, look) {
         let c, s;
         do { c = Array.from({ length: 4 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random() * 24 | 0]).join(''); s = await db.doc('rooms/' + c).get().catch(fail); } while (s.exists);
-        const at = Date.now(); await write(() => db.doc('rooms/' + c).set({ at, status: 'lobby', mode: 41, sessions: 1, level: 2, skill: B.SKILL, timer: 0, game: '', note: '', players: { [me]: { name, look, at, left: false } } }));
+        const at = Date.now(); await write(() => db.doc('rooms/' + c).set({ at, status: 'lobby', mode: 41, sessions: 1, level: 2, skill: B.SKILL, timer: 0, dadu: 0, game: '', note: '', players: { [me]: { name, look, at, left: false } } }));
         ref = db.doc('rooms/' + c); code = c; listen();
         db.collection('rooms').where('at', '<', Date.now() - 2 * 864e5).limit(10).get().then(q => q.docs.forEach(d => db.doc('rooms/' + d.id).delete().catch(() => {})), () => {}); // ruang lama
       },
@@ -115,7 +115,7 @@
       start: async () => {
         const ps = alive(doc), at = B.seats(ps.length);
         if (!isHost() || ps.length < 2) return;
-        F = null; maju(B.create({ skill: B.susun(doc.skill), timer: doc.timer, mode: doc.mode, sessions: doc.sessions, players: ps.map((p, i) => ({ id: p.id, name: p.name, seat: at[i], look: p.look, ...(p.bot ? { bot: tingkat() } : {}) })) }));
+        F = null; maju(B.create({ skill: B.susun(doc.skill), timer: doc.timer, dadu: doc.dadu, mode: doc.mode, sessions: doc.sessions, players: ps.map((p, i) => ({ id: p.id, name: p.name, seat: at[i], look: p.look, ...(p.bot ? { bot: tingkat() } : {}) })) }));
         emit(); push();
       },
       act: async a => {

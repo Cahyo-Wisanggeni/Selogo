@@ -43,11 +43,19 @@ Lalu ada tiga kartu yang bikin ribut.
 
 Kalau tumpukan tertutup habis duluan, skor tertinggi yang menang. Sudah bosan 41? Ganti ke **Maks 31**: kejar pas 31, dan yang kelewatan langsung melorot ke bawah.
 
+## Mode Dadu
+
+<p><img src="docs/dadu.webp" width="100%" alt="Dua dadu di meja Pantai berjumlah 3, cocok dengan kartu aktif Tukar Pilih"></p>
+
+Host boleh menyalakan 2 atau 3 dadu. Tiap game, 4 dari 30 kartu skill diacak jadi kartu aktif dan diberi angka. Dadu dilempar di awal giliranmu. Kalau jumlahnya cocok, pilih **Pakai** atau **Abaikan**, lalu ambil dan buang kartu seperti biasa. Bawaannya mati, jadi SELOGO klasik tidak berubah.
+
+<p><img src="docs/jurus.webp" width="100%" alt="Tiga puluh kartu skill: 15 kartu kuat berbingkai emas dan 15 kartu ringan berbingkai krem"></p>
+
 ## Tiga cara main
 
 <p><img src="docs/layar.webp" width="100%" alt="Tiga layar HP: ruang online dengan kode dan QR, permainan lawan tiga bot, dan mode satu layar yang meminta HP diserahkan ke pemain berikutnya"></p>
 
-**Online.** Sampai enam orang, masuk lewat tautan, kode, atau QR. Telat datang? Masuk saja, kamu menonton dulu lalu ikut main di ronde berikutnya selama kursinya masih ada. Sinyal putus sebentar tidak masalah, kursimu tetap disimpan. Host yang menentukan aturannya: target, jumlah sesi, skill mana yang jalan, dan timer giliran 10 sampai 30 detik. Kalau waktumu habis, satu kartu tertutup diambil dan langsung dibuang untukmu.
+**Online.** Sampai enam orang, masuk lewat tautan, kode, atau QR. Telat datang? Masuk saja, kamu menonton dulu lalu ikut main di ronde berikutnya selama kursinya masih ada. Sinyal putus sebentar tidak masalah, kursimu tetap disimpan. Host yang menentukan aturannya: target, jumlah sesi, skill mana yang jalan, dadu, dan timer giliran 10 sampai 30 detik. Kalau waktumu habis, satu kartu tertutup diambil dan langsung dibuang untukmu.
 
 **Lawan bot.** Satu sampai lima bot. Ada Santai, Biasa, dan Jago. Yang Jago mengingat semua kartu buangan dan menang sekitar 7 dari 10 permainan melawan Biasa.
 

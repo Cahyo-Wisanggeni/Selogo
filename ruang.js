@@ -23,7 +23,7 @@
   function addBot(r) { const look = wajahBot(r); r.players.push({ token: '', id: acak(0xffffffff).toString(16).padStart(8, '0'), name: BOT.NAMA[look], look, bot: true, lost: 0, last: {} }); }
   function geser(r, k) { const b = !r.game && r.players.find(q => q.bot && q.look === k); if (b) { b.look = wajahBot(r, k); b.name = BOT.NAMA[b.look]; } } // avatar yang dimau orang: botnya yang ganti
   const orang = q => !q.bot;
-  function create(c, who) { const r = { code: c, players: [], mode: 41, sessions: 1, level: 2, skill: B.SKILL, timer: 0, game: null, note: '', rev: 0, at: Date.now(), moved: 0 }; add(r, who); return r; }
+  function create(c, who) { const r = { code: c, players: [], mode: 41, sessions: 1, level: 2, skill: B.SKILL, timer: 0, dadu: 0, game: null, note: '', rev: 0, at: Date.now(), moved: 0 }; add(r, who); return r; }
   const host = (r, on) => r.players.find(q => orang(q) && on(q)) || r.players.find(orang);
   const turnOf = r => (r.game && r.game.actor >= 0 ? r.players.find(x => x.id === r.game.players[r.game.actor].id) : undefined);
   function langkah(r, n) { r.batas = BOT.batas(r.game, n, r.batas, Date.now()); r.game = n; r.moved = Date.now(); } // setiap perubahan permainan lewat sini, supaya batas waktunya ikut
@@ -33,7 +33,7 @@
   function view(r, p, on) {
     const i = r.game ? r.game.players.findIndex(q => q.id === p.id) : -1; // datang di tengah permainan: menonton tanpa melihat kartu siapa pun, dan ikut main di ronde berikutnya
     return {
-      code: r.code, status: !r.game ? 'lobby' : i < 0 ? 'wait' : 'play', mode: r.mode, sessions: r.sessions, level: r.level || 2, skill: B.susun(r.skill), timer: r.timer || 0, sisa: r.game && r.batas ? Math.max(0, r.batas - Date.now()) : 0, note: r.note, rev: r.rev,
+      code: r.code, status: !r.game ? 'lobby' : i < 0 ? 'wait' : 'play', mode: r.mode, sessions: r.sessions, level: r.level || 2, skill: B.susun(r.skill), timer: r.timer || 0, dadu: r.dadu || 0, sisa: r.game && r.batas ? Math.max(0, r.batas - Date.now()) : 0, note: r.note, rev: r.rev,
       me: p.id, host: host(r, on)?.id, players: r.players.map(q => ({ id: q.id, name: q.name, on: on(q), look: q.look, main: playing(r, q), ...(q.bot ? { bot: true } : {}) })),
       since: r.game ? Date.now() - r.moved : 0, gone: r.game ? r.players.filter(q => !on(q)).map(q => [q.id, Date.now() - q.lost]) : [],
       game: r.game ? B.view(r.game, i) : null,
@@ -51,13 +51,14 @@
       geser(r, b.look); add(r, b);
     },
     sync() {},
-    set({ mode, sessions, level, skill, timer }, r, p, on) {
+    set({ mode, sessions, level, skill, timer, dadu }, r, p, on) {
       if (p !== host(r, on) || r.game) return;
       if (mode === 41 || mode === 31) r.mode = mode;
       if (Number.isInteger(sessions) && sessions >= 1 && sessions <= 20) r.sessions = sessions;
       if (level === 1 || level === 2 || level === 3) r.level = level;
       if (typeof skill === 'string') r.skill = B.susun(skill);
       if (B.TIMER.includes(timer)) r.timer = timer;
+      if (B.DADU.DADU.includes(dadu)) r.dadu = dadu;
     },
     bot({ buang }, r, p, on) { // host menambah satu bot, atau mengeluarkan bot tertentu
       if (p !== host(r, on) || r.game) return;
@@ -82,7 +83,7 @@
       if (ready.length < 2) throw new Oops('Butuh minimal 2 pemain yang tersambung.');
       r.players = ready; r.note = '';
       const at = B.seats(ready.length);
-      r.game = null; langkah(r, B.create({ skill: r.skill, timer: r.timer || 0, mode: r.mode, sessions: r.sessions, players: ready.map((q, i) => ({ id: q.id, name: q.name, seat: at[i], look: q.look, ...(q.bot ? { bot: r.level || 2 } : {}) })) }));
+      r.game = null; langkah(r, B.create({ skill: r.skill, timer: r.timer || 0, dadu: r.dadu || 0, mode: r.mode, sessions: r.sessions, players: ready.map((q, i) => ({ id: q.id, name: q.name, seat: at[i], look: q.look, ...(q.bot ? { bot: r.level || 2 } : {}) })) }));
     },
     act({ a, v }, r, p, on) {
       if (!r.game || !a || typeof a !== 'object' || v !== r.game.v) return; // langkah ganda atau basi diabaikan
@@ -115,7 +116,7 @@
     if (n) langkah(r, n); else r.moved = Date.now(); return !!n;
   }
   // Melewati satu giliran: ambil kartu tertutup lalu buang kartu itu. Orang yang masih tersambung tidak ditandai pernah hilang, ia hanya kehabisan waktu.
-  function chase(r, on) { const i = r.game.actor, q = turnOf(r), n = B.pass(r.game); if (n) { if (r.game.timer && q && on(q)) delete n.players[i].skip; langkah(r, n); } else r.moved = Date.now(); return !!n; }
+  function chase(r, on) { const i = r.game.actor, q = turnOf(r), habis = !!(r.game.timer && q && on(q)), n = B.pass(r.game, habis); if (n) { if (habis) delete n.players[i].skip; langkah(r, n); } else r.moved = Date.now(); return !!n; }
 
   const api = { IDLE, SEPI, Oops, code, okToken, create, view, ops, otomatis, jalan };
   if (node) module.exports = api; else root.SelogoRuang = api;

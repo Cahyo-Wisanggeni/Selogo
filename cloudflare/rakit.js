@@ -11,7 +11,7 @@ Object.entries(isi).forEach(([nama, f], i) => {
 });
 // Alamat video dikunci ke commit terakhir yang mengubahnya, jadi video baru langsung tampil dan yang lama tidak tersangkut di cache.
 let video = 'main'; try { video = execFileSync('git', ['log', '-1', '--format=%H', '--', 'docs/demo.mp4'], { cwd: A, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim() || video; } catch { /* tanpa git: pakai cabang utama */ }
-const mesin = ['engine.js', 'bot.js', 'ruang.js'].map(f => fs.readFileSync(path.join(A, f), 'utf8')).join('\n'); // semuanya memasang diri di globalThis
+const mesin = ['dadu.js', 'engine.js', 'bot.js', 'ruang.js'].map(f => fs.readFileSync(path.join(A, f), 'utf8')).join('\n'); // semuanya memasang diri di globalThis
 fs.writeFileSync(path.join(D, 'isi.js'), `${impor}\n${mesin}\nexport const ruang = globalThis.SelogoRuang, VERSI = ${JSON.stringify(version())}, VIDEO = ${JSON.stringify(video)}, BERKAS = {\n${daftar}};\n`);
 fs.copyFileSync(path.join(__dirname, 'worker.js'), path.join(D, 'worker.js'));
 console.log(`Siap dipasang: ${Object.keys(isi).length} berkas, ${Math.round(total / 1024)} KB, versi ${version()}`);

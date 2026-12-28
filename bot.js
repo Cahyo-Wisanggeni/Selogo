@@ -1,7 +1,7 @@
 // Otak bot SELOGO. Dari apa yang boleh dilihat kursinya (hasil `view` di engine.js) menjadi satu langkah, jadi bot tidak bisa mengintip.
 // Dipakai bersama oleh browser, server.js, dan cloudflare/worker.js.
 (function (root) {
-  const node = typeof module !== 'undefined' && module.exports, B = node ? require('./engine.js') : root.Selogo;
+  const node = typeof module !== 'undefined' && module.exports, B = node ? require('./engine.js') : root.Selogo, D = B.DADU;
   const NAMA = ['Nadin', 'Kirana', 'Bagas', 'Luna', 'Raka', 'Dito', 'Kiki', 'Tama']; // urutannya sama dengan FOLK di art.js
   const TINGKAT = ['Santai', 'Biasa', 'Jago'];
   const DEK = B.SUITS.flatMap(s => B.RANKS.map(r => r + s)), KODE = Object.fromEntries(DEK.map(c => [c, [B.SUITS.indexOf(B.suit(c)), B.value(c)]]));
@@ -29,15 +29,50 @@
   function ingat(v) {
     let buangan = []; const pegang = v.players.map(() => []);
     for (const e of v.log) {
-      if (e.k === 'spin' || e.k === 'lead') { buangan = []; pegang.forEach(p => { p.length = 0; }); } else if (e.k === 'drop' || e.k === 'ace') { buangan.push(e.c); pegang[e.p] = pegang[e.p].filter(c => c !== e.c); } else if (e.k === 'take') { buangan = buangan.filter(c => c !== e.c); pegang[e.p].push(e.c); }
+      if (e.k === 'spin' || e.k === 'lead') { buangan = []; pegang.forEach(p => { p.length = 0; }); } else if (e.k === 'pindah') { for (const [a, b] of e.a) for (const p of [a, b]) if (p >= 0) pegang[p] = []; } else if (e.k === 'drop' || e.k === 'ace' || e.k === 'taruh') { buangan.push(e.c); pegang[e.p] = pegang[e.p].filter(c => c !== e.c); } else if (e.k === 'take') { buangan = buangan.filter(c => c !== e.c); pegang[e.p].push(e.c); }
     }
     return { buangan, pegang };
+  }
+
+  /* ---------- kartu skill dadu ---------- */
+  const SELALU = 'kebal pantul tangkis kuncidiri mainlagi lewati bungkam gembok bongkar wajibtertutup intipsemua intipsatu intipdua intiptumpukan intipskor intiplogo duapilih lemparulang kocoktangan adutukar pungut'.split(' '); // tidak pernah merugikan pemakainya
+  function dadu(v, aku, tingkat, acak, sisa, siapa) {
+    const { mode, phase } = v, H = v.hands[aku], x = v.ctx, santai = tingkat <= 1, T = harga(H, mode), atas = v.open[v.open.length - 1];
+    const rata = (n, f) => { let t = 0; for (let i = 0; i < n; i++) t += f(); return t / n; }, comot = (n, hindar = []) => { const o = []; while (o.length < n && o.length < sisa.length - hindar.length) { const c = sisa[Math.floor(acak() * sisa.length)]; if (!o.includes(c) && !hindar.includes(c)) o.push(c); } return o; };
+    const terbaik = (list, f) => list.map(c => [c, f(c) + (santai ? acak() * 9 : acak() * .01)]).sort((a, b) => b[1] - a[1])[0];
+    const isi = c => { let t = 0; for (const y of sisa) t += harga([...tanpa(H, c), y], mode); return t / (sisa.length || 1); }; // rata-rata nilai kalau c diganti kartu yang belum terlihat
+    const untung = k => {
+      if (SELALU.includes(k)) return true; if (k === 'tiru') return untung(v.dadu.terakhir); if (k === 'balikarah') return acak() < .5;
+      if (k === 'tukarpilih' || k === 'tukartumpukan') return terbaik(H, isi)[1] > T;
+      if (k === 'tukarterbuka') return Math.max(...H.map(c => harga([...tanpa(H, c), atas], mode))) > T;
+      if (k === 'geser' || k === 'tukaracak') return H.reduce((t, c) => t + isi(c), 0) / H.length > T;
+      if (k === 'tukardua') { const [c] = terbaik(H, c => harga(tanpa(H, c), mode)), h = tanpa(H, c), [d] = terbaik(h, e => harga(tanpa(h, e), mode)), s = tanpa(h, d); return rata(40, () => harga([...s, ...comot(2)], mode)) > T; }
+      if (k === 'gantitangan') return rata(40, () => harga(comot(4), mode)) > T;
+      return false;
+    };
+    if (phase === 'dadu') return { t: (santai && acak() < .2) || !untung(x.id) ? 'abaikan' : 'pakai' };
+    if (phase === 'dlihat') return { t: 'lanjut' };
+    const boleh = D.pilihan({ ...v, dadu: v.dadu }, aku);
+    if (x.wajib) { // buang 2 dari 6: cari pasangan yang menyisakan tangan terbaik
+      const h = H.filter(c => !x.kartu.includes(c)); return { t: 'kartu', c: terbaik(boleh, c => (x.kartu.length ? harga(tanpa(h, c), mode) : Math.max(...boleh.filter(e => e !== c).map(e => harga(tanpa(tanpa(h, c), e), mode)))))[0] };
+    }
+    if (x.butuh === '+') return { t: 'kartu', c: terbaik(boleh, c => harga(tanpa([...H, x.t], c), mode))[0] };
+    if (x.butuh === 'K') {
+      const h = H.filter(c => !x.kartu.includes(c));
+      return { t: 'kartu', c: terbaik(boleh, c => (x.id === 'kuncidiri' ? -harga(tanpa(h, c), mode) : x.id === 'tukarterbuka' ? harga([...tanpa(h, c), atas], mode) : harga(tanpa(h, c), mode)))[0] };
+    }
+    if (x.butuh === 'T') return { t: 'terbuka', c: terbaik(v.open.filter(B.takeable), c => harga([...H, c], mode))[0] };
+    if (x.butuh === 'L') return { t: 'lawan', to: siapa(x.lawan) };
+    const L = v.hands[x.lawan[0]], bisa = L.map((_, i) => i).filter(i => !(x.kunci || []).includes(i)); // B: kartu tertutup lawan. Yang sudah diketahui dipilih hanya kalau memang bagus
+    if (x.id === 'tukarpilih') { const h = tanpa(H, x.kartu[0]), biasa = isi(x.kartu[0]), t = bisa.filter(i => L[i] && harga([...h, L[i]], mode) > biasa); if (t.length) return { t: 'buta', i: terbaik(t, i => harga([...h, L[i]], mode))[0] }; }
+    const gelap = bisa.filter(i => !L[i]), P = gelap.length ? gelap : bisa; return { t: 'buta', i: P[Math.floor(acak() * P.length)] };
   }
 
   // Satu langkah untuk pemain `aku`. tingkat: 1 santai, 2 biasa, 3 jago. acak: pengganti Math.random untuk uji.
   function langkah(v, aku, tingkat = 2, acak = Math.random) {
     const { mode, phase } = v, H = v.hands[aku], n = v.players.length, atas = v.open[v.open.length - 1], jago = tingkat >= 3, santai = tingkat <= 1;
-    const tahu = jago ? ingat(v) : { buangan: atas ? [atas] : [], pegang: v.players.map(() => []) }, sisa = DEK.filter(c => !H.includes(c) && !tahu.buangan.includes(c) && !tahu.pegang.some(p => p.includes(c)));
+    const tahu = jago ? ingat(v) : { buangan: atas ? [atas] : [], pegang: v.players.map(() => []) }, lihat = new Set(v.dadu ? v.hands.flat() : []), sisa = DEK.filter(c => !H.includes(c) && !tahu.buangan.includes(c) && !tahu.pegang.some(p => p.includes(c)) && !lihat.has(c)); // lihat: kartu lawan yang sah diketahui lewat intipan
+    const kena = (k, p) => (v.dadu ? v.dadu.efek.find(e => e.k === k && e.p === p) : undefined), gembok = kena('gembok', aku)?.c, lepas = H.filter(c => c !== gembok);
     const giliran = Math.floor(v.stock.length / n); // sisa giliranku; makin dekat akhir, skor sekarang makin penting daripada peluang
     // Skor 41 hanya bisa dari As ditambah tiga kartu bernilai 10 yang selogo. Bot jago memperkirakan berapa kartu lagi sampai lengkap,
     // dengan menghitung kartu kunci yang masih mungkin muncul.
@@ -67,26 +102,31 @@
     const contoh = sisa.length > 26 ? sisa.filter((_, i) => i % 2 === v.v % 2) : sisa; // separuh saja sudah cukup teliti
     const rata = h => contoh.reduce((t, c) => t + lima([...h, c]), 0) / (contoh.length || 1), ganti = () => (jago ? rata(H) : harapan(H, sisa, mode)); // perkiraan hasil kalau mengambil dari tumpukan tertutup
     const pilih = (list, f) => { let b = null, m = -1e9; for (const x of list) { const t = f(x); if (t > m) { m = t; b = x; } } return [b, m]; };
-    const siapa = () => { // lawan yang ditunjuk: bot jago mengincar yang kelihatan paling dekat menang
-      const lawan = v.players.map((_, i) => i).filter(i => i !== aku); if (!jago) return lawan[Math.floor(acak() * lawan.length)];
+    const siapa = (hindar = []) => { // lawan yang ditunjuk: bot jago mengincar yang kelihatan paling dekat menang
+      let lawan = v.players.map((_, i) => i).filter(i => i !== aku && !hindar.includes(i) && !kena('kebal', i)); if (v.dadu && !santai) { const aman = lawan.filter(i => !kena('pantul', i) && !kena('tangkis', i)); if (aman.length) lawan = aman; } if (!jago) return lawan[Math.floor(acak() * lawan.length)];
       return pilih(lawan, i => { const k = tahu.pegang[i], s = B.score(k).total; return s + v.results.filter(r => r.ranks[i] === 1).length * 4 + acak() * 6; })[0];
     };
 
+    if (v.dadu && D.FASE.includes(phase)) return dadu(v, aku, tingkat, acak, sisa, siapa);
+
     if (phase === 'draw') {
-      if (!B.takeable(atas)) return { t: 'stock' };
+      if (v.dadu && !santai) { // baru saja mengintip tumpukan: kartu teratasnya diketahui
+        const L = v.log, i = L.findLastIndex(e => e.k === 'dadu'), l = L.slice(i + 1).find(e => e.k === 'kabar' && e.lihat.tumpukan)?.lihat.tumpukan; if (l && !L.slice(i + 1).some(e => e.k === 'pindah') && B.takeable(atas) && !kena('wajibtertutup', aku)) return { t: harga([...H, atas], mode) > harga([...H, l[0]], mode) ? 'open' : 'stock' };
+      }
+      if (!B.takeable(atas) || kena('wajibtertutup', aku)) return { t: 'stock' };
       const ambil = harga([...H, atas], mode), punya = harga(H, mode); if (ambil >= 90) return { t: 'open' };
       if (santai) return { t: ambil > punya + 5 && acak() < .75 ? 'open' : 'stock' };
       return { t: (jago ? lima([...H, atas]) > ganti() + 1 : ambil > ganti()) ? 'open' : 'stock' };
     }
 
     if (phase === 'discard') {
-      const menang = H.find(c => harga(tanpa(H, c), mode) >= 90); if (menang) return { t: 'discard', c: menang };
-      if (santai) { const urut = [...H].sort((a, b) => harga(tanpa(H, b), mode) - harga(tanpa(H, a), mode)); return { t: 'discard', c: urut[acak() < .4 ? 1 : 0] }; }
-      const isi = (jago ? tahu.buangan : []).filter(B.takeable), berikut = (aku + 1) % n;
-      return { t: 'discard', c: pilih(H, c => {
+      const menang = lepas.find(c => harga(tanpa(H, c), mode) >= 90); if (menang) return { t: 'discard', c: menang };
+      if (santai) { const urut = [...lepas].sort((a, b) => harga(tanpa(H, b), mode) - harga(tanpa(H, a), mode)); return { t: 'discard', c: urut[acak() < .4 && urut.length > 1 ? 1 : 0] }; }
+      const isi = (jago ? tahu.buangan : []).filter(B.takeable), berikut = D.berikut(v, aku);
+      return { t: 'discard', c: pilih(lepas, c => {
         const h = tanpa(H, c), r = B.rank(c); let t = timbang(h);
-        if (r === '2' && B.aktif(v, '2') && v.open.length > 1) t = jago && isi.length ? Math.max(t, ...isi.map(o => lima([...h, o]))) + 1 : t + 5; // boleh memilih kartu dari tumpukan terbuka
-        else if (r === '3' && B.aktif(v, '3')) t = Math.max(t, jago ? rata(h) : harapan(h, sisa, mode)) + 2; // mendapat kartu lawan, atau kartu tertutup kalau tidak cocok
+        if (r === '2' && B.aktif(v, '2', aku) && v.open.length > 1) t = jago && isi.length ? Math.max(t, ...isi.map(o => lima([...h, o]))) + 1 : t + 5; // boleh memilih kartu dari tumpukan terbuka
+        else if (r === '3' && B.aktif(v, '3', aku)) t = Math.max(t, jago ? rata(h) : harapan(h, sisa, mode)) + 2; // mendapat kartu lawan, atau kartu tertutup kalau tidak cocok
         else if (jago && B.takeable(c)) t -= .12 * B.value(c) + (tahu.pegang[berikut].some(x => B.suit(x) === B.suit(c)) ? .35 * B.value(c) : 0); // jangan menyuapi pemain berikutnya
         return t + acak() * .01;
       })[0] };
@@ -97,12 +137,12 @@
       return c && t > (santai ? harga(H, mode) : timbang(H)) ? { t: 'take', c } : { t: 'skip' };
     }
 
-    if (phase === 'ace') { const as = H.filter(B.isAce); return { t: 'drop', c: santai ? as[Math.floor(acak() * as.length)] : pilih(as, c => (jago ? timbang(tanpa(H, c)) : harapan(tanpa(H, c), sisa, mode)))[0] }; }
+    if (phase === 'ace') { const as = lepas.filter(B.isAce); return { t: 'drop', c: santai ? as[Math.floor(acak() * as.length)] : pilih(as, c => (jago ? timbang(tanpa(H, c)) : harapan(tanpa(H, c), sisa, mode)))[0] }; }
     if (phase === 'target') return { t: 'target', to: siapa() };
 
     if (phase === 'pick') {
-      const L = v.hands[v.ctx.to]; if (v.ctx.k !== 'A') return { t: 'pick', i: Math.floor(acak() * L.length) };
-      const [i, t] = pilih(L.map((_, k) => k), k => lima([...H, L[k]]) + (jago ? .3 * (harga(L, mode) - harga(tanpa(L, L[k]), mode)) : 0) + (santai ? acak() * 10 : 0));
+      const L = v.hands[v.ctx.to]; if (v.ctx.k !== 'A') { const P = L.map((_, i) => i).filter(i => !(v.ctx.kunci || []).includes(i)); return { t: 'pick', i: P[Math.floor(acak() * P.length)] }; }
+      const [i, t] = pilih(L.map((_, k) => k).filter(k => !(v.ctx.kunci || []).includes(k)), k => lima([...H, L[k]]) + (jago ? .3 * (harga(L, mode) - harga(tanpa(L, L[k]), mode)) : 0) + (santai ? acak() * 10 : 0));
       return t > ganti() ? { t: 'pick', i } : { t: 'ignore' };
     }
     if (phase === 'peek') {
@@ -113,7 +153,7 @@
   }
 
   // Lama bot "berpikir" di ruang online (ms). Cukup untuk menampilkan langkah sebelumnya di layar semua orang.
-  const TAMPIL = { spin: 6600, lead: 5200, draw: 900, take: 900, two: 1000, drop: 800, ace: 2100, aim: 1100, steal: 2400, ignore: 1600, out: 1500 };
+  const TAMPIL = { spin: 6600, lead: 5200, draw: 900, take: 900, two: 1000, drop: 800, ace: 2100, aim: 1100, steal: 2400, ignore: 1600, out: 1500, dadu: 1500, pakai: 1150, pindah: 750, taruh: 450, lewat: 900, lagi: 700, tangkis: 1100, pantul: 1100, buka: 900, kocok: 600 };
   const tampil = s => s.ev.reduce((t, e) => t + (TAMPIL[e.k] || 0) + (e.k === 'drop' && B.aktif(s, e.c[0]) ? 1100 : 0), 0);
   const jeda = s => tampil(s) + 550 + (s.v * 7919) % 650;
   // Batas waktu giliran. Ambil lalu buang memakai satu jatah; tiap skill, dan buangan sesudahnya, mendapat jatah baru. Lama animasi tidak ikut dihitung.

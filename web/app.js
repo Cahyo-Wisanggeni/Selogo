@@ -37,12 +37,12 @@ const face = (i, mood) => av(i, mood, 'face');
 
 /* ---------- status aplikasi ---------- */
 const TOKEN = mem.get('token') || (() => { const t = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join(''); mem.set('token', t); return t; })();
-const set = { mode: 41, sessions: 1, names: ['Pemain 1', 'Pemain 2'], me: '', tab: 'net', vol: 75, mus: 45, bisu: false, latar: 0, bantu: false, cepat: false, calm: false, flat: false, looks: null, rupa: -1, bots: 3, level: 2, isi: false, skill: B.SKILL, timer: 0, kartu: 0, ...mem.get('set') };
+const set = { mode: 41, sessions: 1, names: ['Pemain 1', 'Pemain 2'], me: '', tab: 'net', vol: 75, mus: 45, bisu: false, latar: 0, bantu: false, cepat: false, calm: false, flat: false, looks: null, rupa: -1, bots: 3, level: 2, isi: false, skill: B.SKILL, timer: 0, dadu: 0, kartu: 0, ...mem.get('set') };
 if (set.versi !== 2) { for (const k of ['calm', 'flat', 'bantu', 'cepat']) set[k] = false; set.versi = 2; } // simpanan lama: mulai dari bawaan yang baru
 if (set.flat && set.sejak && Date.now() - set.sejak > 3 * 864e5) { set.flat = false; delete set.sejak; } // dipindah otomatis karena terasa berat: beberapa hari kemudian meja 3D dicoba lagi
 set.names = Array.from({ length: B.MAKS }, (_, i) => (Array.isArray(set.names) && typeof set.names[i] === 'string' ? set.names[i] : ''));
 if (![1, 2, 3].includes(set.level)) set.level = 2; if (!(Number.isInteger(set.bots) && set.bots >= 1 && set.bots < B.MAKS)) set.bots = 3;
-set.skill = B.susun(set.skill); if (!B.TIMER.includes(set.timer)) set.timer = 0; if (!art.KARTU[set.kartu]) set.kartu = 0;
+set.skill = B.susun(set.skill); if (!B.TIMER.includes(set.timer)) set.timer = 0; if (!B.DADU.DADU.includes(set.dadu)) set.dadu = 0; if (!art.KARTU[set.kartu]) set.kartu = 0;
 const isLook = k => Number.isInteger(k) && k >= 0 && k < B.LOOKS, deck12 = Array.from({ length: B.LOOKS }, (_, k) => k).sort(() => Math.random() - .5);
 const save = () => mem.set('set', set);
 { const g = mem.get('local'); if (g?.players?.some?.(p => p?.look >= B.LOOKS)) { g.players.forEach((p, i) => { p.look = i; }); mem.set('local', g); } } // simpanan dari versi lama yang avatarnya lebih banyak
@@ -54,6 +54,7 @@ let net = null, room = null;
 let G = null;         // tampilan state yang sedang digambar (sudah disensor)
 let V = 0;            // pemain yang duduk di sisi bawah
 let open = false;     // satu perangkat: kartu pemain ini sudah dibuka?
+let banyak = []; // kartu sendiri yang sedang dipilih untuk skill dadu
 let sel = null, busy = false, queue = [], epoch = 0, spin = false, dealing = false;
 let fresh = -1e5, keys = false; // kapan meja terakhir berubah; pemain memakai keyboard?
 let D3 = null, where = 'home';
@@ -94,7 +95,7 @@ function pop(t, ms = 1100) {
 }
 function banner(p, k, title) { // spanduk aksi untuk skill
   const b = $('#stage')?.getBoundingClientRect(); if (!b?.width) return; for (const e of all('.aksi,.pop')) e.remove();
-  const e = document.createElement('div'); e.className = 'aksi'; e.style.top = b.y + b.height * .46 + 'px'; e.innerHTML = `<div>${av(look(p), 'win')}<b>${art.seal(k)}${title}</b></div>`; document.body.append(e);
+  const e = document.createElement('div'); e.className = 'aksi'; e.style.top = b.y + b.height * .46 + 'px'; e.innerHTML = `<div>${av(look(p), 'win')}<b>${B.DADU.KARTU[k] ? art.lambang(k, 60) : art.seal(k)}${title}</b></div>`; document.body.append(e);
   if (!calm()) { e.animate([{ clipPath: 'inset(-60px 100% -60px 0)' }, { clipPath: 'inset(-60px 0 -60px 0)', offset: .16, easing: 'linear' }, { clipPath: 'inset(-60px 0 -60px 0)', offset: .84 }, { clipPath: 'inset(-60px 0 -60px 100%)' }], { duration: 1150, fill: 'forwards', easing: 'cubic-bezier(.2,.8,.3,1)' }); e.firstChild.animate([{ transform: 'translateX(-50vw)' }, { transform: 'translateX(-10px)', offset: .2 }, { transform: 'translateX(14px)', offset: .82 }, { transform: 'translateX(50vw)' }], { duration: 1150, fill: 'forwards', easing: 'ease-out' }); }
   banner.end = performance.now() + 1050; setTimeout(() => e.remove(), 1130);
 }
@@ -104,7 +105,7 @@ const toast = (t, ms = 3200) => { const e = $('#toast'); e.textContent = t; e.hi
 function screen(id) {
   for (const m of ['home', 'lobby', 'game']) $('#' + m).hidden = m !== id;
   if (id !== 'game') { epoch++; queue = []; lock(false); G = null; spin = dealing = false; $('#result').hidden = true; D3?.calmDown(); }
-  where = id; shut(); if ($('#sapa')) tutupSapa(); for (const e of all('.balon,.barang,.tepuk')) e.remove(); if (id === 'game') $('#toast').hidden = true; awake(id !== 'home'); root.classList.toggle('main', id === 'game'); root.classList.remove('putar', 'juara'); document.title = 'SELOGO'; scrollTo(0, 0); mood(); if (id !== 'game') pose(900); fence(id !== 'home');
+  where = id; shut(); if ($('#sapa')) tutupSapa(); for (const e of all('.balon,.barang,.tepuk,.tanda,.kabar')) e.remove(); if (id === 'game') $('#toast').hidden = true; awake(id !== 'home'); root.classList.toggle('main', id === 'game'); root.classList.remove('putar', 'juara'); document.title = 'SELOGO'; scrollTo(0, 0); mood(); if (id !== 'game') pose(900); fence(id !== 'home');
 }
 // Tombol Kembali di HP: menutup jendela dulu, lalu bertanya, supaya tidak ada yang keluar meja tanpa sengaja.
 function fence(on) { try { if (on) { fence.on = true; if (!history.state?.meja) history.pushState({ meja: 1 }, ''); } else if (fence.on) { fence.on = false; if (history.state?.meja) history.back(); } } catch { /* bingkai tidak mengizinkan */ } }
@@ -142,8 +143,8 @@ function sync3() { // samakan isi meja 3D dengan state yang sedang digambar
   if (!deep() || !G) return;
   const end = G.actor < 0, my = mine(), top = G.open[G.open.length - 1];
   D3.people(G.players.map((_, i) => ({ seat: kursi(G, i), look: look(i) })));
-  D3.sync({ stock: G.stock.length, open: G.open.length, top: top || null, fans: G.players.map((_, i) => ({ seat: kursi(G, i), n: G.hands[i].length, faces: end ? G.hands[i] : null })), turn: end || spin ? null : kursi(G, G.actor), me: kursi(G, V), piala: juaraLalu(G), hot: { stock: my && G.phase === 'draw', open: my && G.phase === 'draw' && B.takeable(top) && !G.tut } });
-  D3.aims(my && G.phase === 'target' ? G.players.map((_, i) => i).filter(i => i !== V).map(i => kursi(G, i)) : []);
+  D3.sync({ stock: G.stock.length, open: G.open.length, top: top || null, fans: G.players.map((_, i) => ({ seat: kursi(G, i), n: G.hands[i].length, faces: end ? G.hands[i] : null })), turn: end || spin ? null : kursi(G, G.actor), me: kursi(G, V), piala: juaraLalu(G), hot: { stock: my && G.phase === 'draw', open: my && G.phase === 'draw' && terbuka() }, dadu: !end && !G.drawn && G.dadu?.mata || null });
+  D3.aims(bidikan().map(i => kursi(G, i)));
 }
 // Nama dan tombol DOM mengikuti titik jangkar di dunia 3D. Dipanggil tiap bingkai gambar.
 let sizes = null, seen3 = -1;
@@ -151,16 +152,19 @@ function place() {
   if (!G || where !== 'game' || !deep()) return;
   if (sizes && D3.rev() === seen3) return; seen3 = D3.rev();
   const a = D3.anchors(), st = $('#stage').getBoundingClientRect();
-  if (!sizes) sizes = { seats: all('#stage .seat[data-p]').map(e => ({ e, w: e.offsetWidth, h: e.offsetHeight, k: ['l', 't', 'r'].find(k => e.classList.contains(k)), s: kursi(G, +e.dataset.p) })), piles: ['stock', 'open'].map(k => [k, $(`[data-pile=${k}]`)]), say: $('#stage .say') };
-  for (const { e, w, h, k, s } of sizes.seats) {
+  if (!sizes) sizes = { seats: all('#stage .seat[data-p]').map(e => ({ e, w: e.offsetWidth, h: e.offsetHeight, naik: e.classList.contains('t') ? 0 : ($('.efek', e)?.offsetHeight + 3 || 0), k: ['l', 't', 'r'].find(k => e.classList.contains(k)), s: kursi(G, +e.dataset.p) })), piles: ['stock', 'open'].map(k => [k, $(`[data-pile=${k}]`)]), say: $('#stage .say') };
+  const kotakNama = []; for (const { e, w, h, k, s, naik } of sizes.seats) {
     const p = a.seats[s]; if (!p) continue; const u = (p.head.y - p.top.y) / .42;
-    let x = k === 't' ? p.head.x + u * .36 : p.chest.x - w / 2, y = k === 't' ? p.head.y - h / 2 : p.chest.y + u * (s === 12 || s === 14 ? .02 : .2);
+    let x = k === 't' ? p.head.x + u * .36 : p.chest.x - w / 2, y = k === 't' ? p.head.y - h / 2 : p.chest.y + u * (s === 12 || s === 14 ? .02 : .2) - naik;
     x = Math.min(Math.max(x - st.x, 7), st.width - w - 7); y = Math.min(Math.max(y - st.y, 2), st.height - h - 4);
-    for (const [n, v] of [['--x', x], ['--y', y], ['--hx', p.head.x - st.x - x], ['--hy', p.head.y - st.y - y], ['--hs', u * .95]]) e.style.setProperty(n, v.toFixed(1) + 'px');
+    kotakNama.push([x, y, w, h]); for (const [n, v] of [['--x', x], ['--y', y], ['--hx', p.head.x - st.x - x], ['--hy', p.head.y - st.y - y], ['--hs', u * .95]]) e.style.setProperty(n, v.toFixed(1) + 'px');
   }
   const low = Math.max(...Object.values(a.piles).map(p => p.y + p.h - st.y));
   for (const [k, e] of sizes.piles) { const p = a.piles[k]; if (!e) continue; e.style.setProperty('--ly', (low - p.y - p.h + st.y + 7).toFixed(1) + 'px'); for (const [n, v] of [['--x', p.x - st.x], ['--y', p.y - st.y], ['--pw', p.w], ['--ph', p.h]]) e.style.setProperty(n, v.toFixed(1) + 'px'); }
-  if (sizes.say) { const h = sizes.say.offsetHeight; sizes.say.style.setProperty('--sy', Math.min(low + ($('.tunjuk') ? 48 : 33) + h / 2, st.height - h / 2 - 2).toFixed(1) + 'px'); }
+  if (sizes.say) { // kalimat giliran di bawah tumpukan; kalau menabrak nama atau tanda efek, ia turun
+    const h = sizes.say.offsetHeight, w = sizes.say.offsetWidth, x0 = (st.width - w) / 2; let y = low + ($('.tunjuk') ? 48 : 33); for (const [x, t, l, b] of [...kotakNama].sort((a, b) => a[1] - b[1])) if (h && x < x0 + w && x + l > x0 && t < y + h && t + b > y) y = t + b + 4;
+    sizes.say.style.setProperty('--sy', Math.min(y + h / 2, st.height - h / 2 + 4).toFixed(1) + 'px');
+  }
 }
 
 /* ---------- dunia 3D: dimuat setelah halaman bisa dipakai ---------- */
@@ -202,9 +206,10 @@ const levels = v => seg('Tingkat bot', 'level', BOT.TINGKAT.map((t, i) => [i + 1
 const settings = v => `${seg('Target', 'mode', [[41, 'Pas 41'], [31, 'Maks 31']], v.mode)}
   <div class="opsi"><span>Jumlah sesi</span><div class="step"><button type="button" class="btn alt" data-do="ses" data-v="-1" aria-label="Kurangi sesi">−</button><span>${v.sessions}</span><button type="button" class="btn alt" data-do="ses" data-v="1" aria-label="Tambah sesi">+</button></div></div>
   ${seg('Timer', 'timer', B.TIMER.map(t => [t, t ? t + 's' : 'Mati']), v.timer)}
-  <div class="opsi"><span>Skill</span><div class="seg jurus" role="group" aria-label="Skill yang jalan">${[...B.SKILL].map(k => `<button type="button" data-do="skill" data-v="${k}" aria-pressed="${B.aktif(v, k)}" aria-label="Skill ${JURUS[k]}">${art.seal(k, 26)}${JURUS[k]}</button>`).join('')}</div></div>`;
+  <div class="opsi"><span>Skill</span><div class="seg jurus" role="group" aria-label="Skill yang jalan">${[...B.SKILL].map(k => `<button type="button" data-do="skill" data-v="${k}" aria-pressed="${B.aktif(v, k)}" aria-label="Skill ${JURUS[k]}">${art.seal(k, 26)}${JURUS[k]}</button>`).join('')}</div></div>
+  ${seg('Dadu', 'dadu', [[0, 'Mati'], [2, '2 dadu'], [3, '3 dadu']], v.dadu)}`;
 const JURUS = { 2: '2', 3: '3', A: '2 As' };
-const ringkas = v => `<div class="chips ringkas"><b>${v.mode === 31 ? 'Maks 31' : 'Pas 41'}</b><b>${v.sessions} sesi</b>${v.timer ? `<b>${v.timer} detik</b>` : ''}${[...B.SKILL].filter(k => !B.aktif(v, k)).map(k => `<b>Tanpa skill ${JURUS[k]}</b>`).join('')}</div>`; // aturan pilihan host, untuk yang bukan host
+const ringkas = v => `<div class="chips ringkas"><b>${v.mode === 31 ? 'Maks 31' : 'Pas 41'}</b><b>${v.sessions} sesi</b>${v.timer ? `<b>${v.timer} detik</b>` : ''}${v.dadu ? `<b>${v.dadu} dadu</b>` : ''}${[...B.SKILL].filter(k => !B.aktif(v, k)).map(k => `<b>Tanpa skill ${JURUS[k]}</b>`).join('')}</div>`; // aturan pilihan host, untuk yang bukan host
 function pilihan() { // isi pengaturan di beranda
   $('#set-bot').innerHTML = seg('Jumlah bot', 'jml', [1, 2, 3, 4, 5].map(k => [k, k]), set.bots) + levels(set) + settings(set);
   $('#set-local').innerHTML = (set.isi ? levels(set) : '') + settings(set); $('#isibot').checked = set.isi;
@@ -375,15 +380,17 @@ function below(s, old) { // siapa yang duduk di sisi bawah, dan apakah kartunya 
   if (sendiri(s)) return [orangnya(s), true]; if (s.actor >= 0 && s.players[s.actor].bot) return [V, false]; // bot sedang main: perangkatnya mungkin sudah berpindah tangan
   const p = s.actor >= 0 ? s.actor : V; return [p, p !== V || !old || s.session !== old.session ? !!s.tut : open];
 }
+const tutupLembar = () => { $('.skill')?.remove(); $('#stage .table')?.removeAttribute('inert'); }; // gerakan kartunya jangan tertutup lembar pilihan
 async function turnTo(s, old, side, my, cut) {
   const first = s.ev.find(e => e.k === 'spin'), deal = first || s.ev.find(e => e.k === 'lead'), live = !document.hidden && queue.length < 2, move = live && !calm();
   const less = old && old.players.length !== s.players.length; // ada yang keluar
+  if (old && move && s.v === old.v + 1 && !deal && !less && s.ev.length) tutupLembar();
   if (old && move && s.v === old.v + 1 && !deal && !less) await (deep() ? act3(s.ev, old, s) : animate(s.ev, s)).catch(e => console.warn(e));
   if (cut()) return;
-  if (move && ['two', 'target', 'ace'].includes(s.phase) && s.actor === V) await wait(Math.max(0, (banner.end || 0) - performance.now())); // lembar pilihan muncul setelah spanduk lewat
+  if (move && ['two', 'target', 'ace', ...B.DADU.FASE].includes(s.phase) && s.actor === V) await wait(Math.max(0, (banner.end || 0) - performance.now())); // lembar pilihan muncul setelah spanduk lewat
   if (cut()) return;
   if (deal || !old) kartu(set.kartu, B.susun(s.skill));
-  const seat = old && kursi(old, Math.min(V, old.players.length - 1)), dulu = V; sel = null; G = s; [V, open] = side;
+  const seat = old && kursi(old, Math.min(V, old.players.length - 1)), dulu = V; sel = null; banyak = []; G = s; [V, open] = side;
   if (deal) { D3?.calmDown(); $('#result').hidden = true; root.classList.remove('juara'); }
   if (deal && move && (deep() || first)) {
     if (kind === 'local' && !s.tut && !sendiri(s)) { V = orangnya(s); open = false; }
@@ -412,6 +419,10 @@ function cue(e, s) { // spanduk skill hanya kalau skill-nya benar jalan: buangan
   if (e.k === 'steal') sound.play('steal'); else if (['draw', 'take', 'two', 'ignore'].includes(e.k)) sound.play('draw');
   const act = (k, key, t) => { feel('medium', key); banner(e.p, k, t); if (deep()) D3.kaget(); };
   if (e.k === 'ace' && s.actor < 0) feel('small', 'drop'); else if (e.k === 'ace') act('A', 'ace', '2 As!');
+  if (e.k === 'pakai') { act(e.id, 'skill', B.DADU.KARTU[e.id].nama); if (e.q !== undefined) setTimeout(() => G && tanda(e.q, e.id), 700); }
+  if (e.k === 'pindah') sound.play('steal'); if (e.k === 'taruh') feel('small', 'drop'); if (e.k === 'kabar' && e.r === V && !e.diam) kabar(e.lihat);
+  if (['lewat', 'lagi', 'tangkis', 'pantul', 'buka', 'kocok'].includes(e.k)) { tanda(e.p, { lewat: 'lewati', lagi: 'mainlagi', buka: 'bongkar', kocok: 'kocoktangan' }[e.k] || e.k); sound.play(e.k === 'tangkis' || e.k === 'pantul' ? 'kena' : 'flip'); }
+  if (e.k === 'dadu' && calm()) sound.play('dadu');
   if (e.k === 'drop') { const r = B.rank(e.c); if (r === '2' && s.phase === 'two') act('2', 'skill', 'Skill 2'); else if (r === '3' && s.phase === 'target') act('3', 'skill', 'Skill 3'); else feel('small', 'drop'); }
 }
 /* 3D: pembukaan dan tiap langkah */
@@ -437,10 +448,15 @@ async function act3(ev, old, s) {
   D3.hot({});
   for (const e of ev) {
     cue(e, s);
+    if (e.k === 'dadu') { pindahGiliran(e.p); jejer(e.m); sound.play('dadu'); await D3.dadu(e.m, seat(e.p)); jejer(e.m, true); await rest(320); }
+    if (e.k === 'draw' || e.k === 'take') D3.dadu(null);
+    if (['lewat', 'tangkis', 'pantul', 'buka'].includes(e.k)) await rest(700);
+    if (e.k === 'pakai') await rest(950);
+    if (e.k === 'pindah') { await D3.kirim(e.a.map(([a, b, n]) => [a, b, n].map((x, j) => (j < 2 ? (x < 0 ? (x === -1 ? 'stock' : 'open') : me(x) ? $('#me .hand').getBoundingClientRect() : seat(x)) : x)))); if (e.a.some(x => me(x[0]) || me(x[1]))) land(); }
     if (e.k === 'draw') await pull(e.p, 'stock');
     if (e.k === 'take') await pull(e.p, 'open', { c: e.c, left: s.open.length, next: s.open[s.open.length - 1] });
     if (e.k === 'two') await pull(e.p, 'open', { left: s.open.length, next: s.open[s.open.length - 1] });
-    if (e.k === 'drop' || e.k === 'ace') { const el = me(e.p) && cardEl(e.c); await D3.drop({ seat: seat(e.p), c: e.c, me: !!el, rect: el && gone(el), index: Math.floor(Math.random() * old.hands[e.p].length) }); }
+    if (e.k === 'drop' || e.k === 'ace' || e.k === 'taruh') { const el = me(e.p) && cardEl(e.c); await D3.drop({ seat: seat(e.p), c: e.c, me: me(e.p), rect: el ? gone(el) : me(e.p) && $('#me .hand').getBoundingClientRect(), index: Math.floor(Math.random() * old.hands[e.p].length) }); }
     if (e.k === 'aim' && !me(e.p)) await D3.point({ seat: seat(e.p), to: seat(e.q) });
     if (e.k === 'steal') {
       const lost = me(e.q) && old.hands[V].find(c => !s.hands[V].includes(c)), el = lost && cardEl(lost), c = me(e.p) ? gain(e.p) : lost || null;
@@ -463,11 +479,14 @@ async function roll(to, my) {
 async function animate(ev, s) {
   const cards = p => (p === V ? $('#me .hand') : $('.cards', seatEl(p))), pile = k => $(`[data-pile=${k}]`);
   for (const e of ev) {
-    if (e.k !== 'drop' && e.k !== 'ace') cue(e, s);
+    if (e.k !== 'drop' && e.k !== 'ace' && e.k !== 'taruh') cue(e, s);
+    if (e.k === 'dadu') { pindahGiliran(e.p); jejer(e.m); sound.play('dadu'); await gulir(e.m); jejer(e.m, true); await rest(320); }
+    if (['lewat', 'tangkis', 'pantul', 'buka'].includes(e.k)) await rest(700); if (e.k === 'pakai') await rest(950);
+    if (e.k === 'pindah') await Promise.all(e.a.map(([a, b]) => fly(a < 0 ? pile(a === -1 ? 'stock' : 'open') : cards(a), b < 0 ? pile(b === -1 ? 'stock' : 'open') : cards(b))));
     if (e.k === 'draw' || e.k === 'ignore') await fly(pile('stock'), cards(e.p));
     if (e.k === 'take') await fly(pile('open'), cards(e.p), e.c);
     if (e.k === 'two') await fly(pile('open'), cards(e.p));
-    if (e.k === 'drop' || e.k === 'ace') { const src = e.p === V && $(`#me [data-c="${e.c}"]`), box = src && src.getBoundingClientRect(); if (src) src.style.visibility = 'hidden'; await fly(box || cards(e.p), pile('open'), e.c); cue(e, s); }
+    if (e.k === 'drop' || e.k === 'ace' || e.k === 'taruh') { const src = e.p === V && $(`#me [data-c="${e.c}"]`), box = src && src.getBoundingClientRect(); if (src) src.style.visibility = 'hidden'; await fly(box || cards(e.p), pile('open'), e.c); cue(e, s); }
     if (e.k === 'steal') { await fly(cards(e.q), cards(e.p)); await fly(pile('stock'), cards(e.q)); }
   }
 }
@@ -483,6 +502,8 @@ async function fly(a, b, c) {
 
 /* ---------- meja ---------- */
 const nm = p => esc(G.players[p]?.name), cap = p => (G.players[p]?.bot ? ico('i-bot') : ''), tropi = p => (juaraLalu(G) === kursi(G, p) ? ico('i-skor').replace('<svg', '<svg data-tropi') : ''); // cap: tanda bot di depan nama
+const bidikan = () => (mine() && (G.phase === 'target' || (G.phase === 'dpilih' && G.ctx.butuh === 'L')) ? (G.dadu ? B.DADU.sasaran(G, V) : G.players.map((_, i) => i).filter(i => i !== V)).filter(i => !(G.ctx?.lawan || []).includes(i)) : []); // lawan yang boleh ditunjuk sekarang
+const terbuka = () => B.takeable(G.open[G.open.length - 1]) && !G.tut && !B.DADU.tertutup(G, V);
 const mine = () => !!G && G.actor === V && open && !spin && !dealing && (kind === 'local' || room.game.players[V]?.id === room.me);
 const bad = t => G.mode === 31 && t > 31;
 const online = p => kind !== 'net' || room.players.find(q => q.id === G.players[p].id)?.on !== false;
@@ -495,15 +516,16 @@ function draw() {
   const f = document.activeElement?.dataset?.f; drawn = folk();
   const at = {}, n6 = G.players.length > 4; G.players.forEach((p, i) => { at[n6 ? kursi(G, i) : (p.seat - G.players[V].seat + 4) % 4] = i; });
   $('#meta').innerHTML = G.tut ? `<b>Latihan</b><b>${Math.min(6, step())} dari 6</b>` : `<b>Target ${G.mode}</b>${G.sessions > 1 ? `<b>Sesi ${G.session}/${G.sessions}</b>` : ''}`;
-  const top = G.open[G.open.length - 1], my = mine(), sheet = my ? skill() : '', canOpen = my && G.phase === 'draw' && B.takeable(top) && !G.tut, canStock = my && G.phase === 'draw';
+  const top = G.open[G.open.length - 1], my = mine(), sheet = my ? skill() : '', canOpen = my && G.phase === 'draw' && terbuka(), canStock = my && G.phase === 'draw';
   $('#game').classList.toggle('awal', spin || dealing);
-  const aim = my && G.phase === 'target', thin = G.actor >= 0 && !spin && G.stock.length <= 2 * G.players.length;
-  const seat = (k, i) => i === undefined ? '' : `<div class="seat ${k} ${G.actor === i && !spin ? 'on' : ''} ${online(i) ? '' : 'off'}" data-p="${i}">${!aim && bisaSapa() ? `<button class="hit" data-do="sapa" data-v="${i}" tabindex="-1" aria-label="Lempar ke ${nm(i)}"></button>` : ''}${aim ? `<button class="hit" data-do="target" data-v="${i}" tabindex="-1" aria-hidden="true"></button>` : ''}<div class="id">${G.players[i].bot ? `<span class="robot">${face(look(i), rautP(i))}</span>` : face(look(i), rautP(i))}${aim ? `<button class="nm tunjuk" data-do="target" data-v="${i}" data-f="t${i}" aria-label="Tunjuk ${nm(i)}"><span class="kata">Tunjuk </span>${nm(i)}</button>` : `<span class="nm">${tropi(i)}${cap(i)}${nm(i)}</span>`}</div><div class="cards" role="img" aria-label="${G.hands[i].length} kartu">${G.hands[i].map(() => card('')).join('')}</div></div>`;
+  const incar = bidikan(), thin = G.actor >= 0 && !spin && G.stock.length <= 2 * G.players.length;
+  const seat = (k, i) => i === undefined ? '' : `<div class="seat ${k} ${G.actor === i && !spin ? 'on' : ''} ${online(i) ? '' : 'off'}" data-p="${i}">${!incar.length && bisaSapa() ? `<button class="hit" data-do="sapa" data-v="${i}" tabindex="-1" aria-label="Lempar ke ${nm(i)}"></button>` : ''}${incar.includes(i) ? `<button class="hit" data-do="target" data-v="${i}" tabindex="-1" aria-hidden="true"></button>` : ''}<div class="id">${G.players[i].bot ? `<span class="robot">${face(look(i), rautP(i))}</span>` : face(look(i), rautP(i))}${incar.includes(i) ? `<button class="nm tunjuk" data-do="target" data-v="${i}" data-f="t${i}" aria-label="Tunjuk ${nm(i)}"><span class="kata">Tunjuk </span>${nm(i)}</button>` : `<span class="nm">${tropi(i)}${cap(i)}${nm(i)}</span>`}${efekHtml(i)}</div><div class="cards" role="img" aria-label="${G.hands[i].length} kartu">${G.hands[i].map(() => card('')).join('')}</div></div>`;
   const was = $('.skill .papan'), stay = was?.dataset.k === G.gid + G.v ? was.scrollTop : -1; // lembar yang sama: jangan masuk ulang atau meloncat ke atas
   $('#stage').innerHTML = `<div class="table ${n6 ? 'panjang' : ''}" ${sheet ? 'inert' : ''}><div class="top-wood"></div>${n6 ? seat('l dekat', at[11]) + seat('l jauh', at[12]) + seat('t', at[13]) + seat('r jauh', at[14]) + seat('r dekat', at[15]) + seat('r', at[16]) : seat('l', at[1]) + seat('t', at[2]) + seat('r', at[3])}
     <div class="piles"><button class="pile ${canStock ? 'go' : ''}" ${G.stock.length > 1 ? 'data-n' : ''} data-do="stock" data-f="stock" data-pile="stock" ${canStock ? '' : 'disabled'} aria-label="Tumpukan tertutup, sisa ${G.stock.length}">${G.stock.length ? card('') : '<span class="hole"></span>'}<span class="${thin ? 'sisa' : ''}">${G.stock.length}</span></button>
     <button class="pile ${canOpen ? 'go' : ''} ${canStock && top && !canOpen ? 'no' : ''}" ${G.open.length > 1 ? 'data-n' : ''} data-do="open" data-f="open" data-pile="open" ${canOpen ? '' : 'disabled'} aria-label="Tumpukan terbuka, ${top ? 'teratas ' + say(top) : 'kosong'}">${top ? card(top) : '<span class="hole"></span>'}</button></div>
-    ${G.tut && my && !sheet ? `<div class="say guru">${av(look(2))}<span>${tip()}</span></div>` : `<p class="say ${my && ['draw', 'discard', 'target'].includes(G.phase) ? 'aku' : ''}">${prompt()}${prompt() ? JAM() : ''}</p>`}</div>${sheet}`;
+    ${G.tut && my && !sheet ? `<div class="say guru">${av(look(2))}<span>${tip()}</span></div>` : `<p class="say ${my && (['draw', 'discard'].includes(G.phase) || incar.length) ? 'aku' : ''}">${prompt()}${prompt() ? JAM() : ''}</p>`}${dadu2()}</div>${sheet}`;
+  jejer();
   if (stay >= 0 && sheet) { const p = $('.skill .papan'); p.classList.add('tetap'); p.scrollTop = stay; }
   $('#me').innerHTML = hand(); waitBar(); jarum();
   { const t = $('#stage .say').textContent.trim() || $('.skill h2')?.textContent || ''; if (t !== $('#kabar').textContent) $('#kabar').textContent = t; } // untuk pembaca layar
@@ -522,7 +544,7 @@ function prompt() { // satu kalimat pendek: giliran siapa, atau apa yang harus d
   if (spin) return G.session > 1 || G.tut ? '' : 'Mengundi pemain pertama';
   if (dealing || G.actor < 0) return '';
   if (kind === 'local' && !open && !G.players[G.actor].bot) return `Serahkan ke ${nm(V)}`;
-  if (mine()) return { draw: 'Ambil 1 kartu', discard: 'Buang 1 kartu', target: 'Tunjuk lawan' }[G.phase] || '';
+  if (mine()) return { draw: 'Ambil 1 kartu', discard: 'Buang 1 kartu', target: 'Tunjuk lawan', dpilih: G.ctx?.butuh === 'L' ? 'Tunjuk lawan' : '' }[G.phase] || '';
   return `Giliran ${nm(G.actor)}`;
 }
 
@@ -530,26 +552,27 @@ const ord = c => 'SHCD'.indexOf(B.suit(c)) * 20 - B.value(c) - B.RANKS.indexOf(B
 const jadi = (t, best) => `<em class="jadi ${t === G.mode ? 'pas' : bad(t) ? 'lewat' : best ? 'best' : ''}">${t === G.mode ? 'pas' : 'jadi'} ${num(t)}</em>`; // bantuan hitung: skor kalau pilihan ini diambil
 function hand() {
   const H = G.hands[V], on = G.actor === V && !spin && !dealing, arc = (i, n) => `--d:${(i - (n - 1) / 2).toFixed(1)}`;
-  const id = extra => `<div class="${on ? 'on' : ''}" data-p="${V}"><div class="id">${bisaSapa() ? `<button class="diriku" data-do="sapa" data-f="sapa" aria-label="Reaksi">${face(look(V), rautP(V))}${ico('i-omong')}</button>` : face(look(V))}<span class="nm">${tropi(V)}${nm(V)}</span>${extra}</div></div>`;
+  const id = extra => `<div class="${on ? 'on' : ''}" data-p="${V}"><div class="id">${bisaSapa() ? `<button class="diriku" data-do="sapa" data-f="sapa" aria-label="Reaksi">${face(look(V), rautP(V))}${ico('i-omong')}</button>` : face(look(V))}<span class="nm">${tropi(V)}${nm(V)}</span>${extra}${efekHtml(V)}</div></div>`;
   const shut = kind === 'local' && !open;
   if (shut || spin || !B.isCard(H[0])) {
     return `${id(nonton() ? '<span class="sc nonton">Menonton</span>' : '')}<div class="hand">${spin && deep() ? '' : H.map((_, i) => `<span class="slot" style="${arc(i, H.length)}">${card('')}</span>`).join('')}</div><div class="bar">${kind === 'local' && !spin && !dealing && G.actor >= 0 && !G.players[G.actor].bot ? `<button class="btn big" data-do="reveal" data-f="reveal">Buka kartu ${nm(V)}</button>` : nonton() ? '<span class="tunggu" id="tunggu"></span>' : ''}</div>`;
   }
   const baru = new Set(dealing ? [] : G.fresh[V]);
   const cards = [...H].sort((a, b) => baru.has(a) - baru.has(b) || ord(a) - ord(b)), n = cards.length;
-  const my = mine(), drop = my && G.phase === 'discard', keep = drop && sel ? H.filter(c => c !== sel) : H, sc = B.score(keep), help = drop && set.bantu && !G.tut, top = help && B.best(H, G.mode), must = G.tut && drop && want(H), pas = keep.length < 5 && sc.total === G.mode;
+  const my = mine(), drop = my && G.phase === 'discard', keep = drop && sel ? H.filter(c => c !== sel) : H, sc = B.score(keep), help = drop && set.bantu && !G.tut, top = help && B.best(H, G.mode), must = G.tut && drop && want(H), macet = c => B.DADU.tergembok(G, V, c), cap2 = c => (macet(c) ? `<i class="cap">${art.lambang('gembok', 30)}</i>` : B.DADU.terkunci(G, V, c) ? `<i class="cap">${art.lambang('kuncidiri', 30)}</i>` : ''), pas = keep.length < 5 && sc.total === G.mode;
   const chip = dealing ? '' : `<span class="sc ${bad(sc.total) ? 'bad' : pas ? 'pas' : ''}" style="--p:${Math.min(1, Math.max(0, sc.total / G.mode)).toFixed(3)}">Skor ${num(sc.total)}${ico(sc.suit)}</span>`;
   const slots = cards.map((c, i) => {
     const t = help ? B.score(H.filter(x => x !== c)).total : 0, plus = B.suit(c) === sc.suit, em = !set.bantu || dealing || G.tut ? '' : help ? jadi(t, c === top.c) : `<em class="${plus ? '' : 'neg'}">${plus ? '+' : '−'}${B.value(c)}</em>`;
-    const cls = `slot ${c === sel && drop ? 'sel' : ''} ${baru.has(c) ? 'fresh' : ''} ${must && c !== must ? 'redup' : ''}`, st = `style="${arc(i, n)}"`;
-    return drop ? `<button class="${cls}" ${st} data-do="pick" data-v="${c}" data-f="${c}" aria-pressed="${c === sel}" aria-label="${say(c)}" ${must && c !== must ? 'disabled' : ''}>${card(c)}${em}</button>` : `<span class="${cls}" ${st}>${card(c)}${em}</span>`;
+    const cls = `slot ${c === sel && drop ? 'sel' : ''} ${baru.has(c) ? 'fresh' : ''} ${(must && c !== must) || (drop && macet(c)) ? 'redup' : ''}`, st = `style="${arc(i, n)}"`;
+    return drop ? `<button class="${cls}" ${st} data-do="pick" data-v="${c}" data-f="${c}" aria-pressed="${c === sel}" aria-label="${say(c)}" ${(must && c !== must) || macet(c) ? 'disabled' : ''}>${card(c)}${cap2(c)}${em}</button>` : `<span class="${cls}" ${st}>${card(c)}${cap2(c)}${em}</span>`;
   }).join('');
   let bar = '';
   if (drop) bar = sel ? `<button class="btn big" data-do="drop" data-f="drop">Buang ${say(sel)}</button>` : '';
   else if (my && G.phase === 'draw') {
-    const c = G.open[G.open.length - 1], ok = B.takeable(c) && !G.tut;
+    const c = G.open[G.open.length - 1], ok = terbuka();
     bar = `<button class="btn" data-do="stock" data-f="b-stock">${mini('back')}Tertutup</button>${ok ? `<button class="btn kedua" data-do="open" data-f="b-open">${mini(c)}${say(c)}${set.bantu ? `<small>jadi ${num(B.gain(H, c, G.mode))}</small>` : ''}</button>` : ''}`;
-  } else if (my && G.phase === 'target') bar = G.ctx.k === '3' && !G.tut ? '<button class="btn alt" data-do="skip" data-f="skip">Lewati</button>' : '';
+  } else if (my && G.phase === 'dpilih' && G.ctx.butuh === 'L') bar = '<button class="btn alt" data-do="abaikan" data-f="skip">Abaikan</button>';
+  else if (my && G.phase === 'target') bar = G.ctx.k === '3' && !G.tut ? '<button class="btn alt" data-do="skip" data-f="skip">Lewati</button>' : '';
   else if (kind === 'net' && G.actor >= 0 && !my && !dealing) bar = '<span class="tunggu" id="tunggu"></span>';
   return `${id(chip)}<div class="hand">${slots}</div><div class="bar">${bar}</div>`;
 }
@@ -558,14 +581,52 @@ function hand() {
 const worth = c => B.merit(B.gain(G.hands[V], c, G.mode), G.mode), tops = cs => { const m = Math.max(...cs.map(worth)); return m > B.merit(B.score(G.hands[V]).total, G.mode) ? m : null; }; // nilai terbaik, hanya kalau memang memperbaiki skor
 const slot = (c, v, top) => `<button class="slot ${sel === v ? 'sel' : ''}" data-do="pick" data-v="${v}" data-f="k${v}" aria-label="${say(c)}">${card(c)}${set.bantu && !G.tut && G.phase !== 'ace' ? jadi(B.gain(G.hands[V], c, G.mode), worth(c) === top) : ''}</button>`;
 function skill() {
-  const guru = G.tut ? `<div class="guru">${av(look(2))}<span>${tip()}</span></div>` : '', box = (k, t, h, wide) => `<div class="skill"><div class="papan ${wide ? 'lebar' : ''}" data-k="${G.gid + G.v}" role="dialog" aria-label="${t}"><h2>${art.seal(k, 46)}${t}${JAM()}</h2>${guru}${h}</div></div>`, ph = G.phase, to = G.ctx?.to, k = G.ctx?.k;
+  const guru = G.tut ? `<div class="guru">${av(look(2))}<span>${tip()}</span></div>` : '', box = (k, t, h, wide) => `<div class="skill"><div class="papan ${wide ? 'lebar' : ''}" data-k="${G.gid + G.v}" role="dialog" aria-label="${t}"><h2>${B.DADU.KARTU[k] ? art.lambang(k, 50) : art.seal(k, 46)}${t}${JAM()}</h2>${guru}${h}</div></div>`, ph = G.phase, to = G.ctx?.to, k = G.ctx?.k;
   const acts = (aksi, teks, mati, lain = '') => `<div class="acts"><button class="btn" data-do="${aksi}" ${mati ? 'disabled' : ''}>${teks}</button>${lain}</div>`, abaikan = `<button class="btn alt" data-do="ignore" ${G.tut ? 'disabled' : ''}>Abaikan</button>`;
+  if (B.DADU.FASE.includes(ph)) return lembarDadu(box, acts);
   if (ph === 'two') { const list = G.open.filter(B.takeable).sort((a, b) => (set.bantu ? worth(b) - worth(a) : 0) || ord(a) - ord(b)), top = tops(list); return box('2', 'Ambil 1 kartu', `<div class="pickrow">${list.map(c => slot(c, c, top)).join('')}</div>${acts('take', 'Ambil', !sel, '<button class="btn alt" data-do="skip">Lewati</button>')}`, list.length > 5); }
-  if (ph === 'ace') return box('A', 'Buang 1 As', `<div class="pickrow">${G.hands[V].filter(B.isAce).map(c => slot(c, c)).join('')}</div>${acts('acedrop', 'Buang', !sel)}`);
-  if (ph === 'pick' && k === 'A') return box('A', `Kartu ${nm(to)}`, `<div class="pickrow">${G.hands[to].map((c, i) => slot(c, i, tops(G.hands[to]))).join('')}</div>${acts('accept', 'Ambil', sel == null, abaikan)}`);
-  if (ph === 'pick') return box('3', `Kartu ${nm(to)}`, `<div class="pickrow">${G.hands[to].map((_, i) => `<button class="slot" data-do="blind" data-v="${i}" data-f="b${i}" aria-label="Kartu ke-${i + 1}">${card('')}</button>`).join('')}</div>`);
+  if (ph === 'ace') return box('A', 'Buang 1 As', `<div class="pickrow">${G.hands[V].filter(c => B.isAce(c) && !B.DADU.tergembok(G, V, c)).map(c => slot(c, c)).join('')}</div>${acts('acedrop', 'Buang', !sel)}`);
+  if (ph === 'pick' && k === 'A') return box('A', `Kartu ${nm(to)}`, `<div class="pickrow">${G.hands[to].map((c, i) => (G.ctx.kunci?.includes(i) ? `<span class="slot redup">${card(c)}<i class="cap">${art.lambang('kuncidiri', 30)}</i></span>` : slot(c, i, tops(G.hands[to])))).join('')}</div>${acts('accept', 'Ambil', sel == null, abaikan)}`);
+  if (ph === 'pick') return box('3', `Kartu ${nm(to)}`, `<div class="pickrow">${G.hands[to].map((_, i) => `<button class="slot" data-do="blind" data-v="${i}" data-f="b${i}" ${G.ctx.kunci?.includes(i) ? 'disabled' : ''} aria-label="Kartu ke-${i + 1}">${card(G.hands[to][i])}</button>`).join('')}</div>`);
   if (ph === 'peek') return box(k, say(G.ctx.c), `<div class="balik slot">${card(G.ctx.c)}${set.bantu && !G.tut ? jadi(B.gain(G.hands[V], G.ctx.c, G.mode), worth(G.ctx.c) === tops([G.ctx.c])) : ''}</div>${acts('accept', 'Ambil', false, abaikan)}`);
   return '';
+}
+
+/* ---------- Mode Dadu: kartu aktif di pinggir meja, lembar pilihan, tanda efek, dadu ---------- */
+const incarKini = () => bidikan().length > 0, perlu = () => ({ tukardua: 2, duapilih: 2 }[G.ctx?.id] || 1) - (G.ctx?.kartu?.length || 0); // berapa kartu sendiri yang masih harus dipilih
+function jejer(mata = G?.dadu?.mata, cocok = !spin && !!mata) { // empat kartu aktif dengan angkanya, dan jumlah dadu terakhir
+  const e = $('#jejer'), d = G?.dadu; e.hidden = !d; $('#game').classList.toggle('berdadu', !!d); if (!d) return; const j = mata?.reduce((a, b) => a + b, 0), kini = cocok && G.actor >= 0 && !(G.drawn && mata === d.mata);
+  const h = `<b class="jumlah ${kini ? 'ada' : ''}">${kini ? j : ico('i-dadu')}</b>${d.aktif.map(a => `<button data-do="jurus" data-v="${a.k}" class="${B.DADU.KARTU[a.k].kuat ? 'kuat' : ''} ${kini && a.j === j ? 'kena' : ''}" aria-label="${a.j}: ${B.DADU.KARTU[a.k].nama}">${art.jurus(a.k, false)}<b>${a.j}</b></button>`).join('')}${d.arah < 0 ? `<i class="arah" aria-label="Arah berbalik">${art.lambang('balikarah', 34)}</i>` : ''}`;
+  const kunci = d.aktif.map(a => a.k + a.j).join() + kini + j + d.arah; if (e.dataset.k !== kunci) { e.dataset.k = kunci; e.innerHTML = h; }
+}
+function efekHtml(p) { // efek yang sedang berjalan pada pemain ini, dan kartunya yang sudah kuketahui
+  if (!G.dadu || G.actor < 0) return ''; const E = G.dadu.efek.filter(e => e.p === p && e.k !== 'bongkar'), K = p === V ? G.dadu.efek.filter(e => e.p === p && e.k === 'bongkar').map(e => e.c) : G.hands[p].filter(B.isCard); if (!E.length && !K.length) return '';
+  return `<span class="efek">${E.map(e => `<i title="${B.DADU.KARTU[e.k].nama}">${art.lambang(e.k, 26)}</i>`).join('')}${K.map(mini).join('')}</span>`;
+}
+const isiLihat = l => (l.kartu ? l.kartu.map(([p, c]) => `<span class="slot">${av(look(p))}${card(c)}</span>`).join('') : l.tumpukan ? l.tumpukan.map((c, i) => `<span class="slot">${card(c)}<em>${i + 1}</em></span>`).join('') : l.skor ? `${av(look(l.skor[0]))}<strong>${num(l.skor[1])}</strong>` : `${av(look(l.logo[0]))}<strong class="logo" style="color:${art.TONE[l.logo[1]]}">${ico(l.logo[1])}</strong>`);
+function lembarDadu(box, acts) {
+  const x = G.ctx, D = B.DADU, abaikan = '<button class="btn alt" data-do="abaikan">Abaikan</button>';
+  if (G.phase === 'dadu') { const asli = x.id === 'tiru' ? G.dadu.terakhir : x.id; return box(x.id, D.KARTU[x.id].nama, `<div class="tawar">${art.jurus(x.id, false)}${asli !== x.id ? art.jurus(asli) : ''}</div><p>${D.KARTU[asli].teks}</p>${acts('pakai', 'Pakai', false, abaikan)}`); }
+  const nama = D.KARTU[x.id].nama; if (G.phase === 'dlihat') { const l = x.lihat; return box(x.id, nama, `<div class="pickrow lihat">${isiLihat(l)}</div>${acts('lanjutkan', 'Lanjut', false)}`); }
+  if (x.butuh === 'L') return '';
+  if (x.butuh === 'B') return box(x.id, `Kartu ${nm(x.lawan[0])}`, `<div class="pickrow">${G.hands[x.lawan[0]].map((c, i) => `<button class="slot" data-do="buta" data-v="${i}" data-f="b${i}" ${x.kunci?.includes(i) ? 'disabled' : ''} aria-label="Kartu ke-${i + 1}">${card(c)}${x.kunci?.includes(i) ? `<i class="cap">${art.lambang('kuncidiri', 30)}</i>` : ''}</button>`).join('')}</div><div class="acts">${abaikan}</div>`);
+  if (x.butuh === 'T') { const list = G.open.filter(B.takeable).sort((a, b) => ord(a) - ord(b)); return box(x.id, 'Ambil 1 kartu', `<div class="pickrow">${list.map(c => slot(c, c)).join('')}</div>${acts('terbuka', 'Ambil', !sel, abaikan)}`, list.length > 5); }
+  const n = perlu(), buang = x.wajib || x.butuh === '+', boleh = D.pilihan(G, V), H = [...G.hands[V], ...(x.butuh === '+' ? [x.t] : [])].filter(c => !x.kartu.includes(c)).sort((a, b) => ord(a) - ord(b));
+  return box(x.id, `${buang ? 'Buang' : 'Pilih'} ${n} ${buang ? 'kartu' : 'kartumu'}`, `<div class="pickrow">${H.map(c => `<button class="slot ${banyak.includes(c) ? 'sel' : ''}" data-do="pilihkartu" data-v="${c}" data-f="k${c}" aria-pressed="${banyak.includes(c)}" aria-label="${say(c)}" ${boleh.includes(c) ? '' : 'disabled'}>${card(c)}</button>`).join('')}</div>${acts('kartuku', buang ? 'Buang' : 'Pilih', banyak.length !== n, x.wajib ? '' : abaikan)}`, H.length > 5);
+}
+function tanda(i, k) { // lambang skill muncul sebentar di atas pemain yang terkena
+  if (!G?.players[i] || !B.DADU.KARTU[k]) return; const r = letakWajah(i), e = document.createElement('div'); e.className = 'tanda'; e.innerHTML = art.lambang(k, 76); e.style.left = r.x + r.width / 2 + 'px'; e.style.top = r.y + r.height / 2 + 'px'; document.body.append(e);
+  if (!calm()) e.animate([{ scale: .2, opacity: 0 }, { scale: 1.2, opacity: 1, offset: .2 }, { scale: 1, opacity: 1, offset: .32 }, { scale: 1, opacity: 1, offset: .8 }, { scale: .7, opacity: 0 }], { duration: 1100, fill: 'forwards' }); setTimeout(() => e.remove(), 1090);
+}
+function kabar(l) { const e = document.createElement('div'); e.className = 'papan kabar'; e.innerHTML = `<div class="pickrow lihat">${isiLihat(l)}</div>`; document.body.append(e); setTimeout(() => e.remove(), 3400); } // hasil intipan yang memantul kepadaku
+const dadu2 = (m = G.actor >= 0 && !G.drawn && !spin && !dealing && G.dadu?.mata) => (m ? `<div class="dadu2">${m.map(n => `<i>${art.daduSVG(n)}</i>`).join('')}</div>` : ''); // meja 2D
+function pindahGiliran(p) { // tanda giliran pindah saat dadunya dilempar, tidak menunggu semua gerakan selesai
+  for (const e of all('#game .on[data-p]')) e.classList.remove('on'); for (const e of all(`#game [data-p="${p}"]`)) e.classList.add('on'); const t = $('#stage .say'); if (t) { t.classList.remove('aku'); t.textContent = `Giliran ${G.players[p].name}`; } if (deep()) D3.turn(kursi(G, p), kursi(G, V));
+}
+async function gulir(m) { // dadu 2D menggelinding dari tepi meja
+  const t = $('#stage .table'); if (!t) return; $('.dadu2', t)?.remove(); t.insertAdjacentHTML('beforeend', dadu2(m)); const D = all('.dadu2 i', t), lama = 1000 / laju(), acak = () => 1 + Math.floor(Math.random() * 6), T = setInterval(() => { for (const e of D) e.innerHTML = art.daduSVG(acak()); }, 95);
+  await Promise.all(D.map((e, i) => e.animate([0, .12, .24, .38, .5, .62, .74, .86, 1].map(k => { const s = 1 - (1 - k) ** 2, y = Math.abs(Math.cos(k * Math.PI * 2.5)) * (1 - k) * 74; return { offset: k, transform: `translate(${(s - 1) * (150 - i * 26)}px,${-y}px) rotate(${(s - 1) * (520 + i * 90)}deg)` }; }), { duration: lama - i * 70, easing: 'linear' }).finished.catch(() => {}).then(() => { e.dataset.jadi = 1; })));
+  clearInterval(T); D.forEach((e, i) => { e.innerHTML = art.daduSVG(m[i]); });
 }
 
 /* ---------- skor & hasil ---------- */
@@ -627,7 +688,7 @@ function jarum() {
 }
 setInterval(() => {
   const t = performance.now(), dt = t - detak; detak = t; if (where !== 'game' || !G?.timer || G.actor < 0) return;
-  if (kind === 'local' && full?.timer && !busy && full.actor >= 0 && !full.players[full.actor].bot && open && !document.hidden && !$('dialog[open]')) { jam -= Math.min(dt, 1000); if (jam <= 0) { jarum(); const n = B.pass(full); if (n) { delete n.players[full.actor].skip; jam = 0; return keep(n); } } }
+  if (kind === 'local' && full?.timer && !busy && full.actor >= 0 && !full.players[full.actor].bot && open && !document.hidden && !$('dialog[open]')) { jam -= Math.min(dt, 1000); if (jam <= 0) { jarum(); const n = B.pass(full, true); if (n) { delete n.players[full.actor].skip; jam = 0; return keep(n); } } }
   jarum();
 }, 200);
 /* ---------- reaksi antar pemain: ekspresi, lemparan, dan kalimat siap pakai ---------- */
@@ -689,18 +750,18 @@ function giliran() { // tanpa server: bot melangkah setelah kartu sebelumnya sel
     const x = BOT.langkah(B.view(s, s.actor), s.actor, a.bot), n = (x && B.apply(s, { ...x, p: s.actor })) || B.pass(s); if (!n) return; delete n.players[s.actor].skip; keep(n);
   }, (450 + Math.random() * 500 + (s.phase === 'peek' ? 500 : 0)) / laju());
 }
-function local(players) { kind = 'local'; room = null; open = false; screen('game'); const s = B.create({ mode: set.mode, sessions: set.sessions, skill: set.skill, timer: set.timer, players }); full = null; V = orangnya(s); keep(s); }
+function local(players) { kind = 'local'; room = null; open = false; screen('game'); const s = B.create({ mode: set.mode, sessions: set.sessions, skill: set.skill, timer: set.timer, dadu: set.dadu, players }); full = null; V = orangnya(s); keep(s); }
 function resume(s) {
   if (!B.valid(s)) { mem.set('local', null); return home('Permainan tersimpan tidak bisa dibaca.'); }
   kind = 'local'; room = null; full = s; jam = (s.timer || 0) * 1000; open = false; V = orangnya(s); V = sudut(s); screen('game'); show({ ...B.view(s, V), ev: [] });
 }
 
 const DO = {
-  tab: d => tab(d.v), mode: d => change({ mode: +d.v }), timer: d => change({ timer: +d.v }), skill: d => { const v = B.susun((room && where === 'lobby' ? room : set).skill); change({ skill: B.susun(v.includes(d.v) ? v.replace(d.v, '') : v + d.v) }); }, level: d => change({ level: +d.v }), jml: d => { change({ bots: +d.v }); pose(400); },
+  tab: d => tab(d.v), mode: d => change({ mode: +d.v }), timer: d => change({ timer: +d.v }), dadu: d => change({ dadu: +d.v }), skill: d => { const v = B.susun((room && where === 'lobby' ? room : set).skill); change({ skill: B.susun(v.includes(d.v) ? v.replace(d.v, '') : v + d.v) }); }, level: d => change({ level: +d.v }), jml: d => { change({ bots: +d.v }); pose(400); },
   tambahbot: () => run(net.bot()), buangbot: d => run(net.bot(d.v)),
   ses: d => change({ sessions: Math.min(20, Math.max(1, (room && where === 'lobby' ? room : set).sessions + +d.v)) }),
   dek: d => { set.kartu = +d.v; save(); knob(); sound.play('flip'); kartu(set.kartu, art.tema.skill); },
-  rules: () => { const v = where === 'game' && G ? G : room || set; for (const k of B.SKILL) $('#r' + k).closest('article').hidden = !B.aktif(v, k); $('#d-menu').close(); $('#d-rules').showModal(); }, menu: () => { knob(); $('#menuquit').hidden = where !== 'game'; $('#d-menu').showModal(); }, info: () => $('#d-info').showModal(), close: (d, b) => b.closest('dialog').close(),
+  rules: () => { const v = where === 'game' && G ? G : room || set; for (const k of B.SKILL) $('#r' + k).closest('article').hidden = !B.aktif(v, k); const pilih = where === 'game' && G ? !!G.dadu : where !== 'lobby' || !!room?.dadu; $('#rD').hidden = $('#semuajurus').hidden = !pilih; $('#d-menu').close(); $('#d-rules').showModal(); }, menu: () => { knob(); $('#menuquit').hidden = where !== 'game'; $('#d-menu').showModal(); }, info: () => $('#d-info').showModal(), close: (d, b) => b.closest('dialog').close(),
   mkroom: () => enter(n => n.create(set.me, set.rupa)), resume: () => { const s = mem.get('local'); if (s) resume(s); },
   start: (d, b) => press(b, 'Memulai', net.start()),
   leave: () => { net.leave(); mem.set('room', null); home(); mark(''); },
@@ -724,7 +785,9 @@ const DO = {
     pickAt = t; sound.play('pick'); draw();
   },
   drop: () => sel && act({ t: 'discard', c: sel }), acedrop: () => sel && act({ t: 'drop', c: sel }), take: () => sel && act({ t: 'take', c: sel }),
-  skip: () => act({ t: 'skip' }), target: d => act({ t: 'target', to: +d.v }), blind: d => { sound.play('flip'); act({ t: 'pick', i: +d.v }); },
+  skip: () => act({ t: 'skip' }), target: d => act({ t: G.phase === 'dpilih' ? 'lawan' : 'target', to: +d.v }), pakai: () => act({ t: 'pakai' }), abaikan: () => act({ t: 'abaikan' }), lanjutkan: () => act({ t: 'lanjut' }),
+  pilihkartu: d => { if (busy) return; const n = perlu(); sound.play('pick'); banyak = banyak.includes(d.v) ? banyak.filter(c => c !== d.v) : [...banyak, d.v].slice(-n); draw(); }, kartuku: () => banyak.length === perlu() && act(...banyak.map(c => ({ t: 'kartu', c }))),
+  buta: d => { sound.play('flip'); act({ t: 'buta', i: +d.v }); }, terbuka: () => sel && act({ t: 'terbuka', c: sel }), jurus: d => { $('#jurus').innerHTML = `${art.jurus(d.v)}<p>${B.DADU.KARTU[d.v].teks}</p>`; $('#d-jurus').showModal(); }, blind: d => { sound.play('flip'); act({ t: 'pick', i: +d.v }); },
   accept: () => (G.phase === 'pick' ? act({ t: 'pick', i: sel }, { t: 'accept' }) : act({ t: 'accept' })), ignore: () => act({ t: 'ignore' }),
   next: () => act({ t: 'next' }),
   again: (d, b) => (kind === 'net' ? press(b, 'Memulai', net.start()) : local(full.players)),
@@ -772,7 +835,7 @@ document.addEventListener('click', e => {
   if (performance.now() - ate < 80) return;
   // Ketukan kedua yang terlalu cepat tidak boleh menekan tombol baru, apalagi membuka kartu pemain berikutnya.
   if (b.closest('.play') && performance.now() - fresh < 320) return;
-  if (!['pick', 'blind', 'reveal', 'stock', 'open', 'drop', 'muka', 'acak', 'poke', 'mute', 'latar', 'pilihlatar', 'raut', 'kata', 'kena'].includes(b.dataset.do)) sound.play('tap');
+  if (!['pick', 'blind', 'reveal', 'stock', 'open', 'drop', 'muka', 'acak', 'poke', 'mute', 'latar', 'pilihlatar', 'raut', 'kata', 'kena', 'pilihkartu', 'buta'].includes(b.dataset.do)) sound.play('tap');
   DO[b.dataset.do]?.(b.dataset, b);
 });
 // Pintasan papan ketik untuk laptop.
@@ -781,9 +844,9 @@ addEventListener('keydown', e => {
   const k = e.key.toLowerCase(), hit = q => { const b = $(q); if (!b || b.disabled) return; e.preventDefault(); b.click(); }, nth = q => { const b = all(q)[+k - 1]; if (b && !b.disabled) { e.preventDefault(); b.focus(); b.click(); } }; // fokus ikut pindah, supaya Enter berikutnya mengenai kartu ini
   if (k === 'escape' && !$('#sapa').hidden) return tutupSapa();
   if (k === 'escape') { if (sel != null && !busy) { sel = null; draw(); } return; }
-  if (/^[1-9]$/.test(k)) return nth(G.phase === 'target' ? '.tunjuk' : $('.skill') ? '.skill button.slot' : '#me button.slot');
-  if (k === 't') hit('#me [data-do=stock]'); if (k === 'b') hit('#me [data-do=open]'); if (k === 'l') hit('[data-do=skip]'); if (k === 'a') hit('.skill [data-do=accept]'); if (k === 'i') hit('.skill [data-do=ignore]');
-  if (k === 'enter' && (!document.activeElement?.closest('button') || document.activeElement.closest('button.slot.sel'))) hit(!$('#result').hidden ? '#result .btn.big' : '.skill [data-do=take], .skill [data-do=acedrop], #me [data-do=drop], #me [data-do=reveal]');
+  if (/^[1-9]$/.test(k)) return nth(incarKini() ? '.tunjuk' : $('.skill') ? '.skill button.slot' : '#me button.slot');
+  if (k === 't') hit('#me [data-do=stock]'); if (k === 'b') hit('#me [data-do=open]'); if (k === 'l') hit('[data-do=skip]'); if (k === 'a') hit('.skill [data-do=accept]'); if (k === 'i') hit('.skill [data-do=ignore], [data-do=abaikan]'); if (k === 'p') hit('.skill [data-do=pakai]');
+  if (k === 'enter' && (!document.activeElement?.closest('button') || document.activeElement.closest('button.slot.sel'))) hit(!$('#result').hidden ? '#result .btn.big' : '.skill [data-do=take], .skill [data-do=acedrop], .skill [data-do=pakai], .skill [data-do=kartuku], .skill [data-do=terbuka], .skill [data-do=lanjutkan], #me [data-do=drop], #me [data-do=reveal]');
 });
 // Tarik kartu ke meja untuk membuangnya.
 {
@@ -860,6 +923,7 @@ $('#logo').innerHTML = art.logo(); $('#brand').innerHTML = art.logo().replace(/i
 $('#names').innerHTML = set.names.map((_, i) => `<div class="nama"><button type="button" class="ganti" data-do="swap" data-v="${i}" aria-label="Pilih avatar pemain ${i + 1}"></button><input id="nm${i}" maxlength="14" autocomplete="off" autocapitalize="words" enterkeyhint="${i < B.MAKS - 1 ? 'next' : 'done'}" aria-label="Pemain ${i + 1}" placeholder="Kosong"></div>`).join('');
 crew(); set.names.forEach((n, i) => { const e = $('#nm' + i); e.value = n; e.addEventListener('input', () => { set.names[i] = e.value; save(); crew(); pose(300); }); });
 $('#myname').value = $('#namaku').value = set.me; pilihan(); voice(); latar(set.latar); root.classList.toggle('tenang', calm());
+$('#rdadu').innerHTML = art.daduSVG(5) + art.daduSVG(6); $('#semuajurus').innerHTML = B.DADU.KUNCI.map(k => `<button type="button" data-do="jurus" data-v="${k}" aria-label="${B.DADU.KARTU[k].nama}">${art.jurus(k)}</button>`).join('');
 $('#r2').innerHTML = card('2S'); $('#r3').innerHTML = card('3H'); $('#rA').innerHTML = card('AC') + card('AD');
 $('#ex').innerHTML = [['2S', '+2'], ['4S', '+4'], ['3D', '−3'], ['5H', '−5']].map(([c, v]) => `<span class="slot">${card(c)}<em class="${v[0] === '+' ? '' : 'neg'}">${v}</em></span>`).join(''); $('#exsum').textContent = '2 + 4 − 3 − 5 = −2';
 
