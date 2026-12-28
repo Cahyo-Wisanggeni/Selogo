@@ -398,7 +398,7 @@ function lobby(was) {
   if (from === 'lobby' && html === lobby.html) return; $('#lobby .room').innerHTML = lobby.html = html;
   if (from !== 'lobby') { for (const d of all('dialog[open]')) if (d.id !== 'd-rules') d.close(); screen('lobby'); } else pose(600);
   if (more) sound.play('join');
-  for (const b of all('#lobby [data-do]')) if (b.dataset.do + b.dataset.v === f) b.focus();
+  for (const b of all('#lobby [data-do]')) if (b.dataset.do + b.dataset.v === f) b.focus({ preventScroll: true }); // teman masuk: layar host tidak ikut meloncat ke tombol yang terakhir ditekan
 }
 
 /* ---------- urutan tampil: animasi dulu, lalu gambar ---------- */
