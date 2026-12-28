@@ -381,7 +381,7 @@ function lobby(was) {
   const r = room, boss = r.host === r.me, n = r.players.filter(p => p.on).length, from = where, more = was && was.code === r.code && r.players.length > was.players.length, url = address();
   const f = document.activeElement?.dataset?.do + document.activeElement?.dataset?.v;
   const bots = r.players.filter(p => p.bot).length, atur = boss && r.status === 'lobby';
-  const row = (p, i) => { const ket = p.bot || p.id === r.me ? '' : !p.on ? 'Terputus' : '', t = `${av(p.look)}${p.id === r.me ? ico('i-pena') : ''}<span>${p.bot ? ico('i-bot') : ''}${esc(p.name)}${ket ? `<small>${ket}</small>` : ''}</span>`; return p.id === r.me ? `<button class="aku" data-do="face" aria-label="${esc(p.name)}, ganti avatar">${t}</button>` : `<div class="${more && i === r.players.length - 1 ? 'new' : ''}">${t}${p.bot && atur ? `<button class="buang" data-do="buangbot" data-v="${p.id}" aria-label="Keluarkan bot ${esc(p.name)}">×</button>` : ''}</div>`; };
+  const row = (p, i) => { const ket = p.bot || p.id === r.me ? '' : !p.on ? 'Terputus' : '', t = `${av(p.look)}${p.id === r.me ? ico('i-pena') : ''}<span>${p.bot ? ico('i-bot') : ''}${esc(p.name)}${ket ? `<small>${ket}</small>` : ''}</span>`; return p.id === r.me ? `<button class="aku" data-do="face" aria-label="${esc(p.name)}, ganti avatar">${t}</button>` : `<div class="${more && i === r.players.length - 1 ? 'new' : ''}">${t}${atur ? `<button class="buang" data-do="${p.bot ? 'buangbot' : 'usir'}" data-v="${p.id}" aria-label="Keluarkan ${p.bot ? 'bot ' : ''}${esc(p.name)}">×</button>` : ''}</div>`; };
   // Bingkai papannya dipertahankan supaya tidak masuk ulang dan berkedip setiap ada perubahan.
   if (from !== 'lobby' || !$('#lobby .room')) $('#lobby').innerHTML = '<div class="papan room"></div>';
   const can = navigator.share && window.SELOGO_SERVER;
@@ -852,6 +852,8 @@ function resume(s) {
 const DO = {
   tab: d => tab(d.v), mode: d => change({ mode: +d.v }), timer: d => change({ timer: +d.v }), dadu: d => change({ dadu: +d.v }), skill: d => { const v = B.susun((room && where === 'lobby' ? room : set).skill); change({ skill: B.susun(v.includes(d.v) ? v.replace(d.v, '') : v + d.v) }); }, level: d => change({ level: +d.v }), jml: d => { change({ bots: +d.v }); pose(400); },
   tambahbot: () => run(net.bot()), buangbot: d => run(net.bot(d.v)),
+  usir: d => { const p = room?.players.find(q => q.id === d.v); if (!p) return; $('#d-quit h2').textContent = `Keluarkan ${p.name}?`; $('#quitmsg').textContent = ''; $('#quitacts').innerHTML = `<button class="btn" data-do="dousir" data-v="${p.id}">Keluarkan</button><button class="btn alt" data-do="close">Batal</button>`; $('#d-quit').showModal(); }, // teman bisa salah ketuk, jadi ditanya dulu
+  dousir: d => { $('#d-quit').close(); run(net.kick(d.v)); },
   ses: d => change({ sessions: Math.min(20, Math.max(1, (room && where === 'lobby' ? room : set).sessions + +d.v)) }),
   grafis: d => { set.grafis = +d.v; if (!set.grafis) set.mutu = 2; save(); knob(); sound.play('flip'); D3?.grafis(MUTU(), set.paksa || set.grafis > 0); }, dek: d => { set.kartu = +d.v; save(); knob(); sound.play('flip'); kartu(set.kartu, art.tema.skill); },
   rules: () => { const v = where === 'game' && G ? G : room || set; for (const k of B.SKILL) $('#r' + k).closest('article').hidden = !B.aktif(v, k); const pilih = where === 'game' && G ? !!G.dadu : where !== 'lobby' || !!room?.dadu; $('#rD').hidden = $('#semuajurus').hidden = !pilih; $('#latihdadu').hidden = where !== 'home'; $('#d-menu').close(); $('#d-rules').showModal(); }, menu: () => { knob(); $('#menuquit').hidden = where !== 'game'; $('#d-menu').showModal(); }, info: () => $('#d-info').showModal(), close: (d, b) => b.closest('dialog').close(),
@@ -886,7 +888,7 @@ const DO = {
   again: (d, b) => (kind === 'net' ? press(b, 'Memulai', net.start()) : local(full.players)),
   tohome: () => (kind === 'net' ? run(net.end()) : home()),
   quit: () => {
-    $('#d-menu').close();
+    $('#d-menu').close(); $('#d-quit h2').textContent = 'Keluar?';
     const over = G?.phase === 'over';
     $('#quitmsg').textContent = G?.tut ? '' : kind === 'local' ? 'Permainan ini tersimpan.' : over || where !== 'game' || !G.players.some((p, i) => i !== V && !p.bot) ? '' : G.players.length > 2 ? 'Pemain lain tetap lanjut.' : 'Permainan akan berhenti.';
     $('#quitacts').innerHTML = kind === 'local' ? '<button class="btn" data-do="doquit">Ke menu</button><button class="btn alt" data-do="close">Batal</button>'

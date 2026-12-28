@@ -74,9 +74,9 @@ export class Ruang {
       this.r = create(b.code, b); this.tell(); return json({ room: view(this.r, this.r.players[0], this.on) });
     }
     const r = this.r; if (!r) throw new Oops(HILANG);
-    const p = r.players.find(q => q.token === b.token); if (!p && op !== 'join') throw new Oops('Kamu sudah tidak ada di ruang ini.');
+    const p = r.players.find(q => q.token === b.token); if (!p && op !== 'join') throw new Oops(ruang.hilang(r, b.token));
     const was = r.players, out = ops[op](b, r, p, this.on);
-    for (const q of was) if (!r.players.includes(q)) for (const w of this.ctx.getWebSockets(q.id)) { this.mati.add(w); w.close(1000, 'keluar'); }
+    for (const q of was) if (!r.players.includes(q)) for (const w of (out?.usir && this.send(q, { usir: out.usir }), this.ctx.getWebSockets(q.id))) { this.mati.add(w); w.close(1000, 'keluar'); }
     if (!r.players.length) { this.r = null; this.ctx.storage.deleteAlarm(); this.ctx.storage.deleteAll(); return json({}); }
     if (out?.sig) for (const q of r.players) this.send(q, { sig: out.sig });
     if (!SEPI.includes(op)) this.tell();
