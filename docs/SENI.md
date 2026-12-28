@@ -2,7 +2,7 @@
 
 Pegangan supaya gambar, animasi, dan suara baru tetap satu keluarga.
 
-**Dunia.** Satu pendopo, empat latar. Pemain duduk lesehan mengelilingi meja: persegi untuk 1-4 orang, persegi panjang (1-2-1-2) untuk 5-6 orang. Isi mejanya khas tiap latar, dan si oyen selalu ada. Tikarnya hanya bergaris sederhana supaya tokohnya yang menonjol.
+**Dunia.** Satu pendopo, lima latar. Pemain duduk lesehan mengelilingi meja: persegi untuk 1-4 orang, persegi panjang (1-2-1-2) untuk 5-6 orang. Isi mejanya khas tiap latar, dan si oyen selalu ada. Tikarnya hanya bergaris sederhana supaya tokohnya yang menonjol.
 
 **Palet.** Satu resep dipakai di semua latar, jadi layarnya selalu serasi walau suasananya berjauhan:
 
@@ -36,6 +36,8 @@ Warna antarmukanya ada di `:root[data-latar]` (`web/style.css`), warna dunia, ca
 | Gerak | Tangan karet yang bisa melar, kartu terasa berbobot, semua kembali diam. Efek besar hanya untuk skill dan kemenangan. Pemenang duduk tenang, hanya kepalanya yang menoleh ke kanan dan ke kiri |
 
 **Efek suara.** Momen besar memakai alat yang sama di `sound.js`: dentum, taiko, tiup, genta, dan naik, semuanya lewat satu gaung, dan musik mengecil selama bunyinya berjalan. Bunyi yang sering diulang (ketuk, ambil, bagi) tetap pendek. Tiap dentuman punya lapisan nada tengah, karena speaker HP tidak bisa membunyikan nada rendah.
+
+**Latar Kolase.** Satu-satunya latar yang mengubah bentuk antarmuka, bukan hanya warnanya. Dunianya guntingan kertas: hanya merah `#d8183f`, hitam `#151519`, dan putih kertas `#f5f0f1`, dengan tepi putih, titik cetak, dan bintang bergerigi. Putih menggantikan kuning madu untuk aksi, dan hurufnya hitam tanpa outline. Tepi miringnya dari `clip-path` dan `border-image`; isinya sendiri tetap tegak supaya mudah dibaca. Aturannya ada di blok `[data-latar="4"]` di akhir `web/style.css`. Gayanya terinspirasi poster pop-art, tanpa memakai tokoh, logo, atau gambar milik game lain.
 
 **Pembuka.** Huruf logo jatuh dan kepingnya menggelinding, lalu logo pindah ke beranda yang hanya berisi tombol Main. Panel pengaturan muncul setelah tombol itu ditekan. Intro dilewati untuk tautan undangan, untuk halaman yang dimuat ulang, dan saat gerakan tenang menyala. Fotonya untuk tampilan ringan: `awal-N-lebar.webp` dan `awal-N-tegak.webp`, N = nomor latar.
 

@@ -69,11 +69,11 @@ Host boleh menyalakan 2 atau 3 dadu. Tiap game, 4 dari 30 kartu skill diacak jad
 
 Sampai empat orang mejanya persegi, satu orang di tiap sisi. Berlima atau berenam mejanya memanjang, dan sisi panjangnya diisi dua orang.
 
-## Empat latar
+## Lima latar
 
-<p><img src="docs/latar.webp" width="100%" alt="Empat latar permainan: Senja yang hangat, Malam ungu dengan lampion, Pantai biru dengan tikar bergaris, dan Sawah hijau"></p>
+<p><img src="docs/latar.webp" width="100%" alt="Lima latar permainan: Senja yang hangat, Malam ungu dengan lampion, Pantai biru dengan tikar bergaris, Sawah hijau, dan Kolase merah hitam putih dari guntingan kertas"></p>
 
-Isi mejanya ikut berganti: radio tua dan singkong rebus saat Senja, jagung bakar dan wedang saat Malam, kelapa muda di Pantai, kendi dan pisang goreng di Sawah. Di sekitarnya ada daun jatuh, kembang api, kepiting, atau capung. Si oyen kadang menguap, kadang berguling, dan melompat kaget kalau ada yang memakai skill.
+Isi mejanya ikut berganti: radio tua dan singkong rebus saat Senja, jagung bakar dan wedang saat Malam, kelapa muda di Pantai, kendi dan pisang goreng di Sawah, gunting dan cat semprot di Kolase. Di sekitarnya ada daun jatuh, kembang api, kepiting, capung, atau pesawat kertas. Si oyen kadang menguap, kadang berguling, dan melompat kaget kalau ada yang memakai skill.
 
 Pilih di beranda, atau ganti di tengah permainan dari tombol di atas meja. Latarmu hanya berlaku di layarmu, jadi satu meja bisa berisi orang yang sedang di pantai dan orang yang sedang di pasar malam. Malam sekaligus jadi mode gelapnya.
 
@@ -91,7 +91,7 @@ Di satu ruang tidak ada wajah yang kembar.
 
 ## Di balik mejanya
 
-Game ini tidak punya berkas model 3D maupun berkas suara. Delapan tokoh dan empat latarnya dibentuk dari rumus di browsermu (`web/tokoh.js`, `web/world.js`, dan `web/hiasan.js`). Musik dan efek suaranya dibunyikan nada demi nada saat dimainkan (`web/sound.js`, 8 KB). Kartu tema Selogo juga digambar dari kode.
+Game ini tidak punya berkas model 3D maupun berkas suara. Delapan tokoh dan lima latarnya dibentuk dari rumus di browsermu (`web/tokoh.js`, `web/world.js`, dan `web/hiasan.js`). Musik dan efek suaranya dibunyikan nada demi nada saat dimainkan (`web/sound.js`, 8 KB). Kartu tema Selogo juga digambar dari kode.
 
 Tidak ada framework dan tidak ada paket npm. Satu-satunya pustaka adalah three.js, dan itu sudah ikut di repo.
 

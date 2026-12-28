@@ -99,6 +99,8 @@
   const segel = r => (tema.skill.includes(r) ? seal(r, 34, 246) : ''); // tanda skill di pojok kartu 2, 3, dan As: hilang kalau host mematikan skillnya
   function face(c) {
     if (c === 'blank') return '';
+    if (c === 'back' && punggung.i === 4) { const P = '#f5f0f1', M = '#d8183f', K = '#151519', bintang = (r, f, d = 0) => `<path fill="${f}" d="M${Array.from({ length: 20 }, (_, i) => { const a = i * Math.PI / 10, q = i % 2 ? r * .7 : r * (1 + .12 * Math.sin(i * 2.9)); return (100 + d + Math.sin(a) * q).toFixed(1) + ' ' + (142 + d - Math.cos(a) * q).toFixed(1); }).join('L')}z"/>`; // kolase: dua sobekan miring, titik cetak, dan bintang kertas
+      return `<defs><clipPath id="kk"><rect x="10" y="10" width="180" height="264" rx="10"/></clipPath></defs><g clip-path="url(#kk)"><path fill="${K}" d="M0 0h200v284H0z"/><path fill="${P}" d="M0 96L60 78 118 92 200 50V0H0z"/><path fill="${M}" d="M0 86L58 68 116 82 200 40V0H0z"/><path fill="${P}" d="M200 188L140 206 82 192 0 234v50h200z"/><path fill="${M}" d="M200 198L142 216 84 202 0 244v40h200z"/><g fill="${K}">${Array.from({ length: 54 }, (_, i) => { const u = i % 9, v = Math.floor(i / 9), r = 4.6 - v * .75; return `<circle cx="${16 + u * 21 + (v % 2) * 10}" cy="${18 + v * 11}" r="${r.toFixed(1)}"/><circle cx="${184 - u * 21 - (v % 2) * 10}" cy="${266 - v * 11}" r="${r.toFixed(1)}"/>`; }).join('')}</g></g>${bintang(66, K, 4)}${bintang(64, P)}${bintang(50, M)}${pip('S', 100, 141, 50, P, false, K)}`; }
     if (c === 'back') { const [a, b] = PUNGGUNG[punggung.i]; return `${kawung('kw', 36, b)}<rect x="10" y="10" width="180" height="264" rx="12" fill="${a}"/><rect x="18" y="18" width="164" height="248" rx="7" fill="url(#kw)"/><rect x="18" y="18" width="164" height="248" rx="7" fill="none" stroke="${b}" stroke-width="4"/>
       <circle cx="100" cy="142" r="46" fill="${a}"/><circle cx="100" cy="142" r="42" fill="${MADU}"/><circle cx="100" cy="142" r="36" fill="${a}"/>${pip('S', 100, 141, 44, MADU)}`; }
     const r = c.slice(0, -1), s = c.slice(-1), t = TONE[s];
@@ -109,14 +111,14 @@
   }
   const cardSVG = c => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 284" width="200" height="284"><rect x=".5" y=".5" width="199" height="283" rx="17" fill="#fffdf8" stroke="#d5ccc4"/>${face(c)}</svg>`;
   // punggung kartu mengikuti latar: dasar dan coraknya
-  const MADU = '#f8c451', PUNGGUNG = [['#7f3626', '#c37f60'], ['#412d7e', '#8271c2'], ['#134c72', '#5795b5'], ['#1c4f32', '#65946a']]; function punggung(i) { punggung.i = i; delete urls.back; } punggung.i = 0;
+  const MADU = '#f8c451', PUNGGUNG = [['#7f3626', '#c37f60'], ['#412d7e', '#8271c2'], ['#134c72', '#5795b5'], ['#1c4f32', '#65946a'], ['#151519', '#d8183f']]; function punggung(i) { punggung.i = i; delete urls.back; } punggung.i = 0;
   const urls = {}, sideURL = () => uri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 284 200" width="284" height="200"><rect width="284" height="200" rx="17" fill="#fffdf8"/><g transform="translate(284 0) rotate(90)">${face('back')}</g></svg>`); // punggung kartu rebah untuk pemain kiri dan kanan
   const uri = svg => 'data:image/svg+xml,' + encodeURIComponent(svg).replace(/%20/g, ' ').replace(/%3D/g, '=').replace(/%3A/g, ':').replace(/%2F/g, '/').replace(/%22/g, "'");
   const cardURL = c => urls[c + (/^[23A][SHCD]$/.test(c) ? tema.skill : '')] ||= uri(cardSVG(c));
 
   /* ---------- tema kartu: 0 gambar sendiri, 1 kartu klasik (klasik.webp, dirakit alat/klasik.py) ---------- */
   const KARTU = ['Selogo', 'Klasik'], tema = { i: 0, skill: '23A' }, VER = root.SELOGO_SERVER ? '?v=' + root.SELOGO_SERVER : '', KLASIK = 'klasik.webp' + VER, BARIS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
-  const petak = c => (c === 'back' ? [[1, 0, 0, 1][punggung.i], 4] : [BARIS.indexOf(c.slice(0, -1)), 'SHCD'.indexOf(c.slice(-1))]); // kolom dan baris; punggungnya biru atau merah, ikut latar
+  const petak = c => (c === 'back' ? [[1, 0, 0, 1, 1][punggung.i], 4] : [BARIS.indexOf(c.slice(0, -1)), 'SHCD'.indexOf(c.slice(-1))]); // kolom dan baris; punggungnya biru atau merah, ikut latar
   // Tanpa server sendiri (claude.ai) halaman berjalan di kotak tertutup, dan gambar dari berkas ditolak WebGL. Di sana isinya datang lewat klasik.js.
   const isi = () => (root.SELOGO_SERVER ? Promise.resolve(KLASIK) : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'klasik.js'; s.onload = () => ok(root.BK.klasik); s.onerror = no; document.head.append(s); }));
   let lembar = null; const muat = () => lembar ||= isi().then(src => new Promise((ok, no) => { const im = new Image(); im.onload = () => im.decode().then(() => ok(im), () => ok(im)); im.onerror = no; im.src = src; })).catch(() => { lembar = null; throw Error('klasik'); });
@@ -149,14 +151,14 @@
     const urut = [HURUF[0], HURUF[1], HURUF[2], KEPING[0], HURUF[3], KEPING[1]];
     return urut.map(h => {
       const O = typeof h === 'number', w = O ? 102 : GLYPH[h[0]][0], x = (O ? h - 51 : h[1]) - 26, W = w + 52, svg = isi => `<svg viewBox="${x} 0 ${W} 196" style="left:${((x - 2) / 5.48).toFixed(3)}%;width:${(W / 5.48).toFixed(3)}%">${isi}</svg>`, bentuk = f => (O ? bulat(h, f) : satu(h, f));
-      return { O, tengah: (x + W / 2 - 2) / 548, alas: LAPIS.map(([c, t, y]) => svg(`<g transform="translate(0 ${y})" style="fill:${c};stroke:${c}" stroke-width="${t}" ${TUMPUL}>${bentuk('')}</g>`)), muka: svg(O ? koin(h) : `<g transform="translate(0 5)" fill="#ba7331">${satu(h, '')}</g><g fill="url(#lg)">${satu(h, '')}</g><g clip-path="url(#lk)"><path d="M0 0H556V74Q420 100 278 84T0 96z" fill="#fff" opacity=".34"/></g>`), kilat: svg(bentuk('fill="#fff"')) };
+      return { O, tengah: (x + W / 2 - 2) / 548, alas: LAPIS.map(([c, t, y]) => svg(`<g transform="translate(0 ${y})" style="fill:${c};stroke:${c}" stroke-width="${t}" ${TUMPUL}>${bentuk('')}</g>`)), muka: svg(O ? koin(h) : `<g transform="translate(0 5)" style="fill:var(--huruf4,#ba7331)">${satu(h, '')}</g><g fill="url(#lg)">${satu(h, '')}</g><g clip-path="url(#lk)"><path d="M0 0H556V74Q420 100 278 84T0 96z" fill="#fff" opacity=".34"/></g>`), kilat: svg(bentuk('fill="#fff"')) };
     });
   }
   function logo() {
     const at = f => HURUF.map(h => satu(h, f)).join(''), semua = at('') + KEPING.map(x => bulat(x, '')).join('');
-    return `<svg class="logo" viewBox="2 0 548 196" role="img" aria-label="SELOGO"><defs><linearGradient id="lg" x2="0" y2="1"><stop offset="0" stop-color="#fce7a6"/><stop offset=".5" stop-color="#f8c451"/><stop offset="1" stop-color="#eb9e41"/></linearGradient><clipPath id="lk">${at('')}</clipPath></defs>
+    return `<svg class="logo" viewBox="2 0 548 196" role="img" aria-label="SELOGO"><defs><linearGradient id="lg" x2="0" y2="1"><stop offset="0" style="stop-color:var(--huruf1,#fce7a6)"/><stop offset=".5" style="stop-color:var(--huruf2,#f8c451)"/><stop offset="1" style="stop-color:var(--huruf3,#eb9e41)"/></linearGradient><clipPath id="lk">${at('')}</clipPath></defs>
       ${LAPIS.map(([c, t, y]) => `<g transform="translate(0 ${y})" style="fill:${c};stroke:${c}" stroke-width="${t}" ${TUMPUL}>${semua}</g>`).join('')}
-      <g transform="translate(0 5)" fill="#ba7331">${at('')}</g><g fill="url(#lg)">${at('')}</g><g clip-path="url(#lk)"><path d="M0 0H556V74Q420 100 278 84T0 96z" fill="#fff" opacity=".34"/></g>
+      <g transform="translate(0 5)" style="fill:var(--huruf4,#ba7331)">${at('')}</g><g fill="url(#lg)">${at('')}</g><g clip-path="url(#lk)"><path d="M0 0H556V74Q420 100 278 84T0 96z" fill="#fff" opacity=".34"/></g>
       ${KEPING.map(koin).join('')}</svg>`;
   }
 
@@ -164,11 +166,12 @@
   const FOLK = [['Nadin', '#d1d6fe'], ['Kirana', '#f4e7ab'], ['Bagas', '#e4cff8'], ['Luna', '#fad8ac'], ['Raka', '#bbe5c8'], ['Dito', '#b2e1fa'], ['Kiki', '#fccdb9'], ['Tama', '#f7cae2']];
 
   /* ---------- latar: urutannya sama dengan SUASANA di world.js dan [data-latar] di style.css ---------- */
-  const LATAR = ['Senja', 'Malam', 'Pantai', 'Sawah'], bulatan = [
+  const LATAR = ['Senja', 'Malam', 'Pantai', 'Sawah', 'Kolase'], bulatan = [
     '<path fill="#f4c6aa" d="M0 0h64v64H0z"/><path fill="#fae4ca" d="M0 30h64v34H0z"/><circle cx="34" cy="27" r="12" fill="#fff8e4"/><path fill="#d6917a" d="M0 40q9-16 20-2 14-14 24 0 9-10 20-2v28H0z"/><path fill="#e9af91" d="M0 46h64v18H0z"/>',
     '<path fill="#1d1349" d="M0 0h64v64H0z"/><path fill="#413177" d="M0 34h64v30H0z"/><circle cx="42" cy="19" r="10" fill="#fff0bd"/><g fill="#fff"><circle cx="13" cy="13" r="1.6"/><circle cx="24" cy="23" r="1.2"/><circle cx="8" cy="27" r="1.2"/><circle cx="57" cy="32" r="1.3"/></g><path d="M0 34q32 18 64 0" fill="none" stroke="#1e1447" stroke-width="2"/><g><circle cx="11" cy="40" r="4" fill="#f8c451"/><circle cx="25" cy="44" r="4" fill="#f9eac6"/><circle cx="39" cy="44" r="4" fill="#f1af64"/><circle cx="53" cy="40" r="4" fill="#f9da98"/></g><path fill="#2d2462" d="M0 50h64v14H0z"/>',
     '<path fill="#a2d6f0" d="M0 0h64v64H0z"/><circle cx="46" cy="16" r="9" fill="#fffbe0"/><path fill="#5099bc" d="M0 31h64v18H0z"/><path fill="#efdebb" d="M0 46q16-7 32 0t32 0v18H0z"/><path fill="none" stroke="#fff" stroke-width="3" d="M0 44q16-7 32 0t32 0"/><path fill="none" stroke="#9b785b" stroke-width="4" d="M15 52q-1-16 5-26"/><path fill="#428a6f" d="M20 26q-14-9-18 3 9-4 18-1-6 5-6 12 5-7 9-9 8 1 11 8 1-10-8-13 5-5 11-3-8-8-17 3z"/>',
     '<path fill="#c0e5d3" d="M0 0h64v64H0z"/><circle cx="16" cy="18" r="8" fill="#fffbd2"/><path fill="#87b7a1" d="M14 44L38 11q3 3 6 0l20 28v10H14z"/><path fill="#f4fff2" d="M33 18l5-7q3 3 6 0l5 7-4 1-4 3-4-3z"/><path fill="#a4c88a" d="M0 38q20-10 64-1v27H0z"/><path fill="#77a86c" d="M0 45q26-9 64 0v19H0z"/><path fill="#4f8553" d="M0 53q30-8 64 0v11H0z"/>',
+    '<path fill="#d8183f" d="M0 0h64v64H0z"/><path fill="#a80e2b" d="M32 32L0 8V0h10zM32 32L26 0h14zM32 32L64 4v16zM32 32l32 8v16zM32 32l14 32H30zM32 32L0 60V44z"/><path fill="#151519" d="M34 8l5 13 14-5-5 14 12 6-13 5 4 14-13-7-8 11-4-13-14 3 7-12-12-8 14-3-2-14 11 8z"/><path fill="#f5f0f1" d="M32 5l5 13 14-5-5 14 12 6-13 5 4 14-13-7-8 11-4-13-14 3 7-12L5 26l14-3-2-14 11 8z"/><path fill="#151519" d="M32 18c-3 6-11 9-11 15a5.500 5.500 0 0 0 9 4c0 3-1 4-3 5h10c-2-1-3-2-3-5a5.500 5.500 0 0 0 9-4c0-6-8-9-11-15z"/>',
   ], latar = i => `<svg viewBox="0 0 64 64" aria-hidden="true">${bulatan[i]}</svg>`;
 
   root.BK = Object.assign(root.BK || {}, { art: { TONE, SHAPE, GLYPH, cardSVG, cardURL, sideURL, KARTU, BARANG, barang, telapak, tema, muat, cssKartu, gambar, sisi, VER, logo, hurufLogo, FOLK, LATAR, latar, punggung, uri, seal: (k, z = 60) => `<svg viewBox="-26 -26 52 52" width="${z}" height="${z}" aria-hidden="true">${seal(k, 0, 0)}</svg>` } });

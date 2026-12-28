@@ -25,7 +25,7 @@ Aturan main ada di `engine.js`, cara bot berpikir ada di `bot.js`. Keduanya dipa
 | `art.js` | Kartu, logo, dan ikon sebagai SVG, serta daftar avatar |
 | `jurus.js` | Gambar 30 kartu skill Mode Dadu dan muka dadu, juga SVG |
 | `tokoh.js`, `wajah-*.webp` | Delapan avatar 3D dan foto wajahnya |
-| `world.js`, `scene.js` | Dunia 3D: empat latar, meja, cahaya, kamera, dan animasi |
+| `world.js`, `scene.js` | Dunia 3D: lima latar, meja, cahaya, kamera, dan animasi |
 | `hiasan.js` | Isi meja tiap latar, makhluk yang bergerak, piala, dan si oyen |
 | `potret-*.webp` | Foto beranda tiap latar, tampil sebelum dunia 3D siap |
 | `sound.js` | Musik dan efek suara |
