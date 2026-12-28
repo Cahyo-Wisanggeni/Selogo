@@ -54,6 +54,7 @@ let net = null, room = null;
 let G = null;         // tampilan state yang sedang digambar (sudah disensor)
 let V = 0;            // pemain yang duduk di sisi bawah
 let open = false;     // satu perangkat: kartu pemain ini sudah dibuka?
+let undi = false; // empat kartu skill sedang diundi, isinya belum boleh terlihat di pinggir meja
 let gulung = false; // dadu giliran pertama sesi sedang menggelinding
 let banyak = []; // kartu sendiri yang sedang dipilih untuk skill dadu
 let sel = null, busy = false, queue = [], epoch = 0, spin = false, dealing = false;
@@ -105,7 +106,7 @@ const toast = (t, ms = 3200) => { const e = $('#toast'); e.textContent = t; e.hi
 /* ---------- layar & kamera ---------- */
 function screen(id) {
   for (const m of ['home', 'lobby', 'game']) $('#' + m).hidden = m !== id;
-  if (id !== 'game') { epoch++; queue = []; lock(false); G = null; spin = dealing = gulung = false; $('#result').hidden = true; D3?.calmDown(); }
+  if (id !== 'game') { epoch++; queue = []; lock(false); G = null; spin = dealing = gulung = undi = false; for (const e of all('.undian,.terbang')) e.remove(); $('#result').hidden = true; D3?.calmDown(); }
   where = id; shut(); if ($('#sapa')) tutupSapa(); for (const e of all('.balon,.barang,.tepuk,.tanda,.kabar')) e.remove(); if (id === 'game') $('#toast').hidden = true; awake(id !== 'home'); root.classList.toggle('main', id === 'game'); root.classList.remove('putar', 'juara'); document.title = 'SELOGO'; scrollTo(0, 0); mood(); if (id !== 'game') pose(900); fence(id !== 'home');
 }
 // Tombol Kembali di HP: menutup jendela dulu, lalu bertanya, supaya tidak ada yang keluar meja tanpa sengaja.
@@ -368,7 +369,7 @@ async function drain() {
       if (old && old.gid === s.gid && s.v <= old.v) { if (s.v === old.v) { G = s; if (drawn !== folk()) draw(); } continue; } // kabar rutin tidak menggambar ulang meja
       const side = below(s, old);
       try { await turnTo(s, old, side, my, cut); } catch (e) { // galat tampilan tidak boleh menghentikan permainan
-        console.warn(e); if (cut()) return; spin = dealing = gulung = false; sel = null; G = s; [V, open] = side; fresh = performance.now();
+        console.warn(e); if (cut()) return; spin = dealing = gulung = undi = false; sel = null; G = s; [V, open] = side; fresh = performance.now();
         if (deep()) { flatten(); D3 = null; } else draw();
       }
     }
@@ -396,7 +397,7 @@ async function turnTo(s, old, side, my, cut) {
   const d0 = deal && move && s.ev.find(e => e.k === 'dadu'), pertama = async () => { if (!d0) return; gulung = true; draw(); try { await lemparan(d0); } finally { gulung = false; } }; // lemparan giliran pertama sesi
   if (deal && move && (deep() || first)) {
     if (kind === 'local' && !s.tut && !sendiri(s)) { V = orangnya(s); open = false; }
-    spin = true; draw();
+    undi = !!(s.dadu && first); spin = true; draw(); if (undi) { try { await undian(s, my); } finally { undi = false; } if (cut()) return; jejer(); }
     if (deep()) await intro(s, first, my); else await roll(first.p, my);
     spin = dealing = false; if (cut()) return;
     gulung = !!d0; [V, open] = side; draw(); await pose(kind === 'local' && !s.tut && !sendiri(s) ? 900 : 0); if (cut()) return;
@@ -425,7 +426,7 @@ function cue(e, s) { // spanduk skill hanya kalau skill-nya benar jalan: buangan
   if (e.k === 'ace' && s.actor < 0) feel('small', 'drop'); else if (e.k === 'ace') act('A', 'ace', '2 As!');
   if (e.k === 'pakai') { act(e.id, 'skill', B.DADU.KARTU[e.id].nama); if (e.q !== undefined) setTimeout(() => G && tanda(e.q, e.id), 700); }
   if (e.k === 'pindah') sound.play('steal'); if (e.k === 'taruh') feel('small', 'drop'); if (e.k === 'kabar' && e.r === V && !e.diam) kabar(e.lihat);
-  if (['lewat', 'lagi', 'tangkis', 'pantul', 'buka', 'kocok'].includes(e.k)) { tanda(e.p, { lewat: 'lewati', lagi: 'mainlagi', buka: 'bongkar', kocok: 'kocoktangan' }[e.k] || e.k); sound.play(e.k === 'tangkis' || e.k === 'pantul' ? 'kena' : 'flip'); }
+  if (['lewat', 'lagi', 'tangkis', 'pantul', 'buka', 'kocok'].includes(e.k)) { tanda(e.p, { lewat: 'lewati', lagi: 'mainlagi', buka: 'bongkar', kocok: 'kocoktangan' }[e.k] || e.k); sound.play({ tangkis: 'tangkis', pantul: 'tangkis', buka: 'steal' }[e.k] || 'flip'); }
   if (e.k === 'dadu' && calm()) sound.play('dadu');
   if (e.k === 'drop') { const r = B.rank(e.c); if (r === '2' && s.phase === 'two') act('2', 'skill', 'Skill 2'); else if (r === '3' && s.phase === 'target') act('3', 'skill', 'Skill 3'); else feel('small', 'drop'); }
 }
@@ -435,7 +436,7 @@ async function intro(s, first, my) {
   {
     D3.people(s.players.map((_, i) => ({ seat: seat(i), look: look(i) }))); D3.sync({ stock: 0, open: 0, fans: s.players.map((_, i) => ({ seat: seat(i), n: 0 })), turn: null, me: null, piala: juaraLalu(s) });
     await pose(1200); if (my !== epoch) return;
-    if (first) { await D3.spin(seat(first.p), () => sound.play('tick')); if (my !== epoch) return; sound.play('turn'); }
+    if (first) { await D3.spin(seat(first.p), () => sound.play('tick')); if (my !== epoch) return; sound.play('terpilih'); }
     spin = false; dealing = true; $('#me').innerHTML = hand(); for (const e of all('#me .slot')) e.classList.add('hid'); $('#stage .say').textContent = 'Membagikan kartu'; sizes = null;
     const slots = all('#me .slot'), rects = slots.map(e => e.firstElementChild.getBoundingClientRect()), mine = kind === 'net' || s.tut || sendiri(s) ? slots.map(e => e.firstElementChild.dataset.c) : null;
     await D3.deal({ order: s.players.map((_, k) => seat((s.turn + k) % n)), me: seat(V), rects, faces: mine, total: 52, done: (r, x, w) => { if (w === 'go') sound.play('deal'); else slots[r]?.classList.remove('hid'); } });
@@ -478,7 +479,7 @@ async function roll(to, my) {
     seatEl(i % n)?.classList.add('lit'); sound.play('tick');
     await rest(90 + 260 * (i / steps) ** 3);
   }
-  await rest(700);
+  if (my === epoch) sound.play('terpilih'); await rest(700);
 }
 async function animate(ev, s) {
   const cards = p => (p === V ? $('#me .hand') : $('.cards', seatEl(p))), pile = k => $(`[data-pile=${k}]`);
@@ -599,7 +600,7 @@ function skill() {
 /* ---------- Mode Dadu: kartu aktif di pinggir meja, lembar pilihan, tanda efek, dadu ---------- */
 const incarKini = () => bidikan().length > 0, perlu = () => ({ tukardua: 2, duapilih: 2 }[G.ctx?.id] || 1) - (G.ctx?.kartu?.length || 0); // berapa kartu sendiri yang masih harus dipilih
 function jejer(mata = G?.dadu?.mata, cocok = !spin && !gulung && !!mata) { // empat kartu aktif dengan angkanya, dan jumlah dadu terakhir
-  const e = $('#jejer'), d = G?.dadu; e.hidden = !d; $('#game').classList.toggle('berdadu', !!d); if (!d) return; const j = mata?.reduce((a, b) => a + b, 0), kini = cocok && G.actor >= 0 && !(G.drawn && mata === d.mata);
+  const e = $('#jejer'), d = G?.dadu; e.hidden = !d; e.classList.toggle('undi', undi); $('#game').classList.toggle('berdadu', !!d); if (!d) return; const j = mata?.reduce((a, b) => a + b, 0), kini = cocok && G.actor >= 0 && !(G.drawn && mata === d.mata);
   const h = `<b class="jumlah ${kini ? 'ada' : ''}">${kini ? j : ico('i-dadu')}</b>${d.aktif.map(a => `<button data-do="jurus" data-v="${a.k}" class="${B.DADU.KARTU[a.k].kuat ? 'kuat' : ''} ${kini && a.j === j ? 'kena' : ''}" aria-label="${a.j}: ${B.DADU.KARTU[a.k].nama}">${art.jurus(a.k, false)}<b>${a.j}</b></button>`).join('')}${d.arah < 0 ? `<i class="arah" aria-label="Arah berbalik">${art.lambang('balikarah', 34)}</i>` : ''}`;
   const kunci = d.aktif.map(a => a.k + a.j).join() + kini + j + d.arah; if (e.dataset.k !== kunci) { e.dataset.k = kunci; e.innerHTML = h; }
 }
@@ -617,6 +618,46 @@ function lembarDadu(box, acts) {
   if (x.butuh === 'T') { const list = G.open.filter(B.takeable).sort((a, b) => ord(a) - ord(b)); return box(x.id, 'Ambil 1 kartu', `<div class="pickrow">${list.map(c => slot(c, c)).join('')}</div>${acts('terbuka', 'Ambil', !sel, abaikan)}`, list.length > 5); }
   const n = perlu(), buang = x.wajib || x.butuh === '+', boleh = D.pilihan(G, V).filter(c => !G.tut || c === '4D'), H = [...G.hands[V], ...(x.butuh === '+' ? [x.t] : [])].filter(c => !x.kartu.includes(c)).sort((a, b) => ord(a) - ord(b));
   return box(x.id, `${buang ? 'Buang' : 'Pilih'} ${n} ${buang ? 'kartu' : 'kartumu'}`, `<div class="pickrow">${H.map(c => `<button class="slot ${banyak.includes(c) ? 'sel' : ''}" data-do="pilihkartu" data-v="${c}" data-f="k${c}" aria-pressed="${banyak.includes(c)}" aria-label="${say(c)}" ${boleh.includes(c) ? '' : 'disabled'}>${card(c)}</button>`).join('')}</div>${acts('kartuku', buang ? 'Buang' : 'Pilih', banyak.length !== n, x.wajib ? '' : abaikan)}`, H.length > 5);
+}
+// Undian kartu skill di awal game: empat baris miring bergulir berlawanan arah, berhenti satu per satu, lalu kartunya terbang ke pinggir meja.
+// Hasilnya sudah ditentukan engine; di sini hanya ditampilkan. Isi tiap baris: semua kartu sejenis (kuat atau ringan) yang boleh keluar di game ini.
+async function undian(s, my) {
+  const D = B.DADU, W = innerWidth, H = innerHeight, atas = $('.top').getBoundingClientRect().bottom, ruang = H - atas, SUDUT = 15 * Math.PI / 180, tinggi = Math.min(150, Math.max(56, ruang / 4.8)), kiri = Math.min(W * .25, 190), sela = tinggi * .11, k = tinggi * .84, langkah = k * 1.13, lebar = W / Math.cos(SUDUT) + H * Math.sin(SUDUT) + 40;
+  const e = document.createElement('div'); e.className = 'undian'; e.setAttribute('aria-hidden', 'true'); e.style.setProperty('--t', tinggi + 'px'); e.style.setProperty('--k', k + 'px');
+  const R = s.dadu.aktif.map((a, i) => {
+    const kuat = D.KARTU[a.k].kuat, isi = D.KUNCI.filter(x => D.KARTU[x].kuat === kuat && !(s.players.length < 3 && D.BERTIGA.includes(x))).sort(() => Math.random() - .5), n = isi.length, m = n + Math.ceil(lebar / langkah) + 3, y = (i - 1.5) * (tinggi + sela), b = document.createElement('div');
+    b.className = 'lajur' + (kuat ? ' kuat' : ''); b.style.width = lebar + 'px'; b.innerHTML = `<div class="rel">${Array.from({ length: m }, (_, j) => `<i style="left:${j * langkah - k / 2}px">${art.jurus(isi[j % n], false)}</i>`).join('')}</div><div class="nama"><b>${a.j}</b><span>${D.KARTU[a.k].nama}</span></div>`; b.lastChild.style.width = Math.min(420, W / 2 + kiri - k * .72 - 14) + 'px'; e.append(b);
+    const arah = i % 2 ? -1 : 1, x0 = -kiri - y * Math.tan(SUDUT); b.style.transform = `translate(-50%,-50%) rotate(-15deg) translateY(${y}px)`; b.style.setProperty('--x', x0 + 'px');
+    return { b, rel: b.firstChild, isi, n, x0, arah, w: isi.indexOf(a.k), P: n * langkah, henti: [2100, 3000, 3900, 5200][i], rem: [900, 900, 1000, 1700][i], v: langkah * [.0125, .0135, .0125, .0135][i], lewat: 0 };
+  });
+  e.style.setProperty('--y', atas + ruang / 2 - kiri * Math.tan(SUDUT) + 'px'); $('#game').append(e); const letak = (r, sisa) => { const x = r.x0 - r.w * langkah - r.arah * sisa, geser = x - r.P * Math.ceil((x + lebar / 2 + langkah) / r.P); r.rel.style.transform = `translate3d(${geser}px,0,0)`; return geser; };
+  const sisa = (r, t) => { const u = (t - (r.henti - r.rem)) / r.rem; return u <= 0 ? r.v * r.rem / 3 + r.v * (r.henti - r.rem - t) : r.v * r.rem / 3 * (1 - Math.min(1, u)) ** 3; };
+  let laju2 = laju(); const buru = () => { laju2 = laju() * 3; }, lanjut = () => my === epoch && e.isConnected; e.addEventListener('pointerdown', buru);
+  try {
+    for (const r of R) { letak(r, sisa(r, 0)); r.b.animate([{ translate: `${-r.arah * 110}vw 0` }, { translate: '0 0' }], { duration: 420 / laju(), easing: 'cubic-bezier(.2,.8,.3,1)' }); }
+    e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160 }); sound.play('undi'); if (deep()) D3.stop();
+    await new Promise(ok => {
+      let t = 0, dulu = performance.now(), genderang = 260, tik = 0, tegang = false;
+      const maju = kini => {
+        if (!lanjut()) return ok(); t += Math.min(120, kini - dulu) * laju2; dulu = kini; const aktif = R.find(r => t < r.henti);
+        for (const r of R) {
+          if (r.beres) continue; const q = sisa(r, t); r.geser = letak(r, q);
+          const c = Math.round(q / langkah); if (r === aktif && c !== r.lewat) { r.lewat = c; if (kini - tik > 48) { tik = kini; sound.play('tik', R.indexOf(r)); } }
+          if (t >= r.henti) { r.beres = true; const j = Math.round((r.x0 - r.geser) / langkah); r.pilih = r.rel.children[j]; r.pilih.classList.add('pilih'); r.b.classList.add('beres'); const i = R.indexOf(r); sound.play('henti', i); buzz(i === 3 ? [50, 40, 90] : 35); e.animate(Array.from({ length: 7 }, (_, z) => { const g = (i === 3 ? 1.5 : 1) * (1 - z / 6) ** 2; return { transform: `translate(${Math.sin(z * 2.6) * 9 * g}px,${Math.sin(z * 3.4 + 1) * 7 * g}px)` }; }), { duration: 300 }); }
+        }
+        if (aktif && t > genderang) { const p = t / R[3].henti; sound.play('genderang', p); genderang = t + 330 - 190 * p; } if (!tegang && t > R[2].henti + 80) { tegang = true; sound.play('tegang'); }
+        if (t < R[3].henti) requestAnimationFrame(maju); else ok();
+      }; requestAnimationFrame(maju);
+    });
+    if (!lanjut()) return; await wait(1500 / laju2); if (!lanjut()) return; if (deep()) D3.start();
+    const ke = all('#jejer button'); sound.play('terbang'); for (const r of R) { r.pilih.style.opacity = 0; r.b.animate([{ translate: '0 0' }, { translate: `${r.arah * 115}vw 0` }], { duration: 460, easing: 'cubic-bezier(.6,0,.9,.5)', fill: 'forwards' }); }
+    const dari = R.map(r => { const g = r.pilih.getBoundingClientRect(); return [g.x + g.width / 2, g.y + g.height / 2]; }); e.animate([{ background: getComputedStyle(e).backgroundColor }, { background: 'transparent' }], { duration: 460, fill: 'forwards' });
+    await Promise.all(R.map(async (r, i) => { // kartunya mendarat satu per satu
+      const g = ke[i].getBoundingClientRect(), c = document.createElement('div'); c.className = 'terbang'; c.innerHTML = art.jurus(s.dadu.aktif[i].k, false); c.style.cssText = `left:${g.x}px;top:${g.y}px;width:${g.width}px`; document.body.append(c); const x = dari[i][0] - g.x - g.width / 2, y = dari[i][1] - g.y - g.height / 2, z = k * 1.2 / g.width;
+      await c.animate([{ transform: `translate(${x}px,${y}px) rotate(-15deg) scale(${z})` }, { transform: `translate(${x * .45}px,${y * .55 - 20}px) rotate(6deg) scale(${1 + (z - 1) * .55})`, offset: .55 }, { transform: 'none' }], { duration: 560 / laju() + 120, delay: i * 90, easing: 'cubic-bezier(.4,0,.3,1)', fill: 'both' }).finished.catch(() => {});
+      c.remove(); if (!lanjut()) return; ke[i].style.visibility = 'visible'; ke[i].animate([{ scale: 1.3 }, { scale: 1 }], { duration: 220 }); sound.play('deal');
+    }));
+  } finally { e.remove(); for (const c of all('.terbang')) c.remove(); if (D3 && root.classList.contains('tiga')) D3.start(); for (const b of all('#jejer button')) b.style.visibility = ''; }
 }
 function tanda(i, k) { // lambang skill muncul sebentar di atas pemain yang terkena
   if (!G?.players[i] || !B.DADU.KARTU[k]) return; const r = letakWajah(i), e = document.createElement('div'); e.className = 'tanda'; e.innerHTML = art.lambang(k, 76); e.style.left = r.x + r.width / 2 + 'px'; e.style.top = r.y + r.height / 2 + 'px'; document.body.append(e);
@@ -693,7 +734,7 @@ const JAM = () => (G.timer && G.actor >= 0 && !G.players[G.actor].bot && !spin &
 function jarum() {
   const e = all('.jam'); if (!e.length) return; const penuh = G.timer * 1000, ms = kind === 'local' ? jam : room?.game?.v === G.v ? room.sisa - (performance.now() - room.got) : penuh, s = Math.max(0, Math.min(G.timer, Math.ceil(ms / 1000)));
   for (const x of e) { if (x.dataset.s !== String(s)) x.dataset.s = s; x.style.setProperty('--k', Math.max(0, Math.min(1, ms / penuh)).toFixed(3)); x.classList.toggle('gawat', s <= 5); }
-  const k = G.gid + G.v + '.' + s; if (mine() && !busy && s <= 5 && k !== terakhir) { terakhir = k; if (s) sound.play('tick'); else { toast('Waktu habis', 1600); buzz(60); } }
+  const k = G.gid + G.v + '.' + s; if (mine() && !busy && s <= 5 && k !== terakhir) { terakhir = k; if (s) sound.play('detik', s); else { sound.play('habis'); toast('Waktu habis', 1600); buzz(60); } }
 }
 setInterval(() => {
   const t = performance.now(), dt = t - detak; detak = t; if (where !== 'game' || !G?.timer || G.actor < 0) return;

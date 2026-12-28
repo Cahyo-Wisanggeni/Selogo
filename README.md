@@ -47,7 +47,7 @@ Kalau tumpukan tertutup habis duluan, skor tertinggi yang menang. Sudah bosan 41
 
 <p><img src="docs/dadu.webp" width="100%" alt="Dua dadu di meja Pantai berjumlah 3, cocok dengan kartu aktif Tukar Pilih"></p>
 
-Host boleh menyalakan 2 atau 3 dadu. Tiap game, 4 dari 30 kartu skill diacak jadi kartu aktif dan diberi angka. Dadu dilempar di awal giliranmu. Kalau jumlahnya cocok, pilih **Pakai** atau **Abaikan**, lalu ambil dan buang kartu seperti biasa. Bawaannya mati, jadi SELOGO klasik tidak berubah. Baru pertama kali? Ada latihan satu menit di Cara main.
+Host boleh menyalakan 2 atau 3 dadu. Tiap game, 4 dari 30 kartu skill diacak jadi kartu aktif dan diberi angka. Dadu dilempar di awal giliranmu. Kalau jumlahnya cocok, pilih **Pakai** atau **Abaikan**, lalu ambil dan buang kartu seperti biasa. Bawaannya mati, jadi SELOGO klasik tidak berubah. Keempat kartunya diundi di depan semua pemain saat game dimulai. Baru pertama kali? Ada latihan satu menit di Cara main.
 
 <p><img src="docs/jurus.webp" width="100%" alt="Tiga puluh kartu skill: 15 kartu kuat berbingkai emas dan 15 kartu ringan berbingkai krem"></p>
 

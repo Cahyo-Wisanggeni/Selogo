@@ -176,7 +176,8 @@
 
   // Lama bot "berpikir" di ruang online (ms). Cukup untuk menampilkan langkah sebelumnya di layar semua orang.
   const TAMPIL = { spin: 6600, lead: 5200, draw: 900, take: 900, two: 1000, drop: 800, ace: 2100, aim: 1100, steal: 2400, ignore: 1600, out: 1500, dadu: 1500, pakai: 1150, pindah: 750, taruh: 450, lewat: 900, lagi: 700, tangkis: 1100, pantul: 1100, buka: 900, kocok: 600 };
-  const tampil = s => s.ev.reduce((t, e) => t + (TAMPIL[e.k] || 0) + (e.k === 'drop' && B.aktif(s, e.c[0]) ? 1100 : 0), 0);
+  const UNDIAN = 6200; // empat kartu skill diundi di awal game Mode Dadu
+  const tampil = s => s.ev.reduce((t, e) => t + (TAMPIL[e.k] || 0) + (e.k === 'spin' && s.dadu ? UNDIAN : 0) + (e.k === 'drop' && B.aktif(s, e.c[0]) ? 1100 : 0), 0);
   const jeda = s => tampil(s) + 550 + (s.v * 7919) % 650;
   // Batas waktu giliran. Ambil lalu buang memakai satu jatah; tiap skill, dan buangan sesudahnya, mendapat jatah baru. Lama animasi tidak ikut dihitung.
   // a = keadaan sebelumnya, b = sekarang, lama = batas yang sedang berjalan, kini = jam yang dipakai pemanggilnya. Hasilnya jam habisnya, atau 0 kalau tidak dibatasi.

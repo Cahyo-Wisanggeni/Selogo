@@ -35,6 +35,10 @@ Warna antarmukanya ada di `:root[data-latar]` (`web/style.css`), warna dunia, ca
 | Huruf | Titan One untuk judul dan angka besar, Fredoka untuk teks. Semuanya putih dengan outline gelap, termasuk ikon. Tebalnya mengikuti ukuran huruf (`--tebal`), warnanya mengikuti latar (`--tepi`) dan cokelat di atas kuning. Angka dan logo di kartu ikut beroutline |
 | Gerak | Tangan karet yang bisa melar, kartu terasa berbobot, semua kembali diam. Efek besar hanya untuk skill dan kemenangan. Pemenang duduk tenang, hanya kepalanya yang menoleh ke kanan dan ke kiri |
 
+**Efek suara.** Momen besar memakai alat yang sama di `sound.js`: dentum, taiko, tiup, genta, dan naik, semuanya lewat satu gaung, dan musik mengecil selama bunyinya berjalan. Bunyi yang sering diulang (ketuk, ambil, bagi) tetap pendek. Tiap dentuman punya lapisan nada tengah, karena speaker HP tidak bisa membunyikan nada rendah.
+
+**Undian kartu skill.** Empat baris miring 15 derajat dengan garis krem, bergulir kanan, kiri, kanan, kiri, lalu berhenti satu per satu. Hasilnya dari engine; layar hanya menampilkannya. Lamanya dihitung `UNDIAN` di `bot.js` supaya bot dan timer menunggu.
+
 **Kartu skill dadu.** Bidang 120 x 164, sinar dan warna dasarnya mengikuti latar lewat variabel CSS. Bingkai emas untuk kartu kuat, krem untuk yang ringan. Satu lambang per kartu dengan outline cokelat tua, tanpa emoji. Resepnya di `web/jurus.js`; efeknya ditulis sekali saja di `dadu.js`.
 
 **Avatar.** Delapan tokoh memakai rangka dan gerakan yang sama. Resepnya di `web/tokoh.js`: rambut, kepala, dan badan ditulis sebagai gabungan bola, telur, dan batang yang dilebur halus, lalu dijadikan permukaan. Nama dan warna latarnya di `web/art.js`, jumlahnya di `engine.js` (`LOOKS`). Wajah kecilnya (`wajah-*.webp`) dipotret dari model 3D dengan `alat/wajah.js`, jadi harus dibuat ulang kalau modelnya berubah. Di layar pilih avatar, latarnya polos mengikuti warna tokohnya.
