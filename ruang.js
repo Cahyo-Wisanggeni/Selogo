@@ -3,6 +3,7 @@
 // Siapa yang sedang tersambung hanya diketahui pemanggilnya, jadi fungsi di sini menerima `on`: pemain => tersambung atau tidak.
 (function (root) {
   const node = typeof module !== 'undefined' && module.exports, B = node ? require('./engine.js') : root.Selogo, BOT = node ? require('./bot.js') : root.SelogoBot;
+  const LEBIH = 700; // kelonggaran untuk langkah yang masih di perjalanan saat waktunya habis
   const IDLE = 3 * 3600e3, HURUF = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
   class Oops extends Error {} // pesan untuk pemain, bukan galat program
   const acak = n => root.crypto.getRandomValues(new Uint32Array(1))[0] % n;
@@ -21,16 +22,17 @@
   function addBot(r) { const look = wajahBot(r); r.players.push({ token: '', id: acak(0xffffffff).toString(16).padStart(8, '0'), name: BOT.NAMA[look], look, bot: true, lost: 0, last: {} }); }
   function geser(r, k) { const b = !r.game && r.players.find(q => q.bot && q.look === k); if (b) { b.look = wajahBot(r, k); b.name = BOT.NAMA[b.look]; } } // avatar yang dimau orang: botnya yang ganti
   const orang = q => !q.bot;
-  function create(c, who) { const r = { code: c, players: [], mode: 41, sessions: 1, level: 2, game: null, note: '', rev: 0, at: Date.now(), moved: 0 }; add(r, who); return r; }
+  function create(c, who) { const r = { code: c, players: [], mode: 41, sessions: 1, level: 2, skill: B.SKILL, timer: 0, game: null, note: '', rev: 0, at: Date.now(), moved: 0 }; add(r, who); return r; }
   const host = (r, on) => r.players.find(q => orang(q) && on(q)) || r.players.find(orang);
   const turnOf = r => (r.game && r.game.actor >= 0 ? r.players.find(x => x.id === r.game.players[r.game.actor].id) : undefined);
+  function langkah(r, n) { r.batas = BOT.batas(r.game, n, r.batas, Date.now()); r.game = n; r.moved = Date.now(); } // setiap perubahan permainan lewat sini, supaya batas waktunya ikut
   const playing = (r, p) => !!r.game && r.game.players.some(x => x.id === p.id);
 
   // Yang dikirim ke satu pemain: kartu orang lain sudah disensor oleh B.view.
   function view(r, p, on) {
     const i = r.game ? r.game.players.findIndex(q => q.id === p.id) : -1; // datang di tengah permainan: menunggu di ruang, tanpa melihat kartu siapa pun
     return {
-      code: r.code, status: !r.game ? 'lobby' : i < 0 ? 'wait' : 'play', mode: r.mode, sessions: r.sessions, level: r.level || 2, note: r.note, rev: r.rev,
+      code: r.code, status: !r.game ? 'lobby' : i < 0 ? 'wait' : 'play', mode: r.mode, sessions: r.sessions, level: r.level || 2, skill: B.susun(r.skill), timer: r.timer || 0, sisa: r.game && r.batas ? Math.max(0, r.batas - Date.now()) : 0, note: r.note, rev: r.rev,
       me: p.id, host: host(r, on)?.id, players: r.players.map(q => ({ id: q.id, name: q.name, on: on(q), look: q.look, main: playing(r, q), ...(q.bot ? { bot: true } : {}) })),
       since: r.game ? Date.now() - r.moved : 0, gone: r.game ? r.players.filter(q => !on(q)).map(q => [q.id, Date.now() - q.lost]) : [],
       game: i < 0 ? null : B.view(r.game, i),
@@ -48,11 +50,13 @@
       geser(r, b.look); add(r, b);
     },
     sync() {},
-    set({ mode, sessions, level }, r, p, on) {
+    set({ mode, sessions, level, skill, timer }, r, p, on) {
       if (p !== host(r, on) || r.game) return;
       if (mode === 41 || mode === 31) r.mode = mode;
       if (Number.isInteger(sessions) && sessions >= 1 && sessions <= 20) r.sessions = sessions;
       if (level === 1 || level === 2 || level === 3) r.level = level;
+      if (typeof skill === 'string') r.skill = B.susun(skill);
+      if (B.TIMER.includes(timer)) r.timer = timer;
     },
     bot({ buang }, r, p, on) { // host menambah satu bot, atau mengeluarkan bot tertentu
       if (p !== host(r, on) || r.game) return;
@@ -64,7 +68,7 @@
     pass(b, r, p, on) {
       const g = r.game, q = turnOf(r); if (!q || q === p) return;
       const again = g.players[g.actor].skip, idle = Date.now() - r.moved;
-      if (!on(q) ? again || Date.now() - q.lost > 20e3 : idle > (again ? 8e3 : p === host(r, on) ? 60e3 : 120e3)) chase(r);
+      if (!on(q) ? again || Date.now() - q.lost > 20e3 : idle > (again ? 8e3 : p === host(r, on) ? 60e3 : 120e3)) chase(r, on);
     },
     start(b, r, p, on) {
       if (p !== host(r, on) || (r.game && r.game.phase !== 'over')) return;
@@ -72,37 +76,39 @@
       if (ready.length < 2) throw new Oops('Butuh minimal 2 pemain yang tersambung.');
       r.players = ready; r.note = '';
       const at = B.seats(ready.length);
-      r.game = B.create({ mode: r.mode, sessions: r.sessions, players: ready.map((q, i) => ({ id: q.id, name: q.name, seat: at[i], look: q.look, ...(q.bot ? { bot: r.level || 2 } : {}) })) }); r.moved = Date.now();
+      r.game = null; langkah(r, B.create({ skill: r.skill, timer: r.timer || 0, mode: r.mode, sessions: r.sessions, players: ready.map((q, i) => ({ id: q.id, name: q.name, seat: at[i], look: q.look, ...(q.bot ? { bot: r.level || 2 } : {}) })) }));
     },
     act({ a, v }, r, p, on) {
       if (!r.game || !a || typeof a !== 'object' || v !== r.game.v) return; // langkah ganda atau basi diabaikan
       if (a.t === 'next' && p !== host(r, on)) return;
-      const next = B.apply(r.game, { t: a.t, c: a.c, i: a.i, to: a.to, p: r.game.players.findIndex(q => q.id === p.id) }); if (next) { r.game = next; r.moved = Date.now(); }
+      const next = B.apply(r.game, { t: a.t, c: a.c, i: a.i, to: a.to, p: r.game.players.findIndex(q => q.id === p.id) }); if (next) langkah(r, next);
     },
     end(b, r, p, on) { if (r.game && p === host(r, on)) { r.note = r.game.phase === 'over' ? '' : p.name + ' menghentikan permainan'; r.game = null; } },
     leave(b, r, p) {
       // Masih ada minimal 2 pemain: permainan lanjut tanpa dia. Papan hasil akhir juga tetap terbuka untuk yang lain.
       const i = r.game && r.game.phase !== 'over' ? r.game.players.findIndex(q => q.id === p.id) : -1;
-      if (i >= 0) { const actor = r.game.actor; r.game = B.quit(r.game, i); if (!r.game) r.note = p.name + ' keluar, permainan dihentikan'; else if (actor === i) r.moved = Date.now(); }
+      if (i >= 0) { const n = B.quit(r.game, i), moved = r.moved, giliran = r.game.actor === i; if (!n) { r.game = null; r.note = p.name + ' keluar, permainan dihentikan'; } else { langkah(r, n); if (!giliran) r.moved = moved; } }
       r.players = r.players.filter(q => q !== p); if (!r.players.some(orang)) r.players = []; // tinggal bot: ruangnya ditutup
     },
   };
   const SEPI = ['sync', 'poke']; // tidak mengubah ruang, jadi tidak perlu dikabarkan
 
-  // Langkah yang jalan sendiri: giliran bot, atau giliran pemain terputus yang sudah pernah dilewati (tidak perlu ditunggu lagi sampai ia kembali).
+  // Langkah yang jalan sendiri: giliran bot, giliran yang waktunya habis, atau giliran pemain terputus yang sudah pernah dilewati (tidak perlu ditunggu lagi sampai ia kembali).
   // Hasilnya berapa milidetik lagi langkah itu boleh jalan, atau null kalau semua menunggu manusia. Tanpa penonton, bot ikut berhenti.
   function otomatis(r, on) {
-    const g = r.game, a = g && g.actor >= 0 && g.players[g.actor]; if (!a || !r.players.some(q => orang(q) && on(q))) return null;
+    const g = r.game, a = g && g.actor >= 0 && g.players[g.actor]; if (!a) return null; if (!r.players.some(q => orang(q) && on(q))) { r.sepi = true; return null; }
+    if (r.sepi) { r.sepi = false; if (r.batas) r.batas = Math.max(r.batas, Date.now() + g.timer * 1000); } // semua sempat pergi: yang kembali tidak langsung kehilangan gilirannya
     if (a.bot) return Math.max(150, r.moved + BOT.jeda(g) - Date.now());
-    const q = turnOf(r); return q && a.skip && !on(q) ? Math.max(150, Math.max(r.moved, q.lost) + 2500 - Date.now()) : null;
+    const q = turnOf(r), t = Math.min(r.batas ? r.batas + LEBIH : Infinity, q && a.skip && !on(q) ? Math.max(r.moved, q.lost) + 2500 : Infinity); return t < Infinity ? Math.max(150, t - Date.now()) : null;
   }
-  function jalan(r) { const g = r.game, a = g.players[g.actor]; return a.bot ? pikir(r, g, a.bot) : chase(r); }
+  function jalan(r, on) { const g = r.game, a = g.players[g.actor]; return a.bot ? pikir(r, g, a.bot) : chase(r, on); }
   function pikir(r, g, tingkat) {
     const a = BOT.langkah(B.view(g, g.actor), g.actor, tingkat); let n = a && B.apply(g, { ...a, p: g.actor });
     if (!n) { n = B.pass(g); if (n) delete n.players[g.actor].skip; } // seharusnya tidak pernah: langkahnya selalu sah
-    if (n) r.game = n; r.moved = Date.now(); return !!n;
+    if (n) langkah(r, n); else r.moved = Date.now(); return !!n;
   }
-  function chase(r) { const n = B.pass(r.game); if (n) r.game = n; r.moved = Date.now(); return !!n; }
+  // Melewati satu giliran: ambil kartu tertutup lalu buang kartu itu. Orang yang masih tersambung tidak ditandai pernah hilang, ia hanya kehabisan waktu.
+  function chase(r, on) { const i = r.game.actor, q = turnOf(r), n = B.pass(r.game); if (n) { if (r.game.timer && q && on(q)) delete n.players[i].skip; langkah(r, n); } else r.moved = Date.now(); return !!n; }
 
   const api = { IDLE, SEPI, Oops, code, okToken, create, view, ops, otomatis, jalan };
   if (node) module.exports = api; else root.SelogoRuang = api;

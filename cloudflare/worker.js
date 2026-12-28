@@ -91,7 +91,7 @@ export class Ruang {
   alarm() { // giliran bot atau pemain yang hilang, atau ruang yang sudah lama sepi
     const r = this.r; if (!r) return; const ms = otomatis(r, this.on);
     if (ms > 200) return this.ctx.storage.setAlarm(Date.now() + ms); // terbangun terlalu dini
-    if (ms !== null && jalan(r)) return this.tell();
+    if (ms !== null && jalan(r, this.on)) return this.tell();
     if (Date.now() - r.at < IDLE - 1000) return this.ctx.storage.setAlarm(r.at + IDLE);
     for (const w of this.ctx.getWebSockets()) w.close(1000, 'sepi');
     this.r = null; return this.ctx.storage.deleteAll();

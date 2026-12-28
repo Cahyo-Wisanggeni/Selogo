@@ -10,6 +10,9 @@
   const isAce = c => rank(c) === 'A';
   // Kartu 2, 3, 4 tidak pernah boleh diambil dari tumpukan terbuka.
   const takeable = c => !!c && !['2', '3', '4'].includes(rank(c));
+  // Yang boleh diatur host: skill mana yang jalan (2, 3, dan dua As), dan batas waktu giliran dalam detik (0 = tanpa batas).
+  const SKILL = '23A', TIMER = [0, 10, 15, 20, 30];
+  const susun = x => (typeof x === 'string' ? [...SKILL].filter(k => x.includes(k)).join('') : SKILL), aktif = (s, k) => susun(s.skill).includes(k);
 
   // Pengacak sfc32. State-nya ikut disimpan di permainan, jadi seed + langkah yang sama selalu memberi hasil yang sama.
   const newSeed = () => Array.from(root.crypto.getRandomValues(new Uint32Array(4)));
@@ -42,9 +45,9 @@
   // Makin besar makin bagus. Di Maks 31, lewat dari 31 jatuh ke bawah, makin jauh makin bawah.
   const merit = (total, mode) => mode === 31 && total > 31 ? -1000 - total : total;
 
-  function create({ mode, sessions, players, seed }) {
+  function create({ mode, sessions, players, seed, skill, timer }) {
     const s = {
-      ver: 1, gid: newSeed()[0].toString(36), rng: seed || newSeed(), v: 0, mode, sessions, session: 0,
+      ver: 1, gid: newSeed()[0].toString(36), rng: seed || newSeed(), v: 0, mode, sessions, session: 0, skill: susun(skill), timer: TIMER.includes(timer) ? timer : 0,
       players: players.map(p => ({ id: p.id, name: p.name, seat: p.seat, look: p.look ?? p.seat, ...(p.bot ? { bot: p.bot } : {}) })).sort((a, b) => a.seat - b.seat),
       starter: 0, results: [], log: [],
     };
@@ -92,7 +95,7 @@
     s.ctx = null;
     const w = winner(s);
     if (w >= 0) return finish(s, 'target', w);
-    for (let k = 0; k < n; k++) {
+    if (aktif(s, 'A')) for (let k = 0; k < n; k++) {
       const p = (s.turn + k) % n;
       if (s.hands[p].filter(isAce).length >= 2) { s.phase = 'ace'; s.actor = p; return s; }
     }
@@ -151,8 +154,8 @@
         s.fresh[me] = s.fresh[me].filter(c => c !== a.c);
         note(s, { k: 'drop', p: me, c: a.c });
         if (winner(s) >= 0) return settle(s);
-        if (rank(a.c) === '2' && s.open.some(takeable)) { s.phase = 'two'; return s; }
-        if (rank(a.c) === '3') { s.phase = 'target'; s.ctx = { k: '3' }; return s; }
+        if (rank(a.c) === '2' && aktif(s, '2') && s.open.some(takeable)) { s.phase = 'two'; return s; }
+        if (rank(a.c) === '3' && aktif(s, '3')) { s.phase = 'target'; s.ctx = { k: '3' }; return s; }
         return settle(s);
       }
       case 'two:take': {
@@ -223,7 +226,7 @@
     try {
       const n = s.players.length, all = [...s.stock, ...s.open, ...s.hands.flat()];
       return s.ver === 1 && n >= 2 && n <= 4 && (s.mode === 41 || s.mode === 31) && s.hands.length === n && s.fresh.length === n
-        && Array.isArray(s.log) && Array.isArray(s.ev) && Array.isArray(s.results) && s.rng.length === 4
+        && (s.skill === undefined || s.skill === susun(s.skill)) && (s.timer === undefined || TIMER.includes(s.timer)) && Array.isArray(s.log) && Array.isArray(s.ev) && Array.isArray(s.results) && s.rng.length === 4
         && s.players.every(p => typeof p.name === 'string' && p.seat >= 0 && p.seat <= 3 && (p.look === undefined || (Number.isInteger(p.look) && p.look >= 0 && p.look < LOOKS)) && (p.bot === undefined || [1, 2, 3].includes(p.bot))) && s.turn >= 0 && s.turn < n && s.actor >= -1 && s.actor < n
         && ['draw', 'discard', 'two', 'ace', 'target', 'pick', 'peek', 'end', 'over'].includes(s.phase)
         && all.length === 52 && all.every(isCard) && new Set(all).size === 52;
@@ -286,6 +289,6 @@
     return rows;
   }
 
-  const api = { SUITS, RANKS, LOOKS, rank, suit, value, isCard, isAce, takeable, score, merit, create, apply, view, valid, seats, board, best, gain, pass, quit };
+  const api = { SUITS, RANKS, LOOKS, SKILL, TIMER, susun, aktif, rank, suit, value, isCard, isAce, takeable, score, merit, create, apply, view, valid, seats, board, best, gain, pass, quit };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Selogo = api;
 })(typeof self !== 'undefined' ? self : globalThis);

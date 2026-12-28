@@ -37,4 +37,4 @@ Warna antarmukanya ada di `:root[data-latar]` (`web/style.css`), warna dunia, ca
 
 **Anggaran.** Sekitar 60 sampai 150 panggilan gambar dan 70 sampai 200 ribu segitiga per bingkai, termasuk bayangan. Kualitas turun sendiri kalau perangkat kewalahan: resolusi, lalu bayangan, lalu pindah ke meja 2D. Persiapan 3D dan pembentukan avatar dicicil supaya halaman tidak pernah membeku lebih dari sekitar sepertiga detik di HP lambat.
 
-**Asal bahan.** Semua gambar, model, tekstur, musik, dan efek suara dibuat dari kode di folder ini. Bagian dari pihak lain: three.js r187 (MIT) serta huruf Titan One, Fredoka, dan Lilita One (SIL Open Font License 1.1). Teks lisensinya di `LISENSI-PIHAK-LAIN.txt`.
+**Asal bahan.** Semua gambar, model, tekstur, musik, dan efek suara dibuat dari kode di folder ini. Bagian dari pihak lain: kartu tema Klasik (CC0), three.js r187 (MIT) serta huruf Titan One, Fredoka, dan Lilita One (SIL Open Font License 1.1). Teks lisensinya di `LISENSI-PIHAK-LAIN.txt`.

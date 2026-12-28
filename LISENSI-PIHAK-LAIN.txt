@@ -24,6 +24,12 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
+=== Kartu tema Klasik ===
+
+web/klasik.webp dan web/klasik-contoh.webp
+Dari Public Domain Playing Cards, https://github.com/AustinGabriel/Public-Domain-and-CC0-Playing-Cards
+CC0 1.0 Universal, https://creativecommons.org/publicdomain/zero/1.0/
+
 === Huruf ===
 
 Huruf yang ikut di folder ini:

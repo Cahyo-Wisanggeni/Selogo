@@ -72,4 +72,12 @@ A.equal(B.quit(mk([X, Y]), 0), null); // tinggal berdua: permainan berhenti, buk
 s = B.pass(mk([X, Y], { top: ['9S', '9H', '9C'] })); A.equal(s.players[0].skip, true); s = B.pass(s); A.equal(s.actor, 0); s = go(s, { t: 'stock', p: 0 }); A.ok(!s.players[0].skip);
 // avatar: nomor di luar daftar membuat simpanan ditolak
 s = mk([X, Y]); A.ok(B.valid({ ...s, players: s.players.map((p, i) => ({ ...p, look: B.LOOKS - 1 - i })) })); A.ok(!B.valid({ ...s, players: s.players.map(p => ({ ...p, look: B.LOOKS })) })); A.ok(!B.valid({ ...s, players: s.players.map(p => ({ ...p, look: '<b>' })) }));
+// skill yang dimatikan host: kartunya dibuang seperti kartu biasa, dan 2 As boleh dipegang
+const tanpa = (s, skill) => Object.assign(s, { skill });
+s = go(tanpa(mk([X, Y], { open: ['KS'], top: ['2C'] }), '3A'), { t: 'stock', p: 0 }, { t: 'discard', p: 0, c: '2C' }); A.equal(s.actor, 1); A.equal(s.phase, 'draw');
+s = go(tanpa(mk([X, Y], { top: ['3C'] }), '2A'), { t: 'stock', p: 0 }, { t: 'discard', p: 0, c: '3C' }); A.equal(s.actor, 1);
+s = go(tanpa(mk([['AS', '6H', '7D', '8C'], Y], { top: ['AH'] }), '23'), { t: 'stock', p: 0 }); A.equal(s.phase, 'discard'); s = go(s, { t: 'discard', p: 0, c: '6H' }); A.equal(s.actor, 1); A.equal(s.hands[0].filter(B.isAce).length, 2);
+A.equal(B.apply(tanpa(mk([X, Y], { open: ['2S'] }), ''), { t: 'open', p: 0 }), null); // 2, 3, 4 tetap tidak bisa diambil
+A.equal(B.susun('A2x'), '2A'); A.equal(B.susun(undefined), '23A'); A.equal(B.susun(''), ''); A.ok(B.valid(tanpa(mk([X, Y]), ''))); A.ok(!B.valid(tanpa(mk([X, Y]), 'A2')));
+A.equal(B.create({ mode: 41, sessions: 1, timer: 15, skill: '3', players: [{ id: 'a', name: 'a', seat: 0 }, { id: 'b', name: 'b', seat: 2 }] }).timer, 15); A.equal(B.create({ mode: 41, sessions: 1, timer: 7, players: [{ id: 'a', name: 'a', seat: 0 }, { id: 'b', name: 'b', seat: 2 }] }).timer, 0);
 console.log('Aturan OK');

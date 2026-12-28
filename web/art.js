@@ -96,6 +96,7 @@
   }
 
   const kawung = (id, size, fill) => `<pattern id="${id}" width="${size}" height="${size}" patternUnits="userSpaceOnUse"><g fill="${fill}" transform="scale(${size / 40})">${[[10, 10, -45], [30, 10, 45], [10, 30, 45], [30, 30, -45]].map(([x, y, a]) => `<ellipse cx="${x}" cy="${y}" rx="4.600" ry="11" transform="rotate(${a} ${x} ${y})"/>`).join('')}<circle cx="20" cy="20" r="2"/><circle r="2"/><circle cx="40" r="2"/><circle cy="40" r="2"/><circle cx="40" cy="40" r="2"/></g></pattern>`;
+  const segel = r => (tema.skill.includes(r) ? seal(r, 34, 246) : ''); // tanda skill di pojok kartu 2, 3, dan As: hilang kalau host mematikan skillnya
   function face(c) {
     if (c === 'blank') return '';
     if (c === 'back') { const [a, b] = PUNGGUNG[punggung.i]; return `${kawung('kw', 36, b)}<rect x="10" y="10" width="180" height="264" rx="12" fill="${a}"/><rect x="18" y="18" width="164" height="248" rx="7" fill="url(#kw)"/><rect x="18" y="18" width="164" height="248" rx="7" fill="none" stroke="${b}" stroke-width="4"/>
@@ -103,15 +104,31 @@
     const r = c.slice(0, -1), s = c.slice(-1), t = TONE[s];
     if ('JQK'.includes(r)) return court(r, s) + corner(r, s, t);
     const ends = corner(r, s, t) + `<g transform="rotate(180 100 142)">${corner(r, s, t)}</g>`;
-    if (r === 'A') return ends + pip(s, 104, 148, 108, t, false, TEPI[s]) + `<g fill="#fff" opacity=".92" transform="translate(104 ${s === 'H' ? 140 : s === 'S' ? 157 : s === 'C' ? 150 : 148}) scale(.9)">${[45, 135, 225, 315].map(a => `<ellipse cy="-13" rx="5.500" ry="12" transform="rotate(${a})"/>`).join('')}<circle r="3" fill="${GOLD}"/></g>` + seal('A', 34, 246);
-    return ends + ROW[r].map(([x, y]) => pip(s, x, y, +r < 4 ? 46 : +r < 7 ? 39 : +r < 9 ? 34 : 30, t, y > 142, TEPI[s])).join('') + (r === '2' || r === '3' ? seal(r, 34, 246) : '');
+    if (r === 'A') return ends + pip(s, 104, 148, 108, t, false, TEPI[s]) + `<g fill="#fff" opacity=".92" transform="translate(104 ${s === 'H' ? 140 : s === 'S' ? 157 : s === 'C' ? 150 : 148}) scale(.9)">${[45, 135, 225, 315].map(a => `<ellipse cy="-13" rx="5.500" ry="12" transform="rotate(${a})"/>`).join('')}<circle r="3" fill="${GOLD}"/></g>` + segel('A');
+    return ends + ROW[r].map(([x, y]) => pip(s, x, y, +r < 4 ? 46 : +r < 7 ? 39 : +r < 9 ? 34 : 30, t, y > 142, TEPI[s])).join('') + (r === '2' || r === '3' ? segel(r) : '');
   }
   const cardSVG = c => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 284" width="200" height="284"><rect x=".5" y=".5" width="199" height="283" rx="17" fill="#fffdf8" stroke="#d5ccc4"/>${face(c)}</svg>`;
   // punggung kartu mengikuti latar: dasar dan coraknya
   const MADU = '#f8c451', PUNGGUNG = [['#7f3626', '#c37f60'], ['#412d7e', '#8271c2'], ['#134c72', '#5795b5'], ['#1c4f32', '#65946a']]; function punggung(i) { punggung.i = i; delete urls.back; } punggung.i = 0;
   const urls = {}, sideURL = () => uri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 284 200" width="284" height="200"><rect width="284" height="200" rx="17" fill="#fffdf8"/><g transform="translate(284 0) rotate(90)">${face('back')}</g></svg>`); // punggung kartu rebah untuk pemain kiri dan kanan
   const uri = svg => 'data:image/svg+xml,' + encodeURIComponent(svg).replace(/%20/g, ' ').replace(/%3D/g, '=').replace(/%3A/g, ':').replace(/%2F/g, '/').replace(/%22/g, "'");
-  const cardURL = c => urls[c] ||= uri(cardSVG(c));
+  const cardURL = c => urls[c + (/^[23A][SHCD]$/.test(c) ? tema.skill : '')] ||= uri(cardSVG(c));
+
+  /* ---------- tema kartu: 0 gambar sendiri, 1 kartu klasik (klasik.webp, dirakit alat/klasik.py) ---------- */
+  const KARTU = ['Selogo', 'Klasik'], tema = { i: 0, skill: '23A' }, VER = root.SELOGO_SERVER ? '?v=' + root.SELOGO_SERVER : '', KLASIK = 'klasik.webp' + VER, BARIS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+  const petak = c => (c === 'back' ? [[1, 0, 0, 1][punggung.i], 4] : [BARIS.indexOf(c.slice(0, -1)), 'SHCD'.indexOf(c.slice(-1))]); // kolom dan baris; punggungnya biru atau merah, ikut latar
+  let lembar = null; const muat = () => lembar ||= new Promise((ok, no) => { const im = new Image(); im.onload = () => im.decode().then(() => ok(im), () => ok(im)); im.onerror = () => { lembar = null; no(Error('klasik')); }; im.src = KLASIK; });
+  const tandaURL = r => urls['tanda' + r] ||= uri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-25 -25 50 50" width="100" height="100">${seal(r, 0, 0)}</svg>`), bertanda = c => (/^[23A][SHCD]$/.test(c) && tema.skill.includes(c[0]) ? c[0] : '');
+  // Satu aturan CSS per kartu, supaya gambarnya tidak ditulis berulang di halaman.
+  const cssKartu = c => { if (!tema.i) return `.k-${c}{background-image:url("${cardURL(c)}")}`; const [k, b] = petak(c), t = bertanda(c); return `.k-${c}{background:${t ? `url("${tandaURL(t)}") 6% 94.4%/25% auto no-repeat,` : ''}#fff url("${KLASIK}") ${(k / 12 * 100).toFixed(3)}% ${b * 25}%/1300% 500%}`; };
+  const buka = async src => { const im = new Image(); im.src = src; try { await im.decode(); } catch { await new Promise(r => { im.onload = im.onerror = r; setTimeout(r, 800); }); } return im; };
+  async function gambar(c) { // untuk kanvas: hasilnya fungsi yang menggambar kartu itu seukuran 200 x 284
+    const im = tema.i && c !== 'blank' ? await muat().catch(() => null) : null; if (!im) { const q = await buka(cardURL(c)); return (g, x, y) => g.drawImage(q, x, y, 200, 284); }
+    const [k, b] = petak(c), t = bertanda(c), q = t && await buka(tandaURL(t)); return (g, x, y) => { g.fillStyle = '#fff'; g.fillRect(x, y, 200, 284); g.drawImage(im, k * 300, b * 426, 300, 426, x, y, 200, 284); if (q) g.drawImage(q, x + 9, y + 221, 50, 50); };
+  }
+  async function sisi() { // punggung rebah untuk pemain kiri dan kanan di meja 2D
+    if (!tema.i) return sideURL(); const im = await muat(), [k, b] = petak('back'), v = document.createElement('canvas'), g = v.getContext('2d'); v.width = 142; v.height = 100; g.translate(142, 0); g.rotate(Math.PI / 2); g.drawImage(im, k * 300, b * 426, 300, 426, 0, 0, 100, 142); return v.toDataURL('image/webp', .9);
+  }
 
   /* ---------- logo ---------- */
   // Huruf: [bentuk, x, putaran, y]. Kedua huruf O diganti keping waru: logonya sama, persis tujuan mainnya.
@@ -135,5 +152,5 @@
     '<path fill="#c0e5d3" d="M0 0h64v64H0z"/><circle cx="16" cy="18" r="8" fill="#fffbd2"/><path fill="#87b7a1" d="M14 44L38 11q3 3 6 0l20 28v10H14z"/><path fill="#f4fff2" d="M33 18l5-7q3 3 6 0l5 7-4 1-4 3-4-3z"/><path fill="#a4c88a" d="M0 38q20-10 64-1v27H0z"/><path fill="#77a86c" d="M0 45q26-9 64 0v19H0z"/><path fill="#4f8553" d="M0 53q30-8 64 0v11H0z"/>',
   ], latar = i => `<svg viewBox="0 0 64 64" aria-hidden="true">${bulatan[i]}</svg>`;
 
-  root.BK = Object.assign(root.BK || {}, { art: { TONE, SHAPE, GLYPH, cardSVG, cardURL, sideURL, logo, FOLK, LATAR, latar, punggung, uri, seal: (k, z = 60) => `<svg viewBox="-26 -26 52 52" width="${z}" height="${z}" aria-hidden="true">${seal(k, 0, 0)}</svg>` } });
+  root.BK = Object.assign(root.BK || {}, { art: { TONE, SHAPE, GLYPH, cardSVG, cardURL, sideURL, KARTU, tema, muat, cssKartu, gambar, sisi, VER, logo, FOLK, LATAR, latar, punggung, uri, seal: (k, z = 60) => `<svg viewBox="-26 -26 52 52" width="${z}" height="${z}" aria-hidden="true">${seal(k, 0, 0)}</svg>` } });
 })(self);

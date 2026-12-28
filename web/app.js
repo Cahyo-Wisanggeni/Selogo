@@ -15,12 +15,21 @@ const ico = s => `<svg aria-hidden="true"><use href="#${s}"/></svg>`;
 const say = c => `${B.rank(c)} ${LOGO[B.suit(c)]}`;
 
 /* ---------- gambar ---------- */
-{ // satu kelas CSS per kartu, supaya gambar kartu tidak ditulis berulang di halaman
-  const st = document.createElement('style'), D = B.SUITS.flatMap(s => B.RANKS.map(r => r + s));
-  st.textContent = D.map(c => `.k-${c}{background-image:url("${art.cardURL(c)}")}`).join('\n') + art.FOLK.map(([, c], i) => `.a-${i}{--a:${c}}.a-${i} i{background-image:url("wajah-${i}.webp${window.SELOGO_SERVER ? '?v=' + window.SELOGO_SERVER : ''}")}`).join(''); document.head.append(st);
+{
+  const st = document.createElement('style');
+  st.textContent = art.FOLK.map(([, c], i) => `.a-${i}{--a:${c}}.a-${i} i{background-image:url("wajah-${i}.webp${window.SELOGO_SERVER ? '?v=' + window.SELOGO_SERVER : ''}")}`).join(''); document.head.append(st);
 }
-const dek = document.createElement('style'); document.head.append(dek);
-const punggung = i => { art.punggung(i); dek.textContent = `.k-back{background-image:url("${art.cardURL('back')}")}.l .cards .card,.r .cards .card{background-image:url("${art.sideURL()}")}`; }; // punggung kartu ikut latar
+const muka = document.createElement('style'), dek = document.createElement('style'); document.head.append(muka, dek);
+const punggung = i => { // punggung kartu ikut latar
+  art.punggung(i); const k = [art.tema.i, i].join(), pasang = u => { if (k === [art.tema.i, art.punggung.i].join()) dek.textContent = art.cssKartu('back') + `.l .cards .card,.r .cards .card{background:#fff url("${u}") center/100% 100%}`; };
+  if (art.tema.i) { dek.textContent = art.cssKartu('back'); art.sisi().then(pasang, () => {}); } else pasang(art.sideURL());
+};
+let dipakai = '';
+async function kartu(i, skill = B.SKILL) { // tema kartu pilihan pemain, dan tanda skill yang sedang jalan
+  const k = i + skill; if (k === dipakai) return; if (i && !dipakai) kartu(0, skill); dipakai = k;
+  if (i) try { await art.muat(); } catch { if (dipakai === k) { dipakai = ''; if (where === 'home') toast('Kartu Klasik belum bisa dimuat. Cek koneksimu.'); return art.tema.i ? undefined : kartu(0, skill); } return; }
+  if (dipakai !== k) return; Object.assign(art.tema, { i, skill }); muka.textContent = B.SUITS.flatMap(s => B.RANKS.map(r => art.cssKartu(r + s))).join('\n'); punggung(art.punggung.i); sizes = null; D3?.kartu();
+}
 const card = (c, x = '') => (B.isCard(c) ? `<span class="card k-${c} ${x}" data-c="${c}"></span>` : `<span class="card k-back back ${x}"></span>`);
 const mini = c => `<span class="card mini k-${B.isCard(c) ? c : 'back'}" style="--w:23px"></span>`;
 const av = (i, mood = 'idle', x = '') => `<span class="av a-${i} ${x}"><i class="${mood}"></i></span>`; // wajah avatar nomor i; ekspresinya: idle, win, bust
@@ -28,11 +37,12 @@ const face = (i, mood) => av(i, mood, 'face');
 
 /* ---------- status aplikasi ---------- */
 const TOKEN = mem.get('token') || (() => { const t = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join(''); mem.set('token', t); return t; })();
-const set = { mode: 41, sessions: 1, names: ['Pemain 1', '', 'Pemain 2', ''], me: '', tab: 'net', vol: 75, mus: 45, bisu: false, latar: 0, bantu: false, cepat: false, calm: false, flat: false, looks: null, rupa: -1, bots: 3, level: 2, isi: false, ...mem.get('set') };
+const set = { mode: 41, sessions: 1, names: ['Pemain 1', '', 'Pemain 2', ''], me: '', tab: 'net', vol: 75, mus: 45, bisu: false, latar: 0, bantu: false, cepat: false, calm: false, flat: false, looks: null, rupa: -1, bots: 3, level: 2, isi: false, skill: B.SKILL, timer: 0, kartu: 0, ...mem.get('set') };
 if (set.versi !== 2) { for (const k of ['calm', 'flat', 'bantu', 'cepat']) set[k] = false; set.versi = 2; } // simpanan lama: mulai dari bawaan yang baru
 if (set.flat && set.sejak && Date.now() - set.sejak > 3 * 864e5) { set.flat = false; delete set.sejak; } // dipindah otomatis karena terasa berat: beberapa hari kemudian meja 3D dicoba lagi
 if (!Array.isArray(set.names) || set.names.length !== 4) set.names = ['Pemain 1', '', 'Pemain 2', ''];
 for (const [k, v] of [['bots', 3], ['level', 2]]) if (![1, 2, 3].includes(set[k])) set[k] = v;
+set.skill = B.susun(set.skill); if (!B.TIMER.includes(set.timer)) set.timer = 0; if (!art.KARTU[set.kartu]) set.kartu = 0;
 const isLook = k => Number.isInteger(k) && k >= 0 && k < B.LOOKS, deck12 = Array.from({ length: B.LOOKS }, (_, k) => k).sort(() => Math.random() - .5);
 const save = () => mem.set('set', set);
 { const g = mem.get('local'); if (g?.players?.some?.(p => p?.look >= B.LOOKS)) { g.players.forEach((p, i) => { p.look = i; }); mem.set('local', g); } } // simpanan dari versi lama yang avatarnya lebih banyak
@@ -186,13 +196,17 @@ for (const e of all('.latar')) e.innerHTML = art.LATAR.map((n, i) => `<button ty
 const seg = (judul, aksi, isi, kini) => `<div class="opsi"><span>${judul}</span><div class="seg" role="group" aria-label="${judul}">${isi.map(([v, t]) => `<button type="button" data-do="${aksi}" data-v="${v}" aria-pressed="${v === kini}">${t}</button>`).join('')}</div></div>`;
 const levels = v => seg('Tingkat bot', 'level', BOT.TINGKAT.map((t, i) => [i + 1, t]), v.level);
 const settings = v => `${seg('Target', 'mode', [[41, 'Pas 41'], [31, 'Maks 31']], v.mode)}
-  <div class="opsi"><span>Jumlah sesi</span><div class="step"><button type="button" class="btn alt" data-do="ses" data-v="-1" aria-label="Kurangi sesi">−</button><span>${v.sessions}</span><button type="button" class="btn alt" data-do="ses" data-v="1" aria-label="Tambah sesi">+</button></div></div>`;
+  <div class="opsi"><span>Jumlah sesi</span><div class="step"><button type="button" class="btn alt" data-do="ses" data-v="-1" aria-label="Kurangi sesi">−</button><span>${v.sessions}</span><button type="button" class="btn alt" data-do="ses" data-v="1" aria-label="Tambah sesi">+</button></div></div>
+  ${seg('Timer', 'timer', B.TIMER.map(t => [t, t ? t + 's' : 'Mati']), v.timer)}
+  <div class="opsi"><span>Skill</span><div class="seg jurus" role="group" aria-label="Skill yang jalan">${[...B.SKILL].map(k => `<button type="button" data-do="skill" data-v="${k}" aria-pressed="${B.aktif(v, k)}" aria-label="Skill ${JURUS[k]}">${art.seal(k, 26)}${JURUS[k]}</button>`).join('')}</div></div>`;
+const JURUS = { 2: '2', 3: '3', A: '2 As' };
+const ringkas = v => `<div class="chips ringkas"><b>${v.mode === 31 ? 'Maks 31' : 'Pas 41'}</b><b>${v.sessions} sesi</b>${v.timer ? `<b>${v.timer} detik</b>` : ''}${[...B.SKILL].filter(k => !B.aktif(v, k)).map(k => `<b>Tanpa skill ${JURUS[k]}</b>`).join('')}</div>`; // aturan pilihan host, untuk yang bukan host
 function pilihan() { // isi pengaturan di beranda
   $('#set-bot').innerHTML = seg('Jumlah bot', 'jml', [[1, '1'], [2, '2'], [3, '3']], set.bots) + levels(set) + settings(set);
   $('#set-local').innerHTML = (set.isi ? levels(set) : '') + settings(set); $('#isibot').checked = set.isi;
   $('#names').classList.toggle('isi', set.isi); crew();
 }
-const knob = () => { $('#vol').value = set.vol; $('#mus').value = set.mus; for (const k of ['bantu', 'cepat', 'calm', 'flat']) $('#' + k).checked = set[k]; $('#penuh').checked = !!document.fullscreenElement; };
+const knob = () => { $('#vol').value = set.vol; $('#mus').value = set.mus; for (const k of ['bantu', 'cepat', 'calm', 'flat']) $('#' + k).checked = set[k]; $('#penuh').checked = !!document.fullscreenElement; for (const b of all('#dek button')) b.setAttribute('aria-checked', +b.dataset.v === set.kartu); };
 function change(patch) {
   if (room && where === 'lobby') return run(net.set(patch));
   const a = document.activeElement, k = a?.dataset?.do && `#${a.closest('form')?.id} [data-do="${a.dataset.do}"][data-v="${a.dataset.v}"]`;
@@ -206,7 +220,7 @@ const run = p => Promise.resolve(p).catch(e => toast(e?.say || 'Koneksi bermasal
 function home(msg) {
   kind = null; room = null; $('#lobby').innerHTML = ''; tab(set.tab, true); screen('home');
   const g = mem.get('local');
-  $('#resume').hidden = !(B.valid(g) && g.phase !== 'over') || !!guest;
+  kartu(set.kartu); $('#resume').hidden = !(B.valid(g) && g.phase !== 'over') || !!guest;
   if (msg) toast(msg, 5000); else segar();
 }
 // Datang lewat tautan undangan: cukup isi nama lalu gabung.
@@ -313,7 +327,7 @@ function lobby(was) {
     <div class="kodeku"><div><h2>Kode ruang</h2><div class="codebig" style="--e:${Math.max(3.2, [...r.code].reduce((t, c) => t + ({ W: 1.02, M: .88 }[c] || .74), .5)).toFixed(2)}">${esc(r.code)}</div></div>${url ? `<button class="qr" data-do="qr" aria-label="Perbesar kode QR">${BK.qr.svg(url)}</button>` : ''}</div>
     <div class="bagi"><button class="btn alt" data-do="share">${ico(can ? 'i-bagi' : 'i-copy')}${can ? 'Bagikan' : url ? 'Salin tautan' : 'Salin undangan'}</button>${url ? `<a class="btn kedua wa" href="https://wa.me/?text=${encodeURIComponent(invite())}" target="_blank" rel="noopener">${ico('i-omong')}WhatsApp</a>` : ''}</div>
     <div class="who">${[0, 1, 2, 3].map(i => (r.players[i] ? row(r.players[i], i) : atur ? `<button class="none" data-do="tambahbot" data-v="${i}">${ico('i-bot')}Tambah bot</button>` : '<div class="none"></div>')).join('')}</div>
-    ${r.status === 'wait' ? '<p class="untung">Permainan sedang berjalan. Kamu ikut berikutnya.</p>' : boss ? (bots ? levels(r) : '') + settings(r) : '<p class="untung">Menunggu host memulai</p>'}
+    ${r.status === 'wait' ? '<p class="untung">Permainan sedang berjalan. Kamu ikut berikutnya.</p>' : boss ? (bots ? levels(r) : '') + settings(r) : ringkas(r) + '<p class="untung">Menunggu host memulai</p>'}
     ${boss && r.status !== 'wait' ? `<div class="lekat"><button class="btn big" data-do="start" ${n < 2 ? 'disabled' : ''}>${n < 2 ? 'Menunggu pemain lain' : 'Mulai main'}</button></div>` : ''}
     ${window.SELOGO_SERVER ? '' : '<p class="hint">Undang temanmu sebagai Editor lewat tombol Bagikan.</p>'}
     <div class="row"><button class="link" data-do="leave">Keluar ruang</button><span class="foot"><button class="link" data-do="rules">Cara main</button><claude-share></claude-share></span></div>`;
@@ -355,6 +369,7 @@ async function turnTo(s, old, side, my, cut) {
   if (cut()) return;
   if (move && ['two', 'target', 'ace'].includes(s.phase) && s.actor === V) await wait(Math.max(0, (banner.end || 0) - performance.now())); // lembar pilihan muncul setelah spanduk lewat
   if (cut()) return;
+  if (deal || !old) kartu(set.kartu, B.susun(s.skill));
   const seat = old?.players[V]?.seat; sel = null; G = s; [V, open] = side;
   if (deal) { D3?.calmDown(); $('#result').hidden = true; root.classList.remove('juara'); }
   if (deal && move && (deep() || first)) {
@@ -475,9 +490,9 @@ function draw() {
   $('#stage').innerHTML = `<div class="table" ${sheet ? 'inert' : ''}><div class="top-wood"></div>${seat('l', at[1])}${seat('t', at[2])}${seat('r', at[3])}
     <div class="piles"><button class="pile ${canStock ? 'go' : ''}" ${G.stock.length > 1 ? 'data-n' : ''} data-do="stock" data-f="stock" data-pile="stock" ${canStock ? '' : 'disabled'} aria-label="Tumpukan tertutup, sisa ${G.stock.length}">${G.stock.length ? card('') : '<span class="hole"></span>'}<span class="${thin ? 'sisa' : ''}">${G.stock.length}</span></button>
     <button class="pile ${canOpen ? 'go' : ''} ${canStock && top && !canOpen ? 'no' : ''}" ${G.open.length > 1 ? 'data-n' : ''} data-do="open" data-f="open" data-pile="open" ${canOpen ? '' : 'disabled'} aria-label="Tumpukan terbuka, ${top ? 'teratas ' + say(top) : 'kosong'}">${top ? card(top) : '<span class="hole"></span>'}</button></div>
-    ${G.tut && my && !sheet ? `<div class="say guru">${av(look(2))}<span>${tip()}</span></div>` : `<p class="say ${my && ['draw', 'discard', 'target'].includes(G.phase) ? 'aku' : ''}">${prompt()}</p>`}</div>${sheet}`;
+    ${G.tut && my && !sheet ? `<div class="say guru">${av(look(2))}<span>${tip()}</span></div>` : `<p class="say ${my && ['draw', 'discard', 'target'].includes(G.phase) ? 'aku' : ''}">${prompt()}${prompt() ? JAM() : ''}</p>`}</div>${sheet}`;
   if (stay >= 0 && sheet) { const p = $('.skill .papan'); p.classList.add('tetap'); p.scrollTop = stay; }
-  $('#me').innerHTML = hand(); waitBar();
+  $('#me').innerHTML = hand(); waitBar(); jarum();
   { const t = $('#stage .say').textContent.trim() || $('.skill h2')?.textContent || ''; if (t !== $('#kabar').textContent) $('#kabar').textContent = t; } // untuk pembaca layar
   if (G.actor < 0) for (const e of all('.pop,.aksi')) e.remove();
   $('#b-info').hidden = !G.results.length || G.sessions < 2; $('#info').innerHTML = boardHtml();
@@ -530,7 +545,7 @@ function hand() {
 const worth = c => B.merit(B.gain(G.hands[V], c, G.mode), G.mode), tops = cs => { const m = Math.max(...cs.map(worth)); return m > B.merit(B.score(G.hands[V]).total, G.mode) ? m : null; }; // nilai terbaik, hanya kalau memang memperbaiki skor
 const slot = (c, v, top) => `<button class="slot ${sel === v ? 'sel' : ''}" data-do="pick" data-v="${v}" data-f="k${v}" aria-label="${say(c)}">${card(c)}${set.bantu && !G.tut && G.phase !== 'ace' ? jadi(B.gain(G.hands[V], c, G.mode), worth(c) === top) : ''}</button>`;
 function skill() {
-  const guru = G.tut ? `<div class="guru">${av(look(2))}<span>${tip()}</span></div>` : '', box = (k, t, h, wide) => `<div class="skill"><div class="papan ${wide ? 'lebar' : ''}" data-k="${G.gid + G.v}" role="dialog" aria-label="${t}"><h2>${art.seal(k, 46)}${t}</h2>${guru}${h}</div></div>`, ph = G.phase, to = G.ctx?.to, k = G.ctx?.k;
+  const guru = G.tut ? `<div class="guru">${av(look(2))}<span>${tip()}</span></div>` : '', box = (k, t, h, wide) => `<div class="skill"><div class="papan ${wide ? 'lebar' : ''}" data-k="${G.gid + G.v}" role="dialog" aria-label="${t}"><h2>${art.seal(k, 46)}${t}${JAM()}</h2>${guru}${h}</div></div>`, ph = G.phase, to = G.ctx?.to, k = G.ctx?.k;
   const acts = (aksi, teks, mati, lain = '') => `<div class="acts"><button class="btn" data-do="${aksi}" ${mati ? 'disabled' : ''}>${teks}</button>${lain}</div>`, abaikan = `<button class="btn alt" data-do="ignore" ${G.tut ? 'disabled' : ''}>Abaikan</button>`;
   if (ph === 'two') { const list = G.open.filter(B.takeable).sort((a, b) => (set.bantu ? worth(b) - worth(a) : 0) || ord(a) - ord(b)), top = tops(list); return box('2', 'Ambil 1 kartu', `<div class="pickrow">${list.map(c => slot(c, c, top)).join('')}</div>${acts('take', 'Ambil', !sel, '<button class="btn alt" data-do="skip">Lewati</button>')}`, list.length > 5); }
   if (ph === 'ace') return box('A', 'Buang 1 As', `<div class="pickrow">${G.hands[V].filter(B.isAce).map(c => slot(c, c)).join('')}</div>${acts('acedrop', 'Buang', !sel)}`);
@@ -588,7 +603,20 @@ function act(...as) {
   for (const a of as) { const x = B.apply(s, { ...a, p: s.actor }); if (!x) return; ev.push(...x.ev); s = x; }
   s.v = full.v + 1; s.ev = ev; keep(s);
 }
-function keep(s) { full = s; if (!s.tut) mem.set('local', s); show(B.view(s, sudut(s))); }
+function keep(s) { if (s.timer) jam = jam > 0 && BOT.sama(full, s) ? jam : s.timer * 1000; full = s; if (!s.tut) mem.set('local', s); show(B.view(s, sudut(s))); }
+// Batas waktu giliran. Online dihitung server, di sini hanya ditampilkan; tanpa server jamnya berjalan di perangkat ini.
+let jam = 0, detak = performance.now(), terakhir = '';
+const JAM = () => (G.timer && G.actor >= 0 && !G.players[G.actor].bot && !spin && !dealing && !G.tut ? '<b class="jam" aria-hidden="true"></b>' : '');
+function jarum() {
+  const e = all('.jam'); if (!e.length) return; const penuh = G.timer * 1000, ms = kind === 'local' ? jam : room?.game?.v === G.v ? room.sisa - (performance.now() - room.got) : penuh, s = Math.max(0, Math.min(G.timer, Math.ceil(ms / 1000)));
+  for (const x of e) { if (x.dataset.s !== String(s)) x.dataset.s = s; x.style.setProperty('--k', Math.max(0, Math.min(1, ms / penuh)).toFixed(3)); x.classList.toggle('gawat', s <= 5); }
+  const k = G.gid + G.v + '.' + s; if (mine() && !busy && s <= 5 && k !== terakhir) { terakhir = k; if (s) sound.play('tick'); else { toast('Waktu habis', 1600); buzz(60); } }
+}
+setInterval(() => {
+  const t = performance.now(), dt = t - detak; detak = t; if (where !== 'game' || !G?.timer || G.actor < 0) return;
+  if (kind === 'local' && full?.timer && !busy && full.actor >= 0 && !full.players[full.actor].bot && open && !document.hidden && !$('dialog[open]')) { jam -= Math.min(dt, 1000); if (jam <= 0) { jarum(); const n = B.pass(full); if (n) { delete n.players[full.actor].skip; jam = 0; return keep(n); } } }
+  jarum();
+}, 200);
 let botT = 0;
 function giliran() { // tanpa server: bot melangkah setelah kartu sebelumnya selesai bergerak
   clearTimeout(botT); const s = full, a = kind === 'local' && where === 'game' && s?.actor >= 0 && s.players[s.actor]; if (!a || !a.bot) return;
@@ -597,17 +625,18 @@ function giliran() { // tanpa server: bot melangkah setelah kartu sebelumnya sel
     const x = BOT.langkah(B.view(s, s.actor), s.actor, a.bot), n = (x && B.apply(s, { ...x, p: s.actor })) || B.pass(s); if (!n) return; delete n.players[s.actor].skip; keep(n);
   }, (450 + Math.random() * 500 + (s.phase === 'peek' ? 500 : 0)) / laju());
 }
-function local(players) { players = players.map(p => ({ ...p, look: p.look ?? set.looks[p.seat] })); kind = 'local'; room = null; open = false; screen('game'); const s = B.create({ mode: set.mode, sessions: set.sessions, players }); V = orangnya(s); keep(s); }
+function local(players) { players = players.map(p => ({ ...p, look: p.look ?? set.looks[p.seat] })); kind = 'local'; room = null; open = false; screen('game'); const s = B.create({ mode: set.mode, sessions: set.sessions, skill: set.skill, timer: set.timer, players }); full = null; V = orangnya(s); keep(s); }
 function resume(s) {
   if (!B.valid(s)) { mem.set('local', null); return home('Permainan tersimpan tidak bisa dibaca.'); }
-  kind = 'local'; room = null; full = s; open = false; V = orangnya(s); V = sudut(s); screen('game'); show({ ...B.view(s, V), ev: [] });
+  kind = 'local'; room = null; full = s; jam = (s.timer || 0) * 1000; open = false; V = orangnya(s); V = sudut(s); screen('game'); show({ ...B.view(s, V), ev: [] });
 }
 
 const DO = {
-  tab: d => tab(d.v), mode: d => change({ mode: +d.v }), level: d => change({ level: +d.v }), jml: d => { change({ bots: +d.v }); pose(400); },
+  tab: d => tab(d.v), mode: d => change({ mode: +d.v }), timer: d => change({ timer: +d.v }), skill: d => { const v = B.susun((room && where === 'lobby' ? room : set).skill); change({ skill: B.susun(v.includes(d.v) ? v.replace(d.v, '') : v + d.v) }); }, level: d => change({ level: +d.v }), jml: d => { change({ bots: +d.v }); pose(400); },
   tambahbot: () => run(net.bot()), buangbot: d => run(net.bot(d.v)),
   ses: d => change({ sessions: Math.min(20, Math.max(1, (room && where === 'lobby' ? room : set).sessions + +d.v)) }),
-  rules: () => { $('#d-menu').close(); $('#d-rules').showModal(); }, menu: () => { knob(); $('#menuquit').hidden = where !== 'game'; $('#d-menu').showModal(); }, info: () => $('#d-info').showModal(), close: (d, b) => b.closest('dialog').close(),
+  dek: d => { set.kartu = +d.v; save(); knob(); sound.play('flip'); kartu(set.kartu, art.tema.skill); },
+  rules: () => { const v = where === 'game' && G ? G : room || set; for (const k of B.SKILL) $('#r' + k).closest('article').hidden = !B.aktif(v, k); $('#d-menu').close(); $('#d-rules').showModal(); }, menu: () => { knob(); $('#menuquit').hidden = where !== 'game'; $('#d-menu').showModal(); }, info: () => $('#d-info').showModal(), close: (d, b) => b.closest('dialog').close(),
   mkroom: () => enter(n => n.create(set.me, set.rupa)), resume: () => { const s = mem.get('local'); if (s) resume(s); },
   start: (d, b) => press(b, 'Memulai', net.start()),
   leave: () => { net.leave(); mem.set('room', null); home(); mark(''); },
@@ -758,6 +787,7 @@ $('#isibot').addEventListener('change', e => { set.isi = e.target.checked; save(
 
 /* ---------- mulai ---------- */
 try { history.scrollRestoration = 'manual'; } catch { /* tidak didukung */ }
+$('#dek').innerHTML = art.KARTU.map((n, i) => `<button type="button" role="radio" data-do="dek" data-v="${i}"><span class="card" style="background-image:url(&quot;${i ? 'klasik-contoh.webp' + art.VER : art.cardURL('KH')}&quot;)"></span>${n}</button>`).join('');
 $('#logo').innerHTML = art.logo(); $('#brand').innerHTML = art.logo().replace(/id="l([gk])"/g, 'id="atas-$1"').replace(/#l([gk])/g, '#atas-$1');
 $('#names').innerHTML = SISI.map((s, i) => `<div class="nama"><button type="button" class="ganti" data-do="swap" data-v="${i}" aria-label="Pilih avatar sisi ${s}"></button><input id="nm${i}" maxlength="14" autocomplete="off" autocapitalize="words" enterkeyhint="${i < 3 ? 'next' : 'done'}" aria-label="Pemain sisi ${s}" placeholder="Kosong"></div>`).join('');
 crew(); set.names.forEach((n, i) => { const e = $('#nm' + i); e.value = n; e.addEventListener('input', () => { set.names[i] = e.value; save(); pose(300); }); });

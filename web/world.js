@@ -249,7 +249,7 @@
     const W = 204, H = 290, S = 2048, cv = document.createElement('canvas'); cv.width = cv.height = S; const x = cv.getContext('2d'); x.fillStyle = '#fffdf8'; x.fillRect(0, 0, S, S);
     const map = new T.CanvasTexture(cv); map.colorSpace = T.SRGBColorSpace; map.anisotropy = 8;
     const spot = c => { const k = DECK.indexOf(c); return [(k % 10) * W + 2, Math.floor(k / 10) * H + 3]; };
-    const gambar = async c => { const im = new Image(200, 284); im.src = BK.art.cardURL(c); try { await im.decode(); } catch { await new Promise(r => { im.onload = r; im.onerror = r; setTimeout(r, 800); }); } return (g = x, [a, b] = spot(c)) => g.drawImage(im, a, b, 200, 284); };
+    const gambar = async c => { const f = await BK.art.gambar(c); return (g = x, [a, b] = spot(c)) => f(g, a, b); };
     const load = async list => { for (let i = 0; i < list.length; i += 6) { for (const f of await Promise.all(list.slice(i, i + 6).map(gambar))) f(); await new Promise(r => setTimeout(r)); } map.needsUpdate = true; };
     const punggung = async R => { // punggung kartu ikut latar: hanya petaknya yang dikirim ke GPU, bukan seluruh lembar
       const f = await gambar('back'), [a, b] = spot('back'), k = document.createElement('canvas'); k.width = 200; k.height = 284; f(k.getContext('2d'), [0, 0]); const t = new T.CanvasTexture(k); t.colorSpace = map.colorSpace;

@@ -6,9 +6,9 @@ Aturan main ada di `engine.js`, cara bot berpikir ada di `bot.js`. Keduanya dipa
 
 | Berkas | Isi |
 | --- | --- |
-| `engine.js` | Giliran, skill, skor, dan peringkat. Fungsi murni, tidak tahu soal layar |
+| `engine.js` | Giliran, skill, skor, dan peringkat, termasuk skill yang dimatikan host. Fungsi murni, tidak tahu soal layar |
 | `bot.js` | Dari kartu yang terlihat di satu kursi menjadi satu langkah |
-| `ruang.js` | Ruang online: gabung, keluar, melewati giliran. Kartu lawan disaring di sini sebelum dikirim |
+| `ruang.js` | Ruang online: gabung, keluar, melewati giliran, dan timer giliran. Kartu lawan disaring di sini sebelum dikirim |
 | `server.js` | Server untuk Node.js |
 | `cloudflare/`, `wrangler.jsonc` | Server untuk Cloudflare Workers, satu Durable Object per ruang |
 | `berkas.js` | Kompresi, nomor versi, dan simpanan luring untuk kedua server |
@@ -20,6 +20,7 @@ Aturan main ada di `engine.js`, cara bot berpikir ada di `bot.js`. Keduanya dipa
 | `app.js` | Alur permainan dan semua layar |
 | `net.js` | Sambungan online dari sisi pemain |
 | `index.html`, `style.css`, `*.woff2` | Halaman, gaya, dan huruf |
+| `klasik.webp` | Tema kartu Klasik, dirakit `alat/klasik.py`. Hanya diunduh kalau dipilih |
 | `art.js` | Kartu, logo, dan ikon sebagai SVG, serta daftar avatar |
 | `tokoh.js`, `wajah-*.webp` | Delapan avatar 3D dan foto wajahnya |
 | `world.js`, `scene.js` | Dunia 3D: empat latar, benda, cahaya, kamera, dan animasi |
@@ -35,5 +36,5 @@ Kalau `three.js`, `world.js`, `tokoh.js`, atau `scene.js` gagal dimuat, game tet
 | Folder | Isi |
 | --- | --- |
 | `test/` | Uji aturan, kocokan, bot, server, dan simulasi. `npm run balance` untuk melihat keseimbangannya |
-| `alat/` | Pemotret `web/wajah-*.webp` dari model 3D |
+| `alat/` | Pemotret `web/wajah-*.webp` dari model 3D, dan perakit `web/klasik.webp` |
 | `docs/` | Gambar, video, dan panduan |

@@ -47,7 +47,7 @@ Kalau tumpukan tertutup habis duluan, skor tertinggi yang menang. Sudah bosan 41
 
 <p><img src="docs/layar.webp" width="100%" alt="Tiga layar HP: ruang online dengan kode dan QR, permainan lawan tiga bot, dan mode satu layar yang meminta HP diserahkan ke pemain berikutnya"></p>
 
-**Online.** Sampai empat orang, masuk lewat tautan, kode, atau QR. Sinyal putus sebentar tidak masalah, kursimu tetap disimpan.
+**Online.** Sampai empat orang, masuk lewat tautan, kode, atau QR. Sinyal putus sebentar tidak masalah, kursimu tetap disimpan. Host yang menentukan aturannya: target, jumlah sesi, skill mana yang jalan, dan timer giliran 10 sampai 30 detik. Kalau waktumu habis, satu kartu tertutup diambil dan langsung dibuang untukmu.
 
 **Lawan bot.** Ada Santai, Biasa, dan Jago. Yang Jago mengingat semua kartu buangan dan menang sekitar 7 dari 10 permainan melawan Biasa.
 
@@ -59,6 +59,12 @@ Kalau tumpukan tertutup habis duluan, skor tertinggi yang menang. Sudah bosan 41
 
 Pilih di beranda, atau ganti di tengah permainan dari tombol di atas meja. Latarmu hanya berlaku di layarmu, jadi satu meja bisa berisi orang yang sedang di pantai dan orang yang sedang di pasar malam. Malam sekaligus jadi mode gelapnya.
 
+## Dua tema kartu
+
+<p><img src="docs/kartu.webp" width="100%" alt="As, K, Q, dan J hati dalam dua tema: gambar SELOGO di kiri, kartu remi klasik di kanan"></p>
+
+Pilih di Setelan. Sama seperti latar, pilihanmu tidak mengubah kartu di layar orang lain.
+
 ## Pilih wajahmu
 
 <p><img src="docs/tokoh.webp" width="100%" alt="Delapan avatar: Nadin, Kirana, Bagas, Luna, Raka, Dito, Kiki, dan Tama"></p>
@@ -67,7 +73,7 @@ Di satu ruang tidak ada wajah yang kembar.
 
 ## Di balik mejanya
 
-Game ini tidak punya berkas model 3D maupun berkas suara. Delapan tokoh dan empat latarnya dibentuk dari rumus di browsermu (`web/tokoh.js` dan `web/world.js`). Musik dan efek suaranya dibunyikan nada demi nada saat dimainkan (`web/sound.js`, 8 KB). Semua kartunya juga digambar dari kode.
+Game ini tidak punya berkas model 3D maupun berkas suara. Delapan tokoh dan empat latarnya dibentuk dari rumus di browsermu (`web/tokoh.js` dan `web/world.js`). Musik dan efek suaranya dibunyikan nada demi nada saat dimainkan (`web/sound.js`, 8 KB). Kartu tema Selogo juga digambar dari kode.
 
 Tidak ada framework dan tidak ada paket npm. Satu-satunya pustaka adalah three.js, dan itu sudah ikut di repo.
 
@@ -93,4 +99,4 @@ Sebelum mengubah aturan, jalankan `npm test`. Ia memainkan 2.000 permainan acak 
 - [Peta kode](docs/KODE.md): berkas mana mengurus apa
 - [Arah seni](docs/SENI.md): warna, bentuk, dan gerak
 
-three.js memakai lisensi MIT, huruf Titan One, Fredoka, dan Lilita One memakai OFL. Teksnya ada di [LISENSI-PIHAK-LAIN.txt](LISENSI-PIHAK-LAIN.txt).
+Kartu tema Klasik berasal dari [Public Domain Playing Cards](https://github.com/AustinGabriel/Public-Domain-and-CC0-Playing-Cards) (CC0). three.js memakai lisensi MIT, huruf Titan One, Fredoka, dan Lilita One memakai OFL. Teksnya ada di [LISENSI-PIHAK-LAIN.txt](LISENSI-PIHAK-LAIN.txt).

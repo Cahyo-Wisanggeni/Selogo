@@ -159,7 +159,7 @@
     const topPose = (k, c) => local(v3(PX[k], GAP * (count[k] + .6), 0), k === 'stock' ? DOWN : UP.clone().multiply(euler(0, 0, tilt(c))), PILE);
 
     /* ---------- kartu bergerak ---------- */
-    let focus = null;
+    let focus = null, ganti = Promise.resolve();
     const flyer = (front, pose) => { const m = cardMesh(front); if (pose) set(m, pose); world.add(m); return m; };
     const set = (m, p) => { m.position.copy(p.p); m.quaternion.copy(p.q); m.scale.setScalar(p.s); };
     function fly(m, to, ms = 420, h = .3, e = EASE.io) { const p0 = m.position.clone(), q0 = m.quaternion.clone(), s0 = m.scale.x; focus = m; return tween(ms, k => { m.position.lerpVectors(p0, to.p, k); m.position.y += 4 * h * k * (1 - k); m.quaternion.slerpQuaternions(q0, to.q, k); m.scale.setScalar(lerp(s0, to.s, k)); }, e); }
@@ -205,6 +205,7 @@
         for (const o of lama) o.traverse(m => { if (!m.isSprite) m.geometry?.dispose(); if (m.material && m.material !== mat.liat && m.material !== mat.gloss) { if (m.material.map && m.material.map !== mat.glow) m.material.map.dispose(); m.material.dispose(); } m.dispose?.(); }); // memori GPU suasana lama dilepas
       },
       slack(ms) { idle = ms; },
+      kartu() { ganti = ganti.then(() => C.load(C.DECK)).then(() => stir(200)); return ganti; }, // tema kartu atau skillnya berubah: semua gambar kartu dibuat ulang
       hover(k, on) { rings[k].userData.up = on; stir(300); },
       view, spot, fromRect, mood: (seat, name, ms) => mood(at(seat), name, ms), nap,
       // tampilkan satu avatar dari depan; kalau baru berganti, ia menyapa

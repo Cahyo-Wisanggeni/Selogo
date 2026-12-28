@@ -69,6 +69,10 @@ button:disabled{cursor:default}
 .seg button{min-height:40px;border-radius:11px;font-weight:700;color:var(--redup);transition:background .15s,color .15s}
 .seg button[aria-pressed=true]{background:var(--utama);color:#fff;box-shadow:0 2px 6px rgb(var(--gelap)/.2)}
 .pane{display:grid;gap:12px}
+/* skill yang jalan (boleh lebih dari satu) dan tema kartu */
+.jurus button,.dek button{display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}.jurus svg{flex:none;transition:filter .15s,opacity .15s}.jurus [aria-pressed=false] svg{filter:grayscale(1);opacity:.5}
+#d-menu .opsi{grid-template-columns:54px minmax(0,1fr)}.dek button{min-height:58px;gap:8px}.dek .card{--w:30px}.dek button[aria-checked=true]{background:var(--utama);color:#fff;box-shadow:0 2px 6px rgb(var(--gelap)/.2),0 0 0 3px var(--aksi)}
+.ringkas.chips{margin:0;justify-content:center}.ringkas+.untung{text-align:center;margin:0}
 .field{display:grid;gap:6px;font-weight:700}
 /* satu pilihan satu baris: nama di kiri, pilihannya di kanan */
 .opsi{display:grid;grid-template-columns:minmax(84px,104px) minmax(0,1fr);gap:12px;align-items:center;font-weight:700;line-height:1.2}.opsi .step,.opsi .latar{justify-self:end}
@@ -212,6 +216,9 @@ html:not(.tiga) .seat.l:has(.tunjuk) .id{justify-items:start}html:not(.tiga) .se
 .seat .id{z-index:1}.seat:has(.tunjuk) .av{box-shadow:0 0 0 2.500px #fff,0 0 0 6px var(--aksi)}
 .tiga .say{left:50%;right:auto;bottom:auto;top:var(--sy,70%);transform:translate(-50%,-50%);width:max-content;max-width:min(330px,82vw);background:rgb(var(--gelap)/.7);border-radius:16px;padding:7px 16px 8px}
 .tiga .say:empty{display:none}
+/* hitung mundur giliran: cincinnya menyusut, lima detik terakhir merah. Angkanya digambar CSS supaya pembaca layar tidak membacanya tiap detik */
+.jam{--w:var(--aksi);--tepi:rgb(var(--gelap));display:inline-grid;place-items:center;flex:none;width:34px;height:34px;margin:-6px -8px -6px 10px;vertical-align:middle;border-radius:50%;background:radial-gradient(rgb(var(--gelap)) 57%,#0000 60%),conic-gradient(var(--w) calc(var(--k,1)*360deg),rgb(255 255 255/.22) 0);font:700 15px/1 Fredoka,sans-serif;color:#fff;letter-spacing:0}
+.jam::before{content:attr(data-s)}.say.aku .jam{--w:#fff}.jam.jam.jam.gawat{--w:#ff6a5c;animation:detak 1s ease-in-out infinite}.skill .jam{margin:0 0 0 2px;width:40px;height:40px;font-size:17px}@keyframes detak{12%{transform:scale(1.16)}}
 .tiga .say.aku{background:var(--aksi);color:#fff;box-shadow:0 4px 14px rgb(var(--gelap)/.3)}
 html:not(.tiga) .say.aku{left:50%;right:auto;transform:translateX(-50%);width:max-content;background:var(--aksi);color:#fff;border-radius:16px;padding:5px 16px 6px;box-shadow:0 4px 14px rgb(var(--gelap)/.25)}
 .tiga.putar .seat,.tiga.putar .piles,.tiga.putar .say{opacity:0}

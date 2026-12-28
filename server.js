@@ -10,9 +10,9 @@ const rooms = new Map(), wires = new WeakMap(), timers = new WeakMap(); // wires
 const on = p => !!p.bot || (wires.get(p)?.size || 0) > 0;
 const send = (p, o) => { const d = `data: ${JSON.stringify(o)}\n\n`; for (const s of wires.get(p) || []) s.write(d); };
 function tell(r) { // kabari semua orang di ruang
-  r.at = Date.now(); r.rev++; for (const p of r.players) send(p, view(r, p, on));
-  clearTimeout(timers.get(r)); const ms = otomatis(r, on), g = r.game; if (ms === null) return; // giliran bot, atau pemain yang hilang
-  timers.set(r, setTimeout(() => { if (r.game === g && otomatis(r, on) !== null && jalan(r)) tell(r); }, ms));
+  r.at = Date.now(); r.rev++; const ms = otomatis(r, on), g = r.game; for (const p of r.players) send(p, view(r, p, on));
+  clearTimeout(timers.get(r)); if (ms === null) return; // giliran bot, atau pemain yang hilang
+  timers.set(r, setTimeout(() => { if (r.game === g && otomatis(r, on) !== null && jalan(r, on)) tell(r); }, ms));
 }
 function find(code, token) {
   const r = rooms.get(String(code || '').toUpperCase()); if (!r) throw new Oops('Ruang tidak ditemukan. Cek lagi kodenya.');

@@ -85,8 +85,8 @@
       const isi = (jago ? tahu.buangan : []).filter(B.takeable), berikut = (aku + 1) % n;
       return { t: 'discard', c: pilih(H, c => {
         const h = tanpa(H, c), r = B.rank(c); let t = timbang(h);
-        if (r === '2' && v.open.length > 1) t = jago && isi.length ? Math.max(t, ...isi.map(o => lima([...h, o]))) + 1 : t + 5; // boleh memilih kartu dari tumpukan terbuka
-        else if (r === '3') t = Math.max(t, jago ? rata(h) : harapan(h, sisa, mode)) + 2; // mendapat kartu lawan, atau kartu tertutup kalau tidak cocok
+        if (r === '2' && B.aktif(v, '2') && v.open.length > 1) t = jago && isi.length ? Math.max(t, ...isi.map(o => lima([...h, o]))) + 1 : t + 5; // boleh memilih kartu dari tumpukan terbuka
+        else if (r === '3' && B.aktif(v, '3')) t = Math.max(t, jago ? rata(h) : harapan(h, sisa, mode)) + 2; // mendapat kartu lawan, atau kartu tertutup kalau tidak cocok
         else if (jago && B.takeable(c)) t -= .12 * B.value(c) + (tahu.pegang[berikut].some(x => B.suit(x) === B.suit(c)) ? .35 * B.value(c) : 0); // jangan menyuapi pemain berikutnya
         return t + acak() * .01;
       })[0] };
@@ -114,8 +114,13 @@
 
   // Lama bot "berpikir" di ruang online (ms). Cukup untuk menampilkan langkah sebelumnya di layar semua orang.
   const TAMPIL = { spin: 6600, lead: 5200, draw: 900, take: 900, two: 1000, drop: 800, ace: 2100, aim: 1100, steal: 2400, ignore: 1600, out: 1500 };
-  const jeda = s => s.ev.reduce((t, e) => t + (TAMPIL[e.k] || 0) + (e.k === 'drop' && /^[23]/.test(e.c) ? 1100 : 0), 550) + (s.v * 7919) % 650;
+  const tampil = s => s.ev.reduce((t, e) => t + (TAMPIL[e.k] || 0) + (e.k === 'drop' && B.aktif(s, e.c[0]) ? 1100 : 0), 0);
+  const jeda = s => tampil(s) + 550 + (s.v * 7919) % 650;
+  // Batas waktu giliran. Ambil lalu buang memakai satu jatah; tiap skill, dan buangan sesudahnya, mendapat jatah baru. Lama animasi tidak ikut dihitung.
+  // a = keadaan sebelumnya, b = sekarang, lama = batas yang sedang berjalan, kini = jam yang dipakai pemanggilnya. Hasilnya jam habisnya, atau 0 kalau tidak dibatasi.
+  const LANJUT = ['draw discard', 'target pick', 'pick peek'], sama = (a, b) => a && a.gid === b.gid && a.actor >= 0 && b.actor >= 0 && a.players[a.actor].id === b.players[b.actor].id && (a.phase === b.phase || LANJUT.includes(a.phase + ' ' + b.phase));
+  const batas = (a, b, lama, kini) => (!b.timer || b.actor < 0 || b.players[b.actor].bot ? 0 : (lama && sama(a, b) ? Math.max(lama, kini) : kini + b.timer * 1000) + tampil(b));
 
-  const api = { NAMA, TINGKAT, langkah, jeda, harga };
+  const api = { NAMA, TINGKAT, langkah, jeda, harga, batas, sama };
   if (node) module.exports = api; else root.SelogoBot = api;
 })(typeof self !== 'undefined' ? self : globalThis);

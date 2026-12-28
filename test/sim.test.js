@@ -6,7 +6,7 @@ const mk = i => [part + 1, i + 1, 77, 1234567];
 function bot(seed) { let x = seed * 2654435761 >>> 0; return n => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x % n; }; }
 function play(i, watch) {
   const n = 2 + i % 3, mode = i % 2 ? 41 : 31, r = bot(i + part * 1e5 + 1), pick = a => a[r(a.length)];
-  let s = B.create({ mode, sessions: 3, seed: mk(i), players: Array.from({ length: n }, (_, k) => ({ id: k, name: 'P' + k, seat: k })) }), k = 0, chain = 0;
+  let s = B.create({ mode, sessions: 3, skill: ['23A', '23A', '', '2', '3A', '23'][i % 6], seed: mk(i), players: Array.from({ length: n }, (_, k) => ({ id: k, name: 'P' + k, seat: k })) }), k = 0, chain = 0;
   while (s.phase !== 'over') {
     A.ok(++k < 3000, 'tidak selesai');
     if (watch) {
