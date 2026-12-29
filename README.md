@@ -1,20 +1,31 @@
 <p align="center">
-  <a href="https://selogo.mainkartu.workers.dev"><img src="docs/sampul.webp" width="100%" alt="Sampul SELOGO: satu meja kartu yang sama dibelah lima latar, dari pasar malam, senja, pantai, sawah, sampai kota guntingan kertas"></a>
+  <a href="https://selogo.mainkartu.workers.dev"><img src="docs/sampul.webp" width="100%" alt="Sampul SELOGO: satu meja dilihat dari mata pemain, terbelah lima latar: Malam, Senja, Pantai, Sawah, dan Kolase"></a>
 </p>
 
 # SELOGO, kartu 41 dari HP masing-masing
 
-Kumpulkan empat kartu selogo sampai nilainya pas 41. Buat ruang, kirim tautannya ke grup, dan semua duduk di meja yang sama walau rumahnya beda kota. Kalau grupnya lagi sepi, lawan bot.
+Main kartu itu menenangkan, sampai ada yang melemparmu dengan semangkok mie. Duduk di meja 3D, pegang kartunya, dan rusuhi temanmu dari mata tokohmu sendiri. Kumpulkan empat kartu selogo sampai nilainya pas 41. Buat ruang, kirim tautannya ke grup, dan semua duduk di meja yang sama walau rumahnya beda kota. Kalau grupnya lagi sepi, lawan bot.
 
 <p>
   <a href="https://selogo.mainkartu.workers.dev"><img src="docs/tombol.webp" width="230" alt="Main sekarang"></a>
 </p>
 
-Gratis dan tidak perlu daftar. Alamatnya [selogo.mainkartu.workers.dev](https://selogo.mainkartu.workers.dev).
+Gratis, tidak perlu daftar, dan tidak perlu memasang apa pun. Jalan di browser HP dan laptop. Alamatnya [selogo.mainkartu.workers.dev](https://selogo.mainkartu.workers.dev).
 
-<p><a href="https://selogo.mainkartu.workers.dev/demo.mp4?v=9"><img src="docs/demo.webp" width="100%" alt="Rekaman permainan: Andi memilih latar di lobi, mengeluarkan Joko yang terputus, melempar mangkok mie ke Citra, lalu menang pas 41. Raka menyiram Budi dengan segelas air. Terakhir, empat kartu skill Mode Dadu diundi dan angkanya berganti di sesi kedua"></a></p>
+<p><a href="https://selogo.mainkartu.workers.dev/demo.mp4?v=10"><img src="docs/demo.webp" width="100%" alt="Cuplikan video demo: mangkok mie mendarat di layar pemain, sandal kena wajah lawan yang kelamaan mikir, klakson di telinga, ember di kepala, ayam hinggap di rambut, lalu pesta kemenangan di pantai"></a></p>
 
-Rekaman asli dari gamenya, hanya kocokannya dipilih yang cepat selesai. [Tonton lengkap dengan suaranya](https://selogo.mainkartu.workers.dev/demo.mp4?v=9), satu setengah menit.
+**[Tonton videonya, lengkap dengan suaranya](https://selogo.mainkartu.workers.dev/demo.mp4?v=10)** (1 menit 55 detik). Berkasnya juga ada di [docs/demo.mp4](docs/demo.mp4). Semuanya rekaman asli dari gamenya. Hanya kocokan dan waktu kejadiannya yang diatur, supaya semua sempat kelihatan.
+
+## Isi
+
+- [Aturannya](#aturannya) dan [Mode Dadu](#mode-dadu)
+- [Tiga cara main](#tiga-cara-main): online, lawan bot, satu layar
+- [Duduk di mejanya](#duduk-di-mejanya): kamera dan tombol
+- [Lempar dan jahil](#lempar-dan-jahil)
+- [Meja yang hidup](#meja-yang-hidup), [enam orang](#meja-untuk-enam-orang), dan [lima latar](#lima-latar)
+- [Tema kartu](#dua-tema-kartu) dan [wajah](#pilih-wajahmu)
+- [Setelan](#setelan) dan [kalau ada masalah](#kalau-ada-masalah)
+- [Di balik mejanya](#di-balik-mejanya) dan [jalankan sendiri](#jalankan-sendiri)
 
 ## Aturannya
 
@@ -45,7 +56,7 @@ Kalau tumpukan tertutup habis duluan, skor tertinggi yang menang. Sudah bosan 41
 
 ## Mode Dadu
 
-<p><img src="docs/dadu.webp" width="100%" alt="Dua dadu di meja Pantai berjumlah 3, cocok dengan kartu aktif Tukar Pilih"></p>
+<p><img src="docs/dadu.webp" width="100%" alt="Empat kartu skill Mode Dadu diundi di depan semua pemain, masing-masing dengan angka dadunya"></p>
 
 Host boleh menyalakan 2 atau 3 dadu. Tiap game, 4 dari 30 kartu skill diacak jadi kartu aktif. Angkanya juga diacak, dan berganti lagi tiap sesi. Dadu dilempar di awal giliranmu. Kalau jumlahnya cocok, pilih **Pakai** atau **Abaikan**, lalu ambil dan buang kartu seperti biasa. Bawaannya mati, jadi SELOGO klasik tidak berubah. Keempat kartunya diundi di depan semua pemain saat game dimulai. Baru pertama kali? Ada latihan satu menit di Cara main.
 
@@ -53,7 +64,7 @@ Host boleh menyalakan 2 atau 3 dadu. Tiap game, 4 dari 30 kartu skill diacak jad
 
 ## Tiga cara main
 
-<p><img src="docs/layar.webp" width="100%" alt="Tiga layar HP: ruang online dengan kode dan QR, permainan lawan tiga bot, dan mode satu layar yang meminta HP diserahkan ke pemain berikutnya"></p>
+<p><img src="docs/layar.webp" width="100%" alt="Tiga layar HP: ruang online dengan kode dan QR, permainan tegak dari mata pemain, dan mode satu layar yang meminta HP diserahkan ke pemain berikutnya"></p>
 
 **Online.** Sampai enam orang, masuk lewat tautan, kode, atau QR. Telat datang? Masuk saja, kamu menonton dulu lalu ikut main di ronde berikutnya selama kursinya masih ada. Sinyal putus sebentar tidak masalah, kursimu tetap disimpan. Host bisa mengeluarkan pemain dari ruang tunggu, dan menentukan aturannya: target, jumlah sesi, skill mana yang jalan, dadu, dan timer giliran 10 sampai 30 detik. Kalau waktumu habis, satu kartu tertutup diambil dan langsung dibuang untukmu.
 
@@ -61,42 +72,54 @@ Host boleh menyalakan 2 atau 3 dadu. Tiap game, 4 dari 30 kartu skill diacak jad
 
 **Satu layar.** Satu HP dioper keliling meja. Kursi yang kosong boleh diisi bot.
 
-**Biar tidak sepi.** Ketuk avatarmu: tokohmu bisa tertawa, kaget, marah, atau bertepuk tangan, dan ada kalimat siap pakai seperti "Cepetan dong". Ketuk lawan untuk melempar donat, sandal, bunga, atau semangkok mie, atau menyiramnya dengan segelas air. Bot membalas juga.
-
 ## Duduk di mejanya
 
-Kamu melihat dari mata tokohmu sendiri: kartunya di tanganmu, lawan duduk di depan dan di sampingmu, dan dunianya mengelilingi meja.
+<p><img src="docs/pov.webp" width="100%" alt="Giliranmu dari mata pemain: empat kartu di tangan kiri, tumpukan dan buangan menyala di meja, tiga lawan di sekelilingnya"></p>
+
+Kamu melihat dari mata tokohmu sendiri. Kartunya di tanganmu, lawan duduk di depan dan di sampingmu, dan dunianya mengelilingi meja.
 
 | Di laptop | Gunanya |
 | --- | --- |
 | Gerakkan mouse | Menoleh dan membidik. Klik sekali untuk mengunci kursor |
 | Klik kiri | Mengambil, memilih, dan membuang. Tahan untuk menarik kartu. Kartu yang terpilih punya tombol **Buang** di atasnya |
-| `F` | Mengambil lalu memakai barang jahil |
 | Klik kanan | Memperbesar pandangan |
-| Spasi | Menurunkan kartu |
-| Z, X, C | Melempar donat, sandal, atau bunga ke arah bidikan |
-| Alt | Tahan untuk memunculkan kursor, lepas untuk kembali membidik |
-| Tab | Membebaskan kursor sampai Tab ditekan lagi |
-| Escape | Membuka menu |
-| H | Daftar tombol, juga lewat ikon papan ketik di atas |
-
-Barang yang dilempar benar-benar terbang, memantul, dan meninggalkan bekas. Kalau kamu yang kena, layarmu ikut belepotan.
+| `T`, `B` | Mengambil dari tumpukan atau dari buangan |
+| `1` sampai `4`, lalu `Enter` | Memilih kartu, lalu membuangnya |
+| `Spasi` | Menurunkan kartu |
+| `Z` `X` `C` `A` `S` | Melempar donat, sandal, bunga, mangkok mie, atau menyiram air ke arah bidikan |
+| `F` | Mengambil lalu memakai barang jahil |
+| `Alt` | Tahan untuk memunculkan kursor, lepas untuk kembali membidik |
+| `Tab` | Membebaskan kursor sampai Tab ditekan lagi |
+| `Escape` | Membuka menu |
+| `H` | Daftar tombol, juga lewat ikon papan ketik di atas |
 
 Di HP, geser layar untuk menoleh dan ketuk untuk memilih. Posisinya mendatar, dan bisa diganti ke tegak di Setelan. Lebih suka kamera lama? Pilih **Dari atas** di Setelan, bagian Kamera.
 
-Kartu di tanganmu dipegang di **Kiri bawah** supaya kartu di meja terlihat semua. Kalau mau lebih besar, pilih **Tengah** di Setelan, bagian Posisi kartu.
+Urutan giliran dan arahnya selalu terlihat di atas layar. Saat giliranmu tiba ada bunyi lonceng, dan kalau kamu belum bergerak, bunyinya diulang pelan sampai tiga kali. Baru kembali setelah ditinggal sebentar? Ada ringkasan apa saja yang terjadi selama kamu pergi. Skill yang menyasar pemain juga selalu diumumkan: siapa memakainya, dan ke siapa.
 
-Lawan bot mengobrol, melempar duluan, dan bisa dendam, masing-masing dengan sifatnya sendiri. Ada juga penonton, orang lewat, dan Oyen yang naik ke meja. Atur di Setelan, bagian **Suasana meja**: Sepi, Sedang, atau Ramai.
+## Lempar dan jahil
 
-Sesekali ada **barang jahil** muncul di mejamu: petasan, klakson, tangan karet, ember, dan yang paling langka, ayam. Klik atau tekan `F` untuk mengambilnya, lihat ke pemain yang mau diganggu, lalu tekan `F` lagi. Lampu di atas meja dan Oyen juga bisa diusili. Semuanya cuma tontonan: kartu dan giliran tidak berubah. Matikan lewat Setelan, **Barang jahil**.
+<p><img src="docs/lempar.webp" width="100%" alt="Empat kejadian di meja: sandal menampar wajah lawan, mangkok mie mendarat di kepala lawan, wajah lawan disiram air, dan layar sendiri belepotan mie"></p>
 
-Di laptop dengan dua GPU, browser sering memakai GPU yang lemah. Buka Setelan Windows > Sistem > Tampilan > Grafis, tambahkan browsernya, pilih **Performa tinggi**, lalu tutup dan buka lagi browsernya.
+**Lima barang lemparan.** Donat, sandal, bunga, mangkok mie, dan segelas air. Barangnya benar-benar terbang, memantul, dan meninggalkan bekas di wajah. Kalau kamu yang kena, layarmu ikut belepotan. Bot membalas, dan bisa dendam.
 
-Saat giliranmu tiba ada bunyi lonceng. Kalau kamu belum bergerak, bunyinya diulang pelan sampai tiga kali.
+**Barang jahil.** Sesekali ada yang muncul di mejamu: petasan, klakson, tangan karet, ember, dan yang paling langka, ayam. Klik atau tekan `F` untuk mengambilnya, lihat ke pemain yang mau diganggu, lalu tekan `F` lagi. Lampu di atas meja dan si oyen juga bisa diusili.
+
+**Ekspresi.** Ketuk avatarmu: tokohmu bisa tertawa, kaget, marah, atau bertepuk tangan, dan ada kalimat siap pakai seperti "Cepetan dong".
+
+Semuanya cuma tontonan. Kartu dan giliran tidak pernah berubah karenanya.
+
+## Meja yang hidup
+
+Lawan bot mengobrol, bercanda, melempar duluan, dan punya tingkahnya sendiri: Nadin cerewet, Kirana percaya diri, Bagas bapak-bapak, Luna kalem, Raka jahil, Dito gugup, Kiki gampang ngambek, dan Tama serius ingin menang. Tarian menangnya juga beda-beda. Di sekitar meja ada penonton, orang lewat, dan oyen yang suka naik ke meja.
+
+<p><img src="docs/menang.webp" width="100%" alt="Pesta kemenangan di pantai: tulisan SELOGO, konfeti, kartu beterbangan, piala, dan penonton yang bersorak"></p>
+
+Menang pas 41 dirayakan dengan meriam konfeti, kembang api, piala, dan lagu kemenangan.
 
 ## Meja untuk enam orang
 
-<p><img src="docs/enam.webp" width="100%" alt="Meja persegi untuk empat pemain di latar Sawah dan meja persegi panjang untuk enam pemain di latar Pantai"></p>
+<p><img src="docs/enam.webp" width="100%" alt="Meja memanjang untuk enam pemain di latar Malam, dengan lima lawan di sekelilingnya"></p>
 
 Sampai empat orang mejanya persegi, satu orang di tiap sisi. Berlima atau berenam mejanya memanjang, dan sisi panjangnya diisi dua orang.
 
@@ -107,6 +130,14 @@ Sampai empat orang mejanya persegi, satu orang di tiap sisi. Berlima atau berena
 Isi mejanya ikut berganti: radio tua dan singkong rebus saat Senja, jagung bakar dan wedang saat Malam, kelapa muda di Pantai, kendi dan pisang goreng di Sawah, gunting dan cat semprot di Kolase. Di luar tikarnya ada sepeda onthel dan sangkar burung, gerobak dan papan neon, perahu cadik dan istana pasir, kerbau dan kincir air, atau tumpukan televisi di atap kota. Lantainya memantulkan lampu dan pemain, dan yang menyala benar-benar berpendar. Di sekitarnya ada daun jatuh, kembang api, kepiting, capung, atau pesawat kertas. Si oyen kadang menguap, kadang berguling, dan melompat kaget kalau ada yang memakai skill.
 
 Pilih di beranda, atau ganti di tengah permainan dari tombol di atas meja. Latarmu hanya berlaku di layarmu, jadi satu meja bisa berisi orang yang sedang di pantai dan orang yang sedang di pasar malam. Malam sekaligus jadi mode gelapnya.
+
+| Latar | Lagunya |
+| --- | --- |
+| Senja | Gitar nilon, cuk dan cak keroncong, siulan |
+| Malam | Akordeon pasar malam, gitar petik, dan kendang |
+| Pantai | Ukulele, marimba, dan kerang |
+| Sawah | Suling, kacapi, bonang, dan gong |
+| Kolase | Rhodes, bas listrik, dan terompet bersumbat |
 
 ## Dua tema kartu
 
@@ -120,9 +151,35 @@ Pilih di Setelan. Sama seperti latar, pilihanmu tidak mengubah kartu di layar or
 
 Di satu ruang tidak ada wajah yang kembar. Rambutnya berhelai, bajunya rajutan, dan masing-masing punya aksesori sendiri.
 
+## Setelan
+
+| Setelan | Pilihannya |
+| --- | --- |
+| Efek suara, Musik | Volume masing-masing, atau bisukan dari tombol di atas meja |
+| Kartu, Latar | Tema kartu Selogo atau Klasik, dan lima latar |
+| Arah layar | Landscape, Portrait, atau Otomatis. Hanya di HP |
+| Kamera | **Orang pertama** atau **Dari atas** |
+| Posisi kartu | **Kiri bawah** supaya kartu di meja terlihat semua, atau **Tengah** yang lebih besar |
+| Suasana meja | Sepi, Sedang, atau Ramai |
+| Kepekaan mouse | Seberapa cepat kamu menoleh |
+| Grafis | Otomatis, Hemat, atau Penuh |
+| Lainnya | Bantuan hitung, Animasi cepat, Barang jahil, Kurangi efek gerak, Tampilan ringan, dan Layar penuh |
+
+Semua pilihan ini hanya berlaku di layarmu. Aturan permainan ditentukan host.
+
+## Kalau ada masalah
+
+| Masalah | Coba ini |
+| --- | --- |
+| Terasa berat di laptop dengan dua GPU | Browser sering memakai GPU yang lemah. Buka Setelan Windows > Sistem > Tampilan > Grafis, tambahkan browsernya, pilih **Performa tinggi**, lalu tutup dan buka lagi browsernya |
+| Terasa berat di HP | Pilih Grafis **Hemat**. Kalau masih berat, nyalakan **Tampilan ringan** untuk meja 2D |
+| Tidak ada suara | Browser menahan suara sampai layarnya diklik sekali. Periksa juga volumenya di Setelan |
+| Pusing karena kameranya | Pilih Kamera **Dari atas**, atau nyalakan **Kurangi efek gerak** |
+| Teman tidak bisa masuk | Kalau servernya di laptopmu, semua harus di Wi-Fi yang sama dan firewall mengizinkan Node.js |
+
 ## Di balik mejanya
 
-Game ini tidak punya berkas model 3D, dan semua suaranya buatan sendiri. Delapan tokoh dan lima latarnya dibentuk dari rumus di browsermu (`web/tokoh.js`, `web/world.js`, dan `web/hiasan.js`). Musik dan efek suaranya ditulis dan dihitung dari kode juga (`alat/suara`), lalu disimpan di `web/suara`: tiap latar punya lagu dan suasana sendiri. Kartu tema Selogo juga digambar dari kode.
+Game ini tidak punya berkas model 3D, dan semua suaranya buatan sendiri. Delapan tokoh dan lima latarnya dibentuk dari rumus di browsermu (`web/tokoh.js`, `web/world.js`, dan `web/hiasan.js`). Enam lagu dan 67 efek suaranya ditulis dan dihitung dari kode juga (`alat/suara`), lalu disimpan di `web/suara`. Kartu tema Selogo juga digambar dari kode.
 
 Tidak ada framework dan tidak ada paket npm. Satu-satunya pustaka adalah three.js, dan itu sudah ikut di repo.
 
@@ -132,7 +189,7 @@ HP lama tetap bisa ikut. Ketajaman dan efeknya menyesuaikan sendiri supaya gerak
 
 ## Jalankan sendiri
 
-Butuh Node.js 18 ke atas. Tidak perlu `npm install`.
+Butuh [Node.js](https://nodejs.org) 18 ke atas. Tidak perlu `npm install`.
 
 ```bash
 git clone https://github.com/Cahyo-Wisanggeni/Selogo.git
@@ -140,12 +197,30 @@ cd Selogo
 node server.js
 ```
 
-Buka alamat yang muncul. Teman di Wi-Fi yang sama tinggal memindai QR di layarmu.
+Buka alamat yang muncul, biasanya `http://localhost:3000`. Teman di Wi-Fi yang sama tinggal memindai QR di layarmu. Portnya bisa diganti lewat variabel `PORT`.
 
-Sebelum mengubah aturan, jalankan `npm test`. Ia memainkan 2.000 permainan acak sampai selesai, dua sampai enam pemain, termasuk yang pemainnya kabur atau menyusul di tengah jalan.
+| Perintah | Gunanya |
+| --- | --- |
+| `npm start` | Menyalakan server |
+| `npm test` | Menguji aturan, kocokan, bot, dan server. Ia juga memainkan 2.000 permainan acak sampai selesai, dua sampai enam pemain, termasuk yang pemainnya kabur atau menyusul di tengah jalan |
+| `npm run balance` | Mengukur kekuatan bot |
+| `npm run balance:dadu` | Mengukur pengaruh tiap kartu Mode Dadu |
+| `npm run cek -- https://alamat-gamemu` | Memeriksa server yang sudah terpasang |
+| `npm run pasang` | Memasang ke Cloudflare |
+
+```
+engine.js, dadu.js, bot.js   aturan, Mode Dadu, dan cara bot berpikir
+ruang.js, server.js          ruang online dan server Node.js
+cloudflare/                  server untuk Cloudflare Workers
+web/                         semua yang dilihat dan didengar pemain
+alat/                        pembuat suara, wajah, dan kartu klasik
+test/                        uji otomatis
+docs/                        gambar, video, dan panduan
+```
 
 - [Pasang di akunmu sendiri](docs/PASANG.md): Cloudflare gratis, Render, atau Docker
 - [Peta kode](docs/KODE.md): berkas mana mengurus apa
-- [Arah seni](docs/SENI.md): warna, bentuk, dan gerak
+- [Sudut pandang orang pertama](docs/POV.md): keputusan di balik kameranya
+- [Arah seni](docs/SENI.md): warna, bentuk, gerak, dan suara
 
 Kartu tema Klasik berasal dari [Public Domain Playing Cards](https://github.com/AustinGabriel/Public-Domain-and-CC0-Playing-Cards) (CC0). three.js memakai lisensi MIT, huruf Titan One, Fredoka, dan Lilita One memakai OFL. Teksnya ada di [LISENSI-PIHAK-LAIN.txt](LISENSI-PIHAK-LAIN.txt).

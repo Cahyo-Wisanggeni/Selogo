@@ -45,7 +45,7 @@ Warna antarmukanya ada di `:root[data-latar]` (`web/style.css`), warna dunia, ca
 
 **Musik.** Satu lagu per latar, ditulis nada demi nada di `alat/suara/lagu.py`: siulan dan gitar nilon di Senja, akordeon pasar malam di Malam, ukulele dan marimba di Pantai, suling degung di Sawah, rhodes dan terompet di Kolase. Panjangnya 75 sampai 87 detik dan berputar tanpa sambungan. Ketukannya lapisan terpisah: pelan di lobi, penuh saat bermain, dan bertambah saat sisa 12 kartu. Fanfare menang dan lagu papan hasil sama-sama C mayor dan setempo, jadi langsung menyambung. Suasana (jangkrik, ombak, keramaian) mengikuti arah kepala.
 
-**Arah bunyi.** Bunyi dari lawan datang dari kursinya. Donat, sandal, dan bunga punya bunyi lempar, kena, dan pantul yang berbeda.
+**Arah bunyi.** Bunyi dari lawan datang dari kursinya. Donat, sandal, bunga, mangkok mie, dan air punya bunyi lempar, kena, dan pantul yang berbeda.
 
 **Bahan dan cahaya.** Lantai, tikar, meja, kayu, batu, dan kain memakai bahan PBR: warnanya tetap dari `SUASANA`, sedangkan relief, kasar, dan nadanya dari `web/bahan.js`. Kartu sengaja dibiarkan polos supaya paling menonjol. Yang menyala diberi warna lebih terang dari putih lewat `pijar()`; hanya itu yang berpendar, kartu putih tidak. Pantulan (`lantaiB`) dan penyelarasan warna (`nuansa`) diatur per latar di `web/world.js`.
 

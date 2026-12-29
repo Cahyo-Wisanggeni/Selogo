@@ -12,11 +12,11 @@ Rancangan yang disetujui pada 29 Desember 2026. Rujukan rasa dan gerak: rekaman 
 | Kontrol laptop | Kursor terkunci, titik bidik di tengah. Lembar pilihan dan menu melepas kursor sendiri, lalu menguncinya lagi. Escape membuka menu, H membuka daftar tombol |
 | Kontrol HP | Geser layar untuk menoleh, ketuk untuk memilih |
 | Kartu | Mesh 3D di tangan kiri. Tombol DOM lama tetap ada, tak terlihat, dan menempel pada kartunya, jadi papan ketik dan pembaca layar tetap jalan |
-| Lemparan | Donat, sandal, bunga. Dilempar dari tangan, memantul, meninggalkan bekas di wajah lawan atau di layar yang kena |
+| Lemparan | Donat, sandal, bunga, mangkok mie, dan segelas air. Dilempar dari tangan, memantul, meninggalkan bekas di wajah lawan atau di layar yang kena |
 | Dunia | Langit dan kejauhan melingkar penuh, sisi dan belakang pemain diisi |
 | Suara | Arah bunyi mengikuti kursi, gaung per latar, suasana sekitar, musik berlapis per latar |
 
-**Cara lain yang tidak dipakai.** Kursor bebas dengan kepala yang melirik (pemain memilih kursor terkunci); ludah sebagai barang keempat (pemain memilih barang lama saja).
+**Cara lain yang tidak dipakai.** Kursor bebas dengan kepala yang melirik (pemain memilih kursor terkunci); ludah sebagai barang lemparan (pemain memilih barang yang sudah ada).
 
 **Batas.** Lemparan online tetap memakai pesan `lempar:N:id`, jadi server tidak berubah.
 
