@@ -174,15 +174,19 @@ taruh(caping().map(g => put(g, [0, .0, 0], [.1, 0, .05])), .98, -2.95, .4);
     const tail = []; let at = di; for (let k = 0; k < 6; k++) { const j = new T.Group(); j.position.set(0, k ? 0 : .12, k ? -.115 : -.36); j.add(mesh(dye(put(pill(.05 - k * .003, .1, 8), [0, 0, -.055], [PI / 2, 0, 0]), k % 2 ? LORENG : OYEN))); at.add(j); at = j; tail.push(j); }
     root.position.set(2.0, FLOOR, -1.95); root.rotation.y = -.8;
 
-    const p = new T.Vector3(); let laku = null, mulai = 0, nanti = 9, giliran = 0, yaw = 0, pit = 0;
+    const p = new T.Vector3(); const rumah = root.position.clone(), diMeja = new T.Vector3(.76, 0, -.4), arahRumah = root.rotation.y, POJOK = diMeja.clone(); let arahMeja = -.45, kecil = .5, lamaNaik = 10.6, laku = null, mulai = 0, nanti = 9, giliran = 0, yaw = 0, pit = 0;
     const naik = (u, a, b) => { const k = min(1, max(0, (u - a) / (b - a))); return k * k * (3 - 2 * k); };
     return { root, head,
-      aksi(n, t) { if (n === 'lihat' && (laku === 'kaget' || laku === 'guling')) return; laku = n; mulai = t; }, // lihat, kaget, uap, guling
+      aksi(n, t, ke, lama) { if (laku === 'naik' || (n === 'lihat' && (laku === 'kaget' || laku === 'guling'))) return false; if (n === 'naik') { diMeja.copy(ke || POJOK); arahMeja = ke ? atan2(ke.x, ke.z) : -.45; kecil = ke ? .64 : .5; lamaNaik = lama || 10.6; } laku = n; mulai = t; return true; }, // lihat, kaget, uap, guling, naik (ke pojok meja, menonton, lalu turun lagi). ke: titik lain di meja, untuk mengganggu orang di dekatnya
       // t = waktu (detik), incar = titik dunia kartu yang sedang bergerak atau null, tenang = tanpa gerak hias
       hidup(t, dt, incar, tenang) {
-        if (!laku && !tenang && t > nanti) { laku = giliran++ % 2 ? 'guling' : 'uap'; mulai = t; } const u = laku ? max(0, t - mulai) : 0, L = { lihat: 2.4, kaget: 1.5, uap: 2.6, guling: 3.6 }[laku]; if (laku && (u > L || t < mulai - 1)) { laku = null; nanti = t + 11 + acak(giliran + 3) * 9; }
+        if (!laku && !tenang && t > nanti) { laku = giliran++ % 2 ? 'guling' : 'uap'; mulai = t; } const u = laku ? max(0, t - mulai) : 0, L = { lihat: 2.4, kaget: 1.5, uap: 2.6, guling: 3.6, naik: lamaNaik }[laku]; if (laku && (u > L || t < mulai - 1)) { laku = null; nanti = t + 11 + acak(giliran + 3) * 9; }
         let ky = sin(t * .35) * .4, kp = 0, kz = sin(t * .5) * .05, buka = 0, mata = (t * .37 % 1) < .03 ? .1 : 1, bulu = 1, y = 0, r = 0, s = 1;
         if (laku === 'lihat' || laku === 'kaget') { p.copy(incar || p.set(0, 0, 0)); root.worldToLocal(p); ky = max(-1.1, min(1.1, atan2(p.x, p.z - .36))); kp = max(-.3, min(.45, -atan2(p.y - .4, hypot(p.x, p.z)) + .05)); kz = laku === 'lihat' ? .12 * sin(min(1, u / .5) * PI / 2) : 0; }
+        if (laku === 'naik') { // melompat ke meja, duduk menonton kartunya, lalu pulang; ukurannya menyesuaikan supaya tidak menutupi kartu
+          const a = naik(u, .5, 1.15), B = lamaNaik - 1.1, b = naik(u, B, B + .65), k = a * (1 - b), h = max(sin(PI * min(1, max(0, (u - .5) / .65))), sin(PI * min(1, max(0, (u - B) / .65)))); root.position.lerpVectors(rumah, diMeja, k); root.position.y += h * .42; root.rotation.y = arahRumah + (arahMeja - arahRumah) * k; root.scale.setScalar(1 - (1 - kecil) * k);
+          s = 1 - .16 * sin(PI * min(1, u / .5)) + h * .1; bulu = 1 + h * .5; if (a > .9 && b < .1) { p.copy(incar || p.set(0, 0, .5)); root.worldToLocal(p); ky = max(-1.1, min(1.1, atan2(p.x, p.z - .36))); kp = .16; kz = sin(u * 1.3) * .1; }
+        } else if (root.scale.x !== 1) { root.scale.setScalar(1); root.position.copy(rumah); root.rotation.y = arahRumah; }
         if (laku === 'kaget') { const h = u / .5; y = h < 1 ? 4 * h * (1 - h) * .34 : 0; s = 1 + (h < 1 ? .12 * sin(h * PI) : -.1 * sin(min(1, (u - .5) / .22) * PI)); mata = 1.55; bulu = 1 + .9 * (1 - naik(u, .9, 1.5)); buka = .45 * (1 - naik(u, .5, .9)); }
         if (laku === 'uap') { const k = naik(u, .2, .8) * (1 - naik(u, 1.8, 2.4)); buka = k * 1.15; kp = -.42 * k; mata = 1 - .9 * k; ky *= 1 - k; }
         if (laku === 'guling') { r = PI * naik(u, .1, .9) + PI * naik(u, 2.5, 3.3); const k = sin(r / 2); y = abs(sin(r)) * .07 + k * k * .07; kz = u > .9 && u < 2.5 ? sin(u * 9) * .2 : 0; ky = 0; kp = .1 * k; mata = k > .8 ? .35 : 1; g.rotation.y = u > .9 && u < 2.5 ? sin(u * 9) * .07 : 0; } else g.rotation.y = 0;

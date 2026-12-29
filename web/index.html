@@ -19,6 +19,7 @@
 <symbol id="D" viewBox="0 0 32 32"><path d="M16 .8C19.800 7.800 23.700 12.300 28 16c-4.300 3.700-8.200 8.200-12 15.200C12.200 24.200 8.300 19.700 4 16 8.300 12.300 12.200 7.800 16 .8z"/></symbol>
 <symbol id="i-skor" viewBox="0 0 24 24"><path d="M7 3h10v2h4v3a5 5 0 0 1-4.600 5A5 5 0 0 1 13 15.900V18h4v3H7v-3h4v-2.100A5 5 0 0 1 7.600 13 5 5 0 0 1 3 8V5h4zm0 4H5v1a3 3 0 0 0 2 2.800zm10 0v3.800A3 3 0 0 0 19 8V7z"/></symbol>
 <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 5h18v3.200H3zm0 5.400h18v3.200H3zm0 5.400h18V19H3z"/></symbol>
+<symbol id="i-tombol" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M4 5h16a2.500 2.500 0 0 1 2.500 2.500v9A2.500 2.500 0 0 1 20 19H4a2.500 2.500 0 0 1-2.500-2.500v-9A2.500 2.500 0 0 1 4 5zm.8 3v2.400h2.400V8zm4 0v2.400h2.400V8zm4 0v2.400h2.400V8zm4 0v2.400h2.400V8zM4.800 13.400v2.400h2.400v-2.400zm4 0v2.400h6.400v-2.400zm8 0v2.400h2.400v-2.400z"/></symbol>
 <symbol id="i-copy" viewBox="0 0 24 24"><path d="M8 2h12v15h-4v5H4V7h4zm2.500 2.500V14.500h7V4.500zM6.500 9.500v10h7V17H8V9.500z"/></symbol>
 <symbol id="i-suara" viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9zm12.500-1.500v9a5 5 0 0 0 0-9zm0-4.500v2.200a7 7 0 0 1 0 13.600V21a9.200 9.200 0 0 0 0-18z"/></symbol>
 <symbol id="i-bisu" viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9zm18.600.900L20.100 8.400l-2.300 2.300-2.300-2.300L14 9.900l2.300 2.300-2.300 2.300 1.500 1.500 2.300-2.300 2.300 2.300 1.500-1.500-2.300-2.300z"/></symbol>
@@ -77,8 +78,14 @@
 <main id="lobby" hidden></main>
 
 <main id="game" hidden>
-  <header class="top"><span class="brand" id="brand" aria-hidden="true"></span><span class="chips" id="meta"></span><button id="b-suara" data-do="mute"></button><button id="b-latar" data-do="latar" aria-label="Ganti latar"><svg aria-hidden="true"><use href="#i-latar"/></svg></button><button id="b-info" data-do="info" aria-label="Skor" hidden><svg aria-hidden="true"><use href="#i-skor"/></svg><span>Skor</span></button><button data-do="menu" aria-label="Menu"><svg aria-hidden="true"><use href="#i-menu"/></svg><span>Menu</span></button><div class="jejer" id="jejer" hidden></div></header>
+  <header class="top"><span class="brand" id="brand" aria-hidden="true"></span><span class="chips" id="meta"></span><button id="b-suara" data-do="mute"></button><button id="b-latar" data-do="latar" aria-label="Ganti latar"><svg aria-hidden="true"><use href="#i-latar"/></svg></button><button id="b-info" data-do="info" aria-label="Skor" hidden><svg aria-hidden="true"><use href="#i-skor"/></svg><span>Skor</span></button><button id="b-tombol" data-do="tombol" aria-label="Daftar tombol"><svg aria-hidden="true"><use href="#i-tombol"/></svg></button><button data-do="menu" aria-label="Menu"><svg aria-hidden="true"><use href="#i-menu"/></svg><span>Menu</span></button><div class="jejer" id="jejer" hidden></div></header>
+  <div class="antre" id="antre" aria-hidden="true" hidden></div><div class="hubung" id="hubung" role="status" hidden></div>
   <div class="play"><div class="stage" id="stage"></div><section class="me" id="me" aria-label="Kartumu"></section><div class="result" id="result" hidden></div></div>
+  <div class="hud" id="hud" hidden>
+    <div id="silang" aria-hidden="true"></div>
+    <div class="alat" role="group" aria-label="Lempar dan reaksi"></div>
+    <div class="klik" id="klik" hidden><b>Klik untuk main</b><p><span><kbd>H</kbd>daftar tombol</span><span><kbd>Esc</kbd>menu</span></p></div>
+  </div>
 </main>
 
 <dialog id="d-rules" class="papan"><div>
@@ -99,18 +106,31 @@
   <label class="field" for="mus">Musik<input type="range" id="mus" min="0" max="100" step="5"></label></div>
   <div class="opsi"><span>Kartu</span><div class="seg dek" id="dek" role="radiogroup" aria-label="Kartu"></div></div>
   <div class="opsi"><span>Latar</span><div class="latar" role="radiogroup" aria-label="Latar"></div></div>
+  <div class="opsi" id="rarah" hidden><span>Arah layar</span><div class="seg" role="group" aria-label="Arah layar"><button type="button" data-do="arah" data-v="landscape">Landscape</button><button type="button" data-do="arah" data-v="portrait">Portrait</button><button type="button" data-do="arah" data-v="auto">Otomatis</button></div></div>
+  <div class="opsi" id="rpov"><span>Kamera</span><div class="seg" role="group" aria-label="Kamera"><button type="button" data-do="pov" data-v="1">Orang pertama</button><button type="button" data-do="pov" data-v="0">Dari atas</button></div></div>
+  <div class="opsi" id="rpegang"><span>Posisi kartu</span><div class="seg" role="group" aria-label="Posisi kartu di tangan"><button type="button" data-do="pegang" data-v="0">Kiri bawah</button><button type="button" data-do="pegang" data-v="1">Tengah</button></div></div>
+  <div class="opsi" id="rramai"><span>Suasana meja</span><div class="seg" role="group" aria-label="Suasana meja"><button type="button" data-do="ramai" data-v="0">Sepi</button><button type="button" data-do="ramai" data-v="1">Sedang</button><button type="button" data-do="ramai" data-v="2">Ramai</button></div></div>
+  <label class="field" for="peka" id="rpeka">Kepekaan mouse<input type="range" id="peka" min="5" max="100" step="5"></label>
   <div class="opsi" id="rgrafis"><span>Grafis</span><div class="seg" role="group" aria-label="Grafis"><button type="button" data-do="grafis" data-v="0">Otomatis</button><button type="button" data-do="grafis" data-v="1">Hemat</button><button type="button" data-do="grafis" data-v="2">Penuh</button></div></div>
   <div class="daftar">
     <label class="check" for="bantu">Bantuan hitung<input type="checkbox" id="bantu"></label>
     <label class="check" for="cepat">Animasi cepat<input type="checkbox" id="cepat"></label>
+    <label class="check" for="usil">Barang jahil<input type="checkbox" id="usil"></label>
     <label class="check" for="calm">Kurangi efek gerak<input type="checkbox" id="calm"></label>
     <label class="check" for="flat">Tampilan ringan<input type="checkbox" id="flat"></label>
     <label class="check" for="penuh" id="l-penuh" hidden>Layar penuh<input type="checkbox" id="penuh"></label>
   </div>
   <div class="acts"><button class="btn alt" data-do="rules">Cara main</button><button class="btn alt" id="menuquit" data-do="quit">Keluar permainan</button></div></div></dialog>
 <dialog id="d-info" class="papan"><div><div class="row"><h2>Skor</h2><button class="btn alt" data-do="close">Tutup</button></div><div class="info" id="info"></div></div></dialog>
+<dialog id="d-tombol" class="papan"><div><div class="row"><h2>Tombol</h2><button class="btn alt" data-do="close">Tutup</button></div>
+  <div class="tombol pc"><section><h3>Kartu</h3><ul><li><span><kbd>T</kbd></span>Ambil dari tumpukan</li><li><span><kbd>B</kbd></span>Ambil dari buangan</li><li><span><kbd>1</kbd>sampai<kbd>4</kbd></span>Pilih kartu</li><li><span><kbd>Enter</kbd></span>Buang kartu yang dipilih</li><li data-pov><span><kbd>Spasi</kbd></span>Tahan untuk menurunkan kartu</li></ul></section>
+  <section data-pov><h3>Mouse</h3><ul><li><span><kbd>Mouse</kbd></span>Menoleh dan membidik</li><li><span><kbd>Klik kiri</kbd></span>Pilih, atau tahan untuk menarik kartu ke meja</li><li><span><kbd>Klik kanan</kbd></span>Tahan untuk memperbesar</li><li><span><kbd>Alt</kbd></span>Tahan untuk memunculkan kursor</li><li><span><kbd>Tab</kbd></span>Bebaskan atau kunci kursor</li></ul></section>
+  <section data-pov><h3>Usil</h3><ul><li><span><kbd>Z</kbd><kbd>X</kbd><kbd>C</kbd></span>Lempar ke pemain yang dilihat</li><li><span><kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd><kbd>R</kbd></span>Ganti raut muka</li><li><span><kbd>V</kbd></span>Kirim kalimat</li><li><span><kbd>F</kbd></span>Ambil atau pakai barang jahil</li></ul></section>
+  <section><h3>Lainnya</h3><ul><li><span><kbd>Esc</kbd></span>Menu</li><li><span><kbd>H</kbd></span>Daftar tombol ini</li></ul></section></div>
+  <div class="tombol hp"><section><ul><li><span><kbd>Usap</kbd></span>Menoleh</li><li><span><kbd>Ketuk</kbd></span>Pilih kartu atau tumpukan</li><li><span><kbd>Tarik kartu</kbd></span>Buang ke meja</li><li><span><kbd>Ketuk barang</kbd></span>Lempar ke pemain yang dilihat</li></ul></section></div></div></dialog>
 <dialog id="d-quit" class="papan"><div><h2>Keluar?</h2><p id="quitmsg"></p><div class="acts" id="quitacts"></div></div></dialog>
 <dialog id="d-avatar" class="papan" aria-label="Pilih avatar"><div class="cermin-isi"><div id="tampil" aria-live="polite"></div><div class="galeri" id="galeri" role="radiogroup" aria-label="Avatar"></div><div class="acts"><button class="btn big" data-do="close">Pakai ini</button><button class="btn alt" data-do="acak"><svg aria-hidden="true"><use href="#i-dadu"/></svg>Acak</button></div></div></dialog>
+<dialog id="d-arah" class="papan" aria-label="Putar HP"><div class="qrbesar" id="arahisi"></div></dialog>
 <dialog id="d-jurus" class="papan"><div class="qrbesar"><div id="jurus"></div><button class="btn alt" data-do="close">Tutup</button></div></dialog>
 <dialog id="d-qr" class="papan"><div class="qrbesar"><h2>Pindai untuk gabung</h2><div id="qrisi"></div><button class="btn alt" data-do="close">Tutup</button></div></dialog>
 <div id="sinyal" role="status" hidden>Menyambung ulang</div>
@@ -122,9 +142,11 @@
 <script src="bot.js"></script>
 <script src="art.js"></script>
 <script src="jurus.js"></script>
+<script src="musik.js"></script>
 <script src="sound.js"></script>
 <script src="net.js"></script>
 <script src="qr.js"></script>
+<script src="hidup.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

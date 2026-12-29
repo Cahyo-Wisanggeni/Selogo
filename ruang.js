@@ -67,10 +67,10 @@
     },
     look({ look }, r, p) { if (playing(r, p)) return; geser(r, look); if (free(r, look, p)) p.look = look; },
     poke({ id }, r, p) { const q = r.players.find(x => x.id === id); if (q && q !== p && !often(p, 'poke', 4000)) return { sig: { by: p.id, poke: q.id } }; },
-    // Reaksi antar pemain: ekspresi, kalimat siap pakai, atau barang yang dilempar ke seseorang. Dibatasi jedanya supaya tidak jadi spam.
+    // Reaksi antar pemain: ekspresi, kalimat siap pakai, barang yang dilempar ke seseorang, atau barang jahil (jahil:5 = lampu, untuk semua). Dibatasi jedanya supaya tidak jadi spam.
     sapa({ s }, r, p) {
-      const m = typeof s === 'string' && /^(?:muka:[0-3]|kata:[0-5]|lempar:[0-2]:([\w-]{1,40}))$/.exec(s), ke = m && m[1]; if (!m || !playing(r, p) || (ke && (ke === p.id || !r.players.some(q => q.id === ke)))) return;
-      if (!often(p, 'sapa', 1500) && !(ke && often(p, 'lempar', 4500))) return { sig: { by: p.id, sapa: s } };
+      const m = typeof s === 'string' && /^(?:muka:[0-3]|kata:[0-5]|jahil:5|(lempar:[0-2]|jahil:[0-46]):([\w-]{1,40}))$/.exec(s), ke = m && m[2], usil = m && s.startsWith('jahil'); if (!m || !playing(r, p) || (ke && (ke === p.id || !r.players.some(q => q.id === ke)))) return;
+      if (!often(p, 'sapa', 1500) && !(ke && !usil && often(p, 'lempar', 4500)) && !(usil && often(p, 'jahil', 12000))) return { sig: { by: p.id, sapa: s } };
     },
     // Terputus 20 detik: boleh dilewati siapa saja. Tersambung tapi diam: host setelah 1 menit, yang lain 2 menit; kalau berulang cukup 8 detik.
     pass(b, r, p, on) {

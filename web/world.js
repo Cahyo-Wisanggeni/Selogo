@@ -223,7 +223,15 @@
     const bulb = new T.Mesh(ball(.062, 16, 12), new T.MeshBasicMaterial({ color: pijar('#ffe9b0', 3) })); bulb.position.y = -.02; lamp.add(bulb);
     const halo = new T.Sprite(new T.SpriteMaterial({ map: mat.glow, color: t.halo[0], transparent: true, opacity: t.halo[1], blending: T.AdditiveBlending, depthWrite: false })); halo.scale.setScalar(1.1); halo.position.y = -.03; lamp.add(halo);
     lamp.position.set(0, 1.62, -.5); g.add(lamp);
-    const sheet = (t, w, h, y, z, tr) => { const o = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: t, transparent: tr, depthWrite: !tr, fog: false, toneMapped: false })); o.position.set(0, y, z); g.add(o); return o; };
+    // Dari mata pemain: langit dan pemandangan melingkari meja, atapnya utuh sampai ke belakang, dan sudut belakang bertiang. Lebar lukisannya sama dengan versi lurusnya.
+    const keliling = new T.Group(), lengkung = (t, w, h, y, r, cermin) => {
+      const n = 96, geo = new T.CylinderGeometry(r, r, h, n, 1, true), U = geo.attributes.uv; for (let i = 0; i < U.count; i++) { let u = .5 + ((U.getX(i) * TAU) - Math.PI) * r / w; if (cermin) { u = Math.abs(u % 2); if (u > 1) u = 2 - u; } else u = Math.min(.996, Math.max(.004, u)); U.setX(i, 1 - u); }
+      const o = new T.Mesh(geo, new T.MeshBasicMaterial({ map: t, transparent: !!cermin, depthWrite: !cermin, side: T.BackSide, fog: false, toneMapped: false })); o.position.y = y; keliling.add(o); return o;
+    };
+    lengkung(tex[0], 44, 22, 4.6, 17, false); lengkung(tex[1], 36, 11.2, 2.1, 14.5, true).renderOrder = 1; lengkung(tex[2], 26, 8.1, 1.62, 10.5, true).renderOrder = 2;
+    { const q = []; for (const x of [-2.75, 2.75]) q.push(dye(put(tube(.1, .1, 3.6, 20), [x, FLOOR + 1.8, 2.9]), K), dye(put(tube(.17, .19, .14, 24), [x, FLOOR + .07, 2.9]), PUTIH), dye(put(rbox(.18, .18, 6, .06), [x, 2.6, .1]), t.kayu2)); q.push(dye(put(rbox(6.6, .2, .2, .06), [0, 2.72, 2.9]), t.kayu2));
+      for (let k = 0; k < 9; k++) q.push(dye(put(rbox(7.4, .08, .5, .035), [0, 2.8 + k * .13, 3.6 - k * .42], [.3, 0, 0]), t.atap[k % 2])); for (let k = -3; k <= 3; k++) q.push(dye(put(rbox(.1, .1, 3.6, .04), [k * 1.05, 3.2, 1.95], [.3, 0, 0]), t.kayu2)); keliling.add(new T.Mesh(weld(q), mat.kayu)); }
+    const lurus = []; const sheet = (t, w, h, y, z, tr) => { const o = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: t, transparent: tr, depthWrite: !tr, fog: false, toneMapped: false })); o.position.set(0, y, z); g.add(o); lurus.push(o); return o; };
     sheet(tex[0], 44, 22, 4.6, -17, false); sheet(tex[1], 36, 11.2, 2.1, -14.5, true).renderOrder = 1; sheet(tex[2], 26, 8.1, 1.62, -10.5, true).renderOrder = 2;
     if (t.langit === 'langitMalam') { // untaian lampu pesta di antara tiang
       const w = ['#fdcd68', '#fbedcd', '#f1af64', '#f9da98', '#fbbe61'], q = [], m2 = new T.MeshBasicMaterial({ vertexColors: true, toneMapped: false, color: pijar('#fff', 2.6) });
@@ -239,7 +247,7 @@
             const n = 50, helai = weld([0, 1, 2, 3, 4].map(i => dye(ball(1, 5, 6).scale(.03, .24, .018).translate(0, .22, 0).rotateX(.32).rotateY(i * 1.26), (x, y) => (y > .3 ? '#eacf83' : '#528451')))), m4 = new T.Matrix4(); // tiga petak padi, condongnya bergantian seperti kena angin
       for (let j = 0; j < 3; j++) { const padi = new T.InstancedMesh(helai, mat.liat, n); for (let i = 0; i < n; i++) { const k = i * 3 + j, b = k % 5, x = -6.6 + Math.floor(k / 5) * .455 + (b % 2) * .2; m4.makeScale(1, .9 + (k * .37 % 1) * .4, 1).setPosition(x, 0, -3.55 - b * .62); padi.setMatrixAt(i, m4); } padi.castShadow = true; padi.frustumCulled = padi.matrixAutoUpdate = false; padi.userData.angin = j; tepian.add(padi); angin.push(padi); }
     }
-    const hias = BK.world.gerak(mat, t), luar = BK.world.sekitar(mat, t); tepian.add(hias.root, luar.root); return { root: g, air: luar.air, lamp, halo, roof, tepian, hias, angin, nyala, untai };
+    const hias = BK.world.gerak(mat, t), luar = BK.world.sekitar(mat, t); tepian.add(hias.root, luar.root); keliling.add(luar.jauh); g.add(keliling); return { root: g, keliling, lurus, air: luar.air, lamp, halo, roof, tepian, hias, angin, nyala, untai };
   }
   function bottle(mat) { // botol kecap untuk mengundi
     const b = new T.Mesh(weld(put(dye(lathe([[0, -.42], [.1, -.42], [.112, -.39], [.112, -.331], [.1135, -.33], [.1135, -.301], [.1135, -.3], [.1135, -.091], [.1135, -.09], [.1135, -.061], [.112, -.06], [.112, -.02], [.1, .06], [.045, .17], [.04, .3], [.05, .3], [.05, .335], [.032, .34], [0, .34]], 26), (x, y) => (y > .295 ? '#ae593a' : y > -.33 && y < -.06 ? (y >= -.3 && y <= -.0905 ? MADU : '#ae593a') : '#2d1208')), [0, .112, 0], [Math.PI / 2, 0, 0])), mat.gloss);

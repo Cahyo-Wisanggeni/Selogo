@@ -63,6 +63,37 @@ Host boleh menyalakan 2 atau 3 dadu. Tiap game, 4 dari 30 kartu skill diacak jad
 
 **Biar tidak sepi.** Ketuk avatarmu: tokohmu bisa tertawa, kaget, marah, atau bertepuk tangan, dan ada kalimat siap pakai seperti "Cepetan dong". Ketuk lawan untuk melempar donat, sandal, atau bunga. Bot membalas juga.
 
+## Duduk di mejanya
+
+Kamu melihat dari mata tokohmu sendiri: kartunya di tanganmu, lawan duduk di depan dan di sampingmu, dan dunianya mengelilingi meja.
+
+| Di laptop | Gunanya |
+| --- | --- |
+| Gerakkan mouse | Menoleh dan membidik. Klik sekali untuk mengunci kursor |
+| Klik kiri | Mengambil, memilih, dan membuang. Tahan untuk menarik kartu. Kartu yang terpilih punya tombol **Buang** di atasnya |
+| `F` | Mengambil lalu memakai barang jahil |
+| Klik kanan | Memperbesar pandangan |
+| Spasi | Menurunkan kartu |
+| Z, X, C | Melempar donat, sandal, atau bunga ke arah bidikan |
+| Alt | Tahan untuk memunculkan kursor, lepas untuk kembali membidik |
+| Tab | Membebaskan kursor sampai Tab ditekan lagi |
+| Escape | Membuka menu |
+| H | Daftar tombol, juga lewat ikon papan ketik di atas |
+
+Barang yang dilempar benar-benar terbang, memantul, dan meninggalkan bekas. Kalau kamu yang kena, layarmu ikut belepotan.
+
+Di HP, geser layar untuk menoleh dan ketuk untuk memilih. Posisinya mendatar, dan bisa diganti ke tegak di Setelan. Lebih suka kamera lama? Pilih **Dari atas** di Setelan, bagian Kamera.
+
+Kartu di tanganmu dipegang di **Kiri bawah** supaya kartu di meja terlihat semua. Kalau mau lebih besar, pilih **Tengah** di Setelan, bagian Posisi kartu.
+
+Lawan bot mengobrol, melempar duluan, dan bisa dendam, masing-masing dengan sifatnya sendiri. Ada juga penonton, orang lewat, dan Oyen yang naik ke meja. Atur di Setelan, bagian **Suasana meja**: Sepi, Sedang, atau Ramai.
+
+Sesekali ada **barang jahil** muncul di mejamu: petasan, klakson, tangan karet, ember, dan yang paling langka, ayam. Klik atau tekan `F` untuk mengambilnya, lihat ke pemain yang mau diganggu, lalu tekan `F` lagi. Lampu di atas meja dan Oyen juga bisa diusili. Semuanya cuma tontonan: kartu dan giliran tidak berubah. Matikan lewat Setelan, **Barang jahil**.
+
+Di laptop dengan dua GPU, browser sering memakai GPU yang lemah. Buka Setelan Windows > Sistem > Tampilan > Grafis, tambahkan browsernya, pilih **Performa tinggi**, lalu tutup dan buka lagi browsernya.
+
+Saat giliranmu tiba ada bunyi lonceng. Kalau kamu belum bergerak, bunyinya diulang pelan sampai tiga kali.
+
 ## Meja untuk enam orang
 
 <p><img src="docs/enam.webp" width="100%" alt="Meja persegi untuk empat pemain di latar Sawah dan meja persegi panjang untuk enam pemain di latar Pantai"></p>
@@ -91,13 +122,13 @@ Di satu ruang tidak ada wajah yang kembar. Rambutnya berhelai, bajunya rajutan, 
 
 ## Di balik mejanya
 
-Game ini tidak punya berkas model 3D maupun berkas suara. Delapan tokoh dan lima latarnya dibentuk dari rumus di browsermu (`web/tokoh.js`, `web/world.js`, dan `web/hiasan.js`). Musik dan efek suaranya dibunyikan nada demi nada saat dimainkan (`web/sound.js`, 8 KB). Kartu tema Selogo juga digambar dari kode.
+Game ini tidak punya berkas model 3D, dan semua suaranya buatan sendiri. Delapan tokoh dan lima latarnya dibentuk dari rumus di browsermu (`web/tokoh.js`, `web/world.js`, dan `web/hiasan.js`). Musik dan efek suaranya ditulis dan dihitung dari kode juga (`alat/suara`), lalu disimpan di `web/suara`: tiap latar punya lagu dan suasana sendiri. Kartu tema Selogo juga digambar dari kode.
 
 Tidak ada framework dan tidak ada paket npm. Satu-satunya pustaka adalah three.js, dan itu sudah ikut di repo.
 
 Membuka DevTools untuk mengintip kartu lawan percuma, karena server memang tidak pernah mengirimnya. Bot juga diperlakukan sama: ia hanya menerima kartu yang terlihat dari kursinya.
 
-HP lama tetap bisa ikut. Kalau meja 3D terasa berat, gamenya pindah sendiri ke meja 2D.
+HP lama tetap bisa ikut. Ketajaman dan efeknya menyesuaikan sendiri supaya geraknya mulus, dan kalau meja 3D tetap terasa berat, gamenya pindah sendiri ke meja 2D.
 
 ## Jalankan sendiri
 

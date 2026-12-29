@@ -33,9 +33,19 @@ Warna antarmukanya ada di `:root[data-latar]` (`web/style.css`), warna dunia, ca
 | Papan | Satu warna, bersudut bulat, bayangan lembut, tanpa bingkai |
 | Kata | Sesedikit mungkin: giliran siapa, skor, dan tombolnya. Kalau gambar sudah menjelaskan, tidak perlu ditulis |
 | Huruf | Titan One untuk judul dan angka besar, Fredoka untuk teks. Semuanya putih dengan outline gelap, termasuk ikon. Tebalnya mengikuti ukuran huruf (`--tebal`), warnanya mengikuti latar (`--tepi`) dan cokelat di atas kuning. Angka dan logo di kartu ikut beroutline |
-| Gerak | Tangan karet yang bisa melar, kartu terasa berbobot, semua kembali diam. Efek besar hanya untuk skill dan kemenangan. Pemenang duduk tenang, hanya kepalanya yang menoleh ke kanan dan ke kiri |
+| Gerak | Tangan karet yang bisa melar, kartu terasa berbobot, semua kembali diam. Efek besar hanya untuk skill dan kemenangan. Tiap tokoh punya tingkah dan tarian menangnya sendiri. Pemenang melompat dengan kedua tangan terangkat, dikelilingi konfeti, kartu, dan kembang api; di mode gerak minim ia duduk tenang dan hanya kepalanya yang menoleh |
 
-**Efek suara.** Momen besar memakai alat yang sama di `sound.js`: dentum, taiko, tiup, genta, dan naik, semuanya lewat satu gaung, dan musik mengecil selama bunyinya berjalan. Bunyi yang sering diulang (ketuk, ambil, bagi) tetap pendek. Tiap dentuman punya lapisan nada tengah, karena speaker HP tidak bisa membunyikan nada rendah.
+**Bahan suara.** Kartu, kayu, kalimba, marimba, senar petik, gendang, dan suara mulut yang jenaka. Hangat dan bulat: isinya di nada tengah (200 sampai 1200 Hz), desis di atas 6 kHz sedikit, tidak ada bunyi yang menusuk. Semuanya dihitung dari rumus getaran oleh `alat/suara`, tanpa rekaman orang lain, lalu dikompres ke `web/suara`.
+
+**Efek suara.** Bunyi yang sering diulang (ambil, taruh, bagi, balik) pendek, pelan, dan punya empat varian yang tidak pernah berturut-turut. Momen besar memakai alat yang sama dengan musiknya, dan musik mengecil selama bunyinya berjalan (`MENGALAH` di `web/sound.js`). Nada efek hanya dari C D E G A supaya cocok dengan semua lagu. Dentum selalu punya bayangan di 210 sampai 900 Hz, karena speaker HP tidak bisa membunyikan nada rendah.
+
+**Urutan keras.** Menang dan ledakan paling keras, lalu As dan jurus, tanda giliran, kartu ditaruh, kartu diambil, tombol, dan sorotan paling pelan. Musik kira-kira 13 dB di bawah tanda giliran. Angkanya ada di `efek()` (`alat/suara/efek.py`) dan `aturKeras` (`web/sound.js`).
+
+**Tanda giliran.** `giliran` adalah tiga nada kalimba yang naik dengan musik yang mengalah; `ingat` versi pelannya, dua nada turun yang diulang, diputar setelah 10 detik diam dan paling banyak tiga kali (`ingatkan()` di `web/app.js`). `incar` dua petikan rendah yang turun setengah nada: hanya untuk pemain yang sedang disasar skill.
+
+**Musik.** Satu lagu per latar, ditulis nada demi nada di `alat/suara/lagu.py`: siulan dan gitar nilon di Senja, akordeon pasar malam di Malam, ukulele dan marimba di Pantai, suling degung di Sawah, rhodes dan terompet di Kolase. Panjangnya 75 sampai 87 detik dan berputar tanpa sambungan. Ketukannya lapisan terpisah: pelan di lobi, penuh saat bermain, dan bertambah saat sisa 12 kartu. Fanfare menang dan lagu papan hasil sama-sama C mayor dan setempo, jadi langsung menyambung. Suasana (jangkrik, ombak, keramaian) mengikuti arah kepala.
+
+**Arah bunyi.** Bunyi dari lawan datang dari kursinya. Donat, sandal, dan bunga punya bunyi lempar, kena, dan pantul yang berbeda.
 
 **Bahan dan cahaya.** Lantai, tikar, meja, kayu, batu, dan kain memakai bahan PBR: warnanya tetap dari `SUASANA`, sedangkan relief, kasar, dan nadanya dari `web/bahan.js`. Kartu sengaja dibiarkan polos supaya paling menonjol. Yang menyala diberi warna lebih terang dari putih lewat `pijar()`; hanya itu yang berpendar, kartu putih tidak. Pantulan (`lantaiB`) dan penyelarasan warna (`nuansa`) diatur per latar di `web/world.js`.
 
@@ -43,7 +53,9 @@ Warna antarmukanya ada di `:root[data-latar]` (`web/style.css`), warna dunia, ca
 
 **Di luar tikar.** Benda baru ditulis di `benda` lalu ditaruh di `SUSUN` (`web/sekitar.js`). Letaknya ikut arah kamera: belakang meja dan sisi kiri kanan, tidak pernah di depan kartu. Satu latar sekitar 60 sampai 180 ribu segitiga.
 
-**Tingkat grafis.** Penuh: pantulan dan pendar. Menengah: pendar saja. Hemat: hanya penyelarasan warna. Pilihan Otomatis menurunkannya sendiri kalau perangkat kewalahan, dan mengingatnya.
+**Tingkat grafis.** Penuh: pantulan dan pendar. Menengah: pendar saja. Hemat: hanya penyelarasan warna. Pilihan Otomatis menurunkannya sendiri kalau perangkat kewalahan, dan mengingatnya. Tepi gambar dihaluskan MSAA 4x di Penuh, dan satu tahap FXAA di Menengah dan Hemat, karena MSAA memakan sekitar sepertiga waktu GPU bawaan laptop.
+
+**Tegang.** Mulai sisa 12 kartu, pinggir gambar meredup, detak jantung terdengar, dan semua menoleh ke yang membuang. Ukurannya hanya sisa tumpukan, jadi tidak membocorkan isi tangan siapa pun.
 
 **Latar Kolase.** Satu-satunya latar yang mengubah bentuk antarmuka, bukan hanya warnanya. Dunianya guntingan kertas: hanya merah `#d8183f`, hitam `#151519`, dan putih kertas `#f5f0f1`, dengan tepi putih, titik cetak, dan bintang bergerigi. Putih menggantikan kuning madu untuk aksi, dan hurufnya hitam tanpa outline. Judul dan spanduknya disusun seperti guntingan koran: tiap huruf punya kotak dan kemiringan sendiri, satu huruf berwarna merah (`gunting()` di `web/app.js`); teks lain tidak disentuh. Tepi miringnya dari `clip-path` dan `border-image`; isinya sendiri tetap tegak supaya mudah dibaca. Aturannya ada di blok `[data-latar="4"]` di akhir `web/style.css`. Gayanya terinspirasi poster pop-art, tanpa memakai tokoh, logo, atau gambar milik game lain.
 
@@ -53,8 +65,8 @@ Warna antarmukanya ada di `:root[data-latar]` (`web/style.css`), warna dunia, ca
 
 **Kartu skill dadu.** Bidang 120 x 164, sinar dan warna dasarnya mengikuti latar lewat variabel CSS. Bingkai emas untuk kartu kuat, krem untuk yang ringan. Satu lambang per kartu dengan outline cokelat tua, tanpa emoji. Resepnya di `web/jurus.js`; efeknya ditulis sekali saja di `dadu.js`.
 
-**Avatar.** Delapan tokoh memakai rangka dan gerakan yang sama. Resepnya di `web/tokoh.js`: rambut, kepala, dan badan ditulis sebagai gabungan bola, telur, dan batang yang dilebur halus, lalu dijadikan permukaan. Nama dan warna latarnya di `web/art.js`, jumlahnya di `engine.js` (`LOOKS`). Wajah kecilnya (`wajah-*.webp`) dipotret dari model 3D dengan `alat/wajah.js`, jadi harus dibuat ulang kalau modelnya berubah. Di layar pilih avatar, latarnya polos mengikuti warna tokohnya.
+**Avatar.** Delapan tokoh memakai rangka dan gerakan yang sama. Resepnya di `web/tokoh.js`: rambut, kepala, dan badan ditulis sebagai gabungan bola, telur, dan batang yang dilebur halus, lalu dijadikan permukaan. Nama dan warna latarnya di `web/art.js`, jumlahnya di `engine.js` (`LOOKS`). Wajah kecilnya (`wajah-*.webp`) dipotret dari model 3D dengan `alat/wajah.js`, jadi harus dibuat ulang kalau modelnya berubah. Di layar pilih avatar, latarnya polos mengikuti warna tokohnya. Tingkahnya (bersin, mengintip, mengawasi, dan lainnya) ada di `web/hidup.js`; jalur tangannya tidak boleh menembus kartu, kepala, atau meja, jadi periksa dari beberapa arah setelah mengubahnya.
 
 **Anggaran.** Sekitar 60 sampai 150 panggilan gambar dan 70 sampai 200 ribu segitiga per bingkai, termasuk bayangan. Kualitas turun sendiri kalau perangkat kewalahan: resolusi, lalu bayangan, lalu pindah ke meja 2D. Persiapan 3D dan pembentukan avatar dicicil supaya halaman tidak pernah membeku lebih dari sekitar sepertiga detik di HP lambat.
 
-**Asal bahan.** Semua gambar, model, tekstur, musik, dan efek suara dibuat dari kode di folder ini. Bagian dari pihak lain: kartu tema Klasik (CC0), three.js r187 (MIT) serta huruf Titan One, Fredoka, dan Lilita One (SIL Open Font License 1.1). Teks lisensinya di `LISENSI-PIHAK-LAIN.txt`.
+**Asal bahan.** Semua gambar, model, tekstur, musik, dan efek suara dibuat dari kode di folder ini (suara oleh `alat/suara`). Bagian dari pihak lain: kartu tema Klasik (CC0), three.js r187 (MIT) serta huruf Titan One, Fredoka, dan Lilita One (SIL Open Font License 1.1). Teks lisensinya di `LISENSI-PIHAK-LAIN.txt`.
