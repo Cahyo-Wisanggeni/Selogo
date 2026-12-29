@@ -278,6 +278,27 @@ efek('per', -19, lambda: ruangi(lapis((_per(), 0, 1), (N(benturan(LOGAM, .3, [(.
 efek('tampar', -13.5, lambda: ruangi(lapis((beduk(84, 1, .4), 0, .9), (N(benturan(KARET, .3, [(.001, 1), (.007, .4)], .004, 6, .8)), 0, .9), (N(derau(.16, 420, 2600, .016, .9, .6, 8)), 0, .7), (_per(.6, 260, 130), .07, .34)), .14, .6))
 efek('jatuh', -21, lambda: ruangi(lapis((N(np.sin(PI2 * np.cumsum(np.geomspace(1500, 480, int(.34 * SR))) / SR) * np.sin(np.pi * np.linspace(0, 1, int(.34 * SR))) ** .5), 0, 1)), .12, .5))
 efek('ember', -15.5, *[lambda x=x: ruangi(lapis((N(benturan(LOGAM, 1.2, [(.001, 1)] if x == 0 else [(.001, 1), (.13, .6), (.22, .4), (.29, .25), (.34, .14)], .002, x, [1, 1.12][x], 5200)), 0, 1), *([(beduk(110, .9, .4), 0, .7), (N(benturan(LOGAM, .8, [(.001, 1), (.06, .6), (.11, .4), (.15, .25), (.18, .15)], .0012, 5, 1.3, 4000)), .3, .3)] if x == 0 else [])), .14, .7) for x in range(2)])
+def _tuts(m, v=.8, l=3., b=0):
+    """Satu nada piano: tiga senar yang tidak persis sama, dipukul palu berlapis bulu."""
+    y = sum(senar(hz(m) * 2 ** (c / 1200), l, v, .12, l * 1.1, 2600, 2900, 2.2e-4, 0, None, b * 3 + i) for i, c in enumerate((-2.2, 0, 2.6)))
+    return N(y * masuk(len(y), 2.5)) + .22 * np.pad(N(benturan(KAYU, .12, [(.001, 1)], .0015, b, 1.5, 2600)), (0, len(y) - int(.12 * SR)))
+
+
+def _piano(nada, kuat, l, benih):
+    """Banyak tuts tertekan sekaligus karena pianonya membentur sesuatu."""
+    r = acak(('piano', benih))
+    return lapis(*[(_tuts(m, .55 + .4 * r.random(), l, i), r.uniform(0, .022), kuat * (1.15 if m < 48 else .8 if m < 66 else .5), r.uniform(-.6, .6)) for i, m in enumerate(nada)])
+
+
+def _remuk(l, n, benih):
+    r = acak(('remuk', benih))
+    K = [(.004 + x, r.uniform(.25, 1) * np.exp(-x / .3)) for x in r.uniform(0, l * .55, n)]
+    return lapis((N(benturan(KAYU, l, [(.001, 1.6)] + K, .0022, benih, 1.2, 3600)), 0, .8, -.2), (N(benturan(GIGI, l, [(x + .03, a) for x, a in K], .001, benih + 1, 1.1, 6000)), 0, .28, .35))
+
+
+efek('piano', -11.5, lambda: ruangi(lapis((beduk(48, 1, 1.5), 0, 1), (N(derau(.3, 160, 1500, .05, 1, .6, 21)), 0, .55), (_remuk(1.3, 16, 1), 0, .8), (N(_piano([28, 33, 34, 40, 45, 46, 51, 57, 58, 63, 69, 70, 75], 1, 3.4, 1)), .004, 1), (N(_piano([77, 78, 82, 89], .7, 1.3, 2)), .16, .2)), .24, 1.7, 3600),
+     lambda: ruangi(lapis((beduk(66, .9, .9), 0, .75), (_remuk(.9, 10, 5), 0, .7), (N(_piano([41, 47, 48, 54, 60, 61, 66], 1, 2.2, 3)), .004, .85), (N(_piano([53, 59, 64], .8, 1.4, 4)), .21, .3)), .24, 1.5, 3400),
+     lambda: ruangi(lapis((N(_tuts(84, .6, 1.6, 7)), 0, 1)), .22, 1.2))
 _kok = lambda l, f, b=0: N(vokal(l, [(0, f * .8), (.35, f * 1.25), (1, f * .86)], [(0, 'o'), (.4, 'k'), (1, 'o')], [(0, 0), (.15, 1), (.6, .8), (1, 0)], .14, .22, 1.25, b))
 efek('ayam', -18, lambda: ruangi(lapis((_kok(.09, 380), 0, .7), (_kok(.09, 400, 1), .15, .7), (_kok(.1, 420, 2), .29, .8), (N(vokal(.46, [(0, 440), (.25, 820), (.7, 780), (1, 520)], [(0, 'o'), (.25, 'k'), (.8, 'a'), (1, 'o')], [(0, 0), (.1, 1), (.7, .8), (1, 0)], .16, .3, 1.25, 3)), .42, 1), *[(derau(.07, 300, 1500, .02, .8, 6, i), .4 + i * .062, .22, .3 * (-1) ** i) for i in range(8)]), .12, .5), lambda: ruangi(lapis(*[(_kok(.09, 380 + 20 * i, i), i * .15, .8) for i in range(3)]), .1, .4))
 efek('meong', -19, *[lambda x=x: ruangi(N(vokal([.72, .5][x], [[(0, 480), (.25, 760), (.6, 700), (1, 430)], [(0, 640), (.3, 860), (1, 620)]][x], [(0, 'i'), (.2, 'e'), (.5, 'a'), (.85, 'o'), (1, 'u')], [(0, 0), (.14, .8), (.45, 1), (.8, .6), (1, 0)], .07, .06, 1.22, x)), .14, .6) for x in range(2)])

@@ -4,7 +4,7 @@
 
 # SELOGO, kartu 41 dari HP masing-masing
 
-Main kartu itu menenangkan, sampai ada yang melemparmu dengan semangkok mie. Duduk di meja 3D, pegang kartunya, dan rusuhi temanmu dari mata tokohmu sendiri. Kumpulkan empat kartu selogo sampai nilainya pas 41. Buat ruang, kirim tautannya ke grup, dan semua duduk di meja yang sama walau rumahnya beda kota. Kalau grupnya lagi sepi, lawan bot.
+SELOGO itu kartu 41 di browser. Kamu duduk di meja 3D dan melihat semuanya dari mata tokohmu: kartu di tangan, wajah lawan, dan sandal yang sedang terbang ke arahmu. Kumpulkan empat kartu selogo sampai nilainya pas 41. Buat ruang, kirim tautannya ke grup, lalu semua duduk di meja yang sama. Kalau grupnya lagi sepi, ada lawan bot.
 
 <p>
   <a href="https://selogo.mainkartu.workers.dev"><img src="docs/tombol.webp" width="230" alt="Main sekarang"></a>
@@ -12,9 +12,9 @@ Main kartu itu menenangkan, sampai ada yang melemparmu dengan semangkok mie. Dud
 
 Gratis, tidak perlu daftar, dan tidak perlu memasang apa pun. Jalan di browser HP dan laptop. Alamatnya [selogo.mainkartu.workers.dev](https://selogo.mainkartu.workers.dev).
 
-<p><a href="https://selogo.mainkartu.workers.dev/demo.mp4?v=10"><img src="docs/demo.webp" width="100%" alt="Cuplikan video demo: mangkok mie mendarat di layar pemain, sandal kena wajah lawan yang kelamaan mikir, klakson di telinga, ember di kepala, ayam hinggap di rambut, lalu pesta kemenangan di pantai"></a></p>
+<p><a href="https://selogo.mainkartu.workers.dev/demo.mp4?v=11"><img src="docs/demo.webp" width="100%" alt="Cuplikan video demo: sandal menampar wajah Dito, mangkok mie mendarat terbalik di kepala Bagas, dan piano besar jatuh menimpanya sampai kartunya berhamburan di meja"></a></p>
 
-**[Tonton videonya, lengkap dengan suaranya](https://selogo.mainkartu.workers.dev/demo.mp4?v=10)** (1 menit 55 detik). Berkasnya juga ada di [docs/demo.mp4](docs/demo.mp4). Semuanya rekaman asli dari gamenya. Hanya kocokan dan waktu kejadiannya yang diatur, supaya semua sempat kelihatan.
+**[Tonton videonya, lengkap dengan suaranya](https://selogo.mainkartu.workers.dev/demo.mp4?v=11)** (1 menit 34 detik). Berkasnya juga ada di [docs/demo.mp4](docs/demo.mp4). Gambarnya direkam dari gamenya, lalu diedit: sudut kamera jauh, gerak lambat, tulisan, dan musiknya ditambahkan untuk video. Kocokan dan urutan kejadiannya juga diatur.
 
 ## Isi
 
@@ -84,7 +84,7 @@ Kamu melihat dari mata tokohmu sendiri. Kartunya di tanganmu, lawan duduk di dep
 | Klik kiri | Mengambil, memilih, dan membuang. Tahan untuk menarik kartu. Kartu yang terpilih punya tombol **Buang** di atasnya |
 | Klik kanan | Memperbesar pandangan |
 | `T`, `B` | Mengambil dari tumpukan atau dari buangan |
-| `1` sampai `4`, lalu `Enter` | Memilih kartu, lalu membuangnya |
+| `1` sampai `5`, lalu `Enter` | Memilih kartu, lalu membuangnya. Angkanya tertulis di tiap kartu, dan 5 adalah kartu yang baru diambil |
 | `Spasi` | Menurunkan kartu |
 | `Z` `X` `C` `A` `S` | Melempar donat, sandal, bunga, mangkok mie, atau menyiram air ke arah bidikan |
 | `F` | Mengambil lalu memakai barang jahil |
@@ -103,7 +103,7 @@ Urutan giliran dan arahnya selalu terlihat di atas layar. Saat giliranmu tiba ad
 
 **Lima barang lemparan.** Donat, sandal, bunga, mangkok mie, dan segelas air. Barangnya benar-benar terbang, memantul, dan meninggalkan bekas di wajah. Kalau kamu yang kena, layarmu ikut belepotan. Bot membalas, dan bisa dendam.
 
-**Barang jahil.** Sesekali ada yang muncul di mejamu: petasan, klakson, tangan karet, ember, dan yang paling langka, ayam. Klik atau tekan `F` untuk mengambilnya, lihat ke pemain yang mau diganggu, lalu tekan `F` lagi. Lampu di atas meja dan si oyen juga bisa diusili.
+**Barang jahil.** Sesekali ada yang muncul di mejamu: petasan, klakson, tangan karet, ember, ayam, dan piano besar. Klik atau tekan `F` untuk mengambilnya, lihat ke pemain yang mau diganggu, lalu tekan `F` lagi. Pianonya paling langka (mythic, peluangnya 2%): jatuh menimpa orangnya sampai kartunya berhamburan di meja, lalu langsung dipungut lagi. Isi kartu dan gilirannya tidak berubah. Lampu di atas meja dan si oyen juga bisa diusili.
 
 **Ekspresi.** Ketuk avatarmu: tokohmu bisa tertawa, kaget, marah, atau bertepuk tangan, dan ada kalimat siap pakai seperti "Cepetan dong".
 

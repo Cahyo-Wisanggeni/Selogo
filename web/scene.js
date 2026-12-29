@@ -240,7 +240,7 @@
     const mood = (f, name, ms = 1400) => { if (!f) return; f.mood = name; f.until = ms ? performance.now() + ms : Infinity; bibir(f, name); f.happy.visible = name === 'win'; f.eyes.visible = name !== 'win'; stir(300); };
 
     const noda = BK.bekas({ world, cam, mat, barang, tween, EASE, relax, stir, mood, mata, panjang: () => panjang, diam: () => quiet || dead3 || document.hidden, bunyi: (j, k, p) => { g3.copy(p).applyMatrix4(cam.matrixWorldInverse); opt.bunyi?.(j, k, Math.max(-.85, Math.min(.85, g3.x / (Math.abs(g3.z) + .4)))); } }); efek.kaca = noda;
-    const usil = BK.jahil?.({ world, cam, mat, noda, oyen, tween, EASE, stir, mood, mata, az: () => V.az, spot, dibelakang, folks: () => folks.filter(f => f.on), jam: () => jam, suara: (n, x, p, kuat = 1) => { let pan = 0; if (p) { g3.copy(p).applyMatrix4(cam.matrixWorldInverse); pan = clamp(g3.x / (Math.abs(g3.z) + .4), -.85, .85); } opt.suara?.(n, x, pan, kuat); } });
+    const usil = BK.jahil?.({ world, cam, mat, noda, oyen, tween, EASE, stir, mood, mata, az: () => V.az, spot, dibelakang, folks: () => folks.filter(f => f.on), jam: () => jam, kartu: () => cardMesh('back'), bolehLepas: f => !f.hold && !f.dance && f.cards.every(m => m.visible) && !(f.aku && pv.tarik), suara: (n, x, p, kuat = 1) => { let pan = 0; if (p) { g3.copy(p).applyMatrix4(cam.matrixWorldInverse); pan = clamp(g3.x / (Math.abs(g3.z) + .4), -.85, .85); } opt.suara?.(n, x, pan, kuat); } });
 
     const raya = BK.pesta?.({ world, cam, mat, noda, stir, kartu: c => cardMesh(c), hemat: () => !efek.mutu, layar: (u, v, d) => dariLayar(u * cw, v * ch, d), suara: (n, x, p, kuat) => opt.suara?.(n, x, p ? clamp(spot(p).x / cw * 2 - 1, -1, 1) * .7 : 0, kuat) }); // meriam konfeti, kembang api, dan piala di layar pemenang
 
@@ -317,7 +317,7 @@
         const aku = folks.find(x => x.aku), f = from == null ? aku : at(from), g = to == null ? aku : at(to); await noda.lempar(b, { f, g, p0: f ? null : fromRect(dari).p, p1: g ? null : fromRect(ke).p, kena });
       },
       noda,
-      // Barang jahil (jahil.js): k 0..6 dari kursi `from` ke kursi `to`. taruh: barang yang bisa diambil di mejaku.
+      // Barang jahil (jahil.js): k 0..7 dari kursi `from` ke kursi `to`. taruh: barang yang bisa diambil di mejaku.
       jahil(k, { from, to, kena }) { const aku = folks.find(x => x.aku), f = from == null ? aku : at(from), g = to == null ? aku : at(to); if (!usil || !g || quiet || dead3 || document.hidden) return false; usil.main(k, { f, g, kena }); return true; },
       usil, usilTitik() { // tempat barang, lampu, dan Oyen di layar, untuk tombol DOM-nya
         const o = { barang: usil?.titik() || null }, titik = (p, r) => { if (dibelakang(p)) return null; const x = spot(p), y = spot(g3.copy(p).setY(p.y + r)); return { x: x.x, y: x.y, r: Math.abs(x.y - y.y) }; }; o.lampu = hut.lamp.visible ? titik(hut.lamp.getWorldPosition(v3()).add(v3(0, .04, 0)), .27) : null; o.oyen = oyen.root.position.y < 0 ? titik(oyen.root.getWorldPosition(v3()).add(v3(0, .28, 0)), .36) : null; return o;
@@ -347,7 +347,7 @@
       // Kartu di tanganku pada layar: matriks CSS yang menempelkan kotak 100 x 142 tepat di atas tiap kartunya.
       kartuku() {
         const f = folks.find(x => x.aku); if (!f || pv.k < .5) return []; f.fan.updateWorldMatrix(true, true);
-        return f.cards.filter(m => !dibelakang(m.getWorldPosition(v3()))).map(m => { const q = [[-.5, .71], [.5, .71], [-.5, -.71]].map(([a, b]) => spot(m.localToWorld(v3(a, b, .005)))); return { c: m.userData.c, x: q[0].x, y: q[0].y, m: [(q[1].x - q[0].x) / 100, (q[1].y - q[0].y) / 100, (q[2].x - q[0].x) / 142, (q[2].y - q[0].y) / 142] }; });
+        return f.cards.filter(m => m.visible && !dibelakang(m.getWorldPosition(v3()))).map(m => { const q = [[-.5, .71], [.5, .71], [-.5, -.71]].map(([a, b]) => spot(m.localToWorld(v3(a, b, .005)))); return { c: m.userData.c, x: q[0].x, y: q[0].y, m: [(q[1].x - q[0].x) / 100, (q[1].y - q[0].y) / 100, (q[2].x - q[0].x) / 142, (q[2].y - q[0].y) / 142] }; });
       },
       // Letak tiap pemain dari mataku: di dalam layar, atau di sisi mana ia berada (sisi 1 = kiri). arah: sudut dari sikap duduk biasa, beda: jaraknya dari tengah bidikan.
       arahKursi() {
@@ -461,7 +461,7 @@
       f.root.visible = f.on && pv.k > .3 && cam.position.distanceToSquared(mata.pos) < .5; f.head.visible = false; f.torso.visible = f.fan.visible = true; f.root.scale.setScalar(1); f.tulang(); f.ulah = null; if (f.tanda) f.tanda.visible = false; if (!f.root.visible) return; if (f.until < now) mood(f, 'idle', 0);
       const u = mata.susun(cw / ch), e = 1 - Math.exp(-dt * 13); pv.turun += ((pv.mauTurun ? 1 : 0) - pv.turun) * (quiet ? 1 : 1 - Math.exp(-dt * 9));
       const d = pv.turun, lag = quiet ? 0 : clamp(mata.vYaw, -7, 7) * .011, lagY = quiet ? 0 : clamp(mata.vPitch, -5, 5) * .008, ikut = clamp(mata.yaw, -.9, .9) * .16; // kipas sedikit tertinggal saat menoleh, lalu menyusul
-      f.root.position.copy(tepi(f.seat, u.r, FLOOR)); pv.rapat = u.rapat; f.fan.scale.setScalar(quiet || !f.siapKu ? u.skala : lerp(f.fan.scale.x, u.skala, e)); kf.set(u.kipas[0] - ikut * .55 - lag, u.y - FLOOR + u.kipas[1] + Math.sin(t * 1.35 - .5) * .004 - lagY - d * .2, u.kipas[2] - d * .1); f.fan.position.lerp(kf, quiet || !f.siapKu ? 1 : 1 - Math.exp(-dt * 20)); f.siapKu = true;
+      f.root.position.copy(tepi(f.seat, u.r, FLOOR)); f.root.position.y -= mata.tekan; pv.rapat = u.rapat; f.fan.scale.setScalar(quiet || !f.siapKu ? u.skala : lerp(f.fan.scale.x, u.skala, e)); kf.set(u.kipas[0] - ikut * .55 - lag, u.y - FLOOR + u.kipas[1] + Math.sin(t * 1.35 - .5) * .004 - lagY - d * .2, u.kipas[2] - d * .1); f.fan.position.lerp(kf, quiet || !f.siapKu ? 1 : 1 - Math.exp(-dt * 20)); f.siapKu = true;
       f.root.updateWorldMatrix(true, false); ka.set(0, u.y - FLOOR + .02, 0); kp.position.copy(f.fan.position); kp.up.set(0, 1, 0); kp.lookAt(ka.sub(f.fan.position).multiplyScalar(-1).add(f.fan.position)); f.fan.quaternion.copy(kp.quaternion).multiply(kq.setFromEuler(me2.set(d * .7, 0, u.miring)));
       const n = f.cards.length; f.cards.forEach((m, i) => { const s = slot(f, i, n); bingkai(m, true); if (pv.tarik && m.userData.c === pv.tarik.c) { const q = dariLayar(pv.tarik.x, pv.tarik.y, 1.02); f.fan.updateWorldMatrix(true, false); s.p.copy(f.fan.worldToLocal(q)); m.userData.laju?.set(0, 0, 0); m.position.lerp(s.p, 1 - Math.exp(-dt * 24)); m.quaternion.slerp(s.q, e); } else if (quiet) { m.position.lerp(s.p, e); m.quaternion.slerp(s.q, e); m.scale.setScalar(s.s); } else pegas(m, s, dt); });
       if (f.hold) { g2.copy(f.hold.position); f.root.worldToLocal(g2); g2.y -= .02; g2.z -= .1; f.hand[0].copy(g2); }
@@ -473,7 +473,7 @@
     function live(f, t, dt) {
       const i = f.i, show = f.on || f.size > .02; if (f.until < now) mood(f, 'idle', 0);
       if (f.aku) return aku(f, t, dt); const mine = shot?.name !== 'win' && pv.k < .5 && (panjang ? f.seat === 10 : Math.abs(near(V.az, phi(f.seat))) < .62); f.root.visible = show && !mine && (shot?.name !== 'win' || !!f.dance); if (!f.root.visible) { if (f.tanda) f.tanda.visible = false; return; } const P = f.P, e = quiet || !P ? 0 : tingkah(f, t, dt), abai = 1 - (P?.abai || 0) * e;
-      f.root.scale.setScalar(Math.max(.001, f.size)); f.head.visible = pv.k < .02 || mp.copy(f.home).setY(f.home.y + f.head.position.y + .3).distanceToSquared(cam.position) > .36; const slow = 1 - Math.exp(-dt * 7);
+      f.root.scale.setScalar(Math.max(.001, f.size)); if (f.pipih) f.root.scale.multiply(g3.set(1 + f.pipih * .3, 1 - f.pipih, 1 + f.pipih * .3)); f.head.visible = pv.k < .02 || mp.copy(f.home).setY(f.home.y + f.head.position.y + .3).distanceToSquared(cam.position) > .36; const slow = 1 - Math.exp(-dt * 7);
       f.torso.scale.set(1, 1 + Math.sin(t * 1.7 + i * 1.9) * .011, 1);
       // tatapan: ikuti kartu yang bergerak, kalau sepi lirik kamera, tumpukan, atau tetangga
       const dilihat = !focus && tatapan !== null && at(tatapan); if (focus) focus.getWorldPosition(g1); else if (dilihat && dilihat !== f) g1.copy(dilihat.aku ? cam.position : headAt(dilihat)); else { if (t > f.glance) { f.glance = t + 1.6 + (Math.sin(t * 91 + i * 13) + 1) * 1.7; const k = Math.floor((Math.sin(t * 57 + i * 7) + 1) * 2.5); f.eye.copy([cam.position, v3(0, .1, 0), (folks.find(g => g.on && g !== f) || f).home.clone().setY(.4), cam.position, f.home.clone().multiplyScalar(.55).setY(.15)][k]); } g1.copy(f.eye); if (shot?.name === 'win' && f.dance) g1.copy(cam.position); }

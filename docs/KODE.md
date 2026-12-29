@@ -29,7 +29,7 @@ Aturan main ada di `engine.js`, cara bot berpikir ada di `bot.js`. Keduanya dipa
 | `pov.js` | Kamera orang pertama: menoleh, membidik, tangan dan kartu di depan mata. Rancangannya di [POV.md](POV.md) |
 | `kendali.js` | Kursor terkunci, titik bidik, tombol papan ketik, dan geser di HP |
 | `bekas.js` | Barang lemparan yang memantul (donat, sandal, bunga, mangkok mie, air), serta bekasnya di wajah dan di layar |
-| `jahil.js` | Barang jahil: petasan, klakson, tangan karet, ember, ayam, lampu mati, dan Oyen. Hanya tontonannya; peluang muncul dan jedanya di `usil` dalam `app.js`, batas servernya di `ruang.js` |
+| `jahil.js` | Barang jahil: petasan, klakson, tangan karet, ember, ayam, piano jatuh, lampu mati, dan Oyen. Hanya tontonannya; peluang muncul dan jedanya di `usil` dalam `app.js`, batas servernya di `ruang.js` |
 | `pesta.js` | Pesta kemenangan: meriam konfeti, kartu menyembur, kembang api, piala, dan gerak kameranya. Pas target sekitar 9 detik, menang biasa sekitar 4 detik |
 | `hiasan.js` | Isi meja tiap latar, makhluk yang bergerak, piala, dan si oyen |
 | `sekitar.js` | Isi dunia di luar tikar: puluhan benda per latar, dilebur menurut bahannya |

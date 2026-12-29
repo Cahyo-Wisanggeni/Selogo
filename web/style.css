@@ -515,6 +515,7 @@ dialog ul{margin:6px 0 0;padding-left:20px;display:grid;gap:5px}
 .pov .hand .slot em{position:absolute;left:50%;top:-14px;transform:translate(-50%,-50%);font-size:17px}
 .pov .hand .slot::after{content:"";position:absolute;inset:0 0 -34px} /* kartu yang terangkat tetap menutupi tempat asalnya, jadi bidikan di tepi bawahnya tidak berkedip */
 .pov .hand .slot.sel em{display:none}
+.hand .slot .no{position:absolute;left:-6px;top:-9px;z-index:2}.pov .hand .slot .no{left:7px;top:-13px}.pov .hand .slot em~.no{left:5px;top:60px}.hand .slot.sel .no{background:var(--aksi);color:var(--tepi-aksi)}
 .pov .hand .slot .cap{right:4px;top:4px}
 .pov .hand .slot:focus-visible{outline-offset:0}
 /* namaku dan skorku, kiri bawah */
@@ -560,7 +561,7 @@ kbd{font:700 13px/20px Fredoka,sans-serif;min-width:22px;padding:0 6px;border-ra
 .raya span{background:var(--aksi);--tepi:var(--tepi-aksi);border-radius:99px;padding:5px 22px 7px;font-size:clamp(18px,3.4vh,28px);line-height:1.25;max-width:100%;overflow-wrap:anywhere}
 .usils{display:contents}.usil{display:none}.pov .usil{display:block;position:fixed;background:none;border-radius:50%;z-index:2}
 .usil span{position:absolute;left:50%;bottom:calc(100% + 2px);transform:translateX(calc(-50% + var(--geser,0px)));display:flex;align-items:center;gap:7px;white-space:nowrap;background:rgb(var(--gelap)/.72);color:#fff;border-radius:99px;padding:4px 14px 5px;font-size:16px;line-height:21px;pointer-events:none;transition:opacity .15s,scale .15s}
-.usil small{font-size:13px;background:#2f7fd1;border-radius:99px;padding:0 9px}.usil.t2 small{background:#c8641a}.usil.benda.bidik span{scale:1.1}
+.usil small{font-size:13px;background:#2f7fd1;border-radius:99px;padding:0 9px}.usil.t2 small{background:#c8641a}.usil.t3 small{background:#d0246b}.usil.benda.bidik span{scale:1.1}
 .usil.alam span{opacity:0;bottom:auto;top:calc(100% - 4px)}.usil.alam:is(.bidik,:hover,:focus-visible) span{opacity:1}
 .usil.alam::after{content:"";position:absolute;inset:18%;border-radius:50%;border:2.5px solid #fff;opacity:0}.usil.alam:is(.bidik,:hover)::after{opacity:.75}
 .hud{position:absolute;inset:0;pointer-events:none;z-index:4}.hud button{pointer-events:auto}
@@ -578,7 +579,7 @@ kbd{font:700 13px/20px Fredoka,sans-serif;min-width:22px;padding:0 6px;border-ra
 .barisan [aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--aksi),0 5px 16px rgb(var(--gelap)/.32)}
 .barisan [data-do=senjata]::after{content:"";position:absolute;inset:0;border-radius:19px;background:conic-gradient(rgb(var(--gelap)/.7) calc(var(--s)*360deg),#0000 0);pointer-events:none}
 .barisan kbd{position:absolute;left:-5px;top:-7px;z-index:1}
-.barisan.jahil button{width:78px;height:78px;border-radius:23px;box-shadow:inset 0 0 0 3px #a8f08c,0 5px 18px rgb(var(--gelap)/.32);animation:tumbuh .3s both}.barisan.jahil button>svg{width:56px;height:56px}.barisan.jahil.t1 button{box-shadow:inset 0 0 0 3px #7cc4ff,0 0 22px #7cc4ff88}.barisan.jahil.t2 button{box-shadow:inset 0 0 0 3px #ffc04a,0 0 26px #ffc04aaa}
+.barisan.jahil button{width:78px;height:78px;border-radius:23px;box-shadow:inset 0 0 0 3px #a8f08c,0 5px 18px rgb(var(--gelap)/.32);animation:tumbuh .3s both}.barisan.jahil button>svg{width:56px;height:56px}.barisan.jahil.t1 button{box-shadow:inset 0 0 0 3px #7cc4ff,0 0 22px #7cc4ff88}.barisan.jahil.t2 button{box-shadow:inset 0 0 0 3px #ffc04a,0 0 26px #ffc04aaa}.barisan.jahil.t3 button{box-shadow:inset 0 0 0 3px #ff5c8a,0 0 30px #ff5c8acc}
 .barisan.kecil{gap:7px}.barisan.kecil button{width:47px;height:47px;border-radius:15px}.barisan.kecil .av{width:37px}.barisan.kecil button>svg{width:25px;height:25px;fill:#fff}.barisan.kecil b{position:absolute;right:-3px;bottom:-3px;width:23px;height:23px}.barisan.kecil kbd{font-size:11px;line-height:17px;min-width:18px;padding:0 4px}
 /* ajakan mengunci kursor */
 .klik{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:12px;background:rgb(var(--gelap)/.72);border-radius:24px;padding:20px 28px 22px;animation:lembar .2s ease-out;box-shadow:0 14px 40px rgb(var(--gelap)/.35)}

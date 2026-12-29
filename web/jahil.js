@@ -1,11 +1,11 @@
 // Barang jahil: muncul acak di meja, diambil, lalu dipakai mengganggu pemain lain. Juga lampu gantung dan Oyen yang bisa diusili.
-// Semuanya hanya tontonan: tidak menyentuh kartu, giliran, atau aturan. Tiap gangguan paling lama sekitar 4 detik dan tidak menghalangi klik.
+// Semuanya hanya tontonan: tidak menyentuh kartu, giliran, atau aturan. Tiap gangguan paling lama sekitar 5 detik dan tidak menghalangi klik.
 (function (root) {
   'use strict';
   const BK = root.BK, W = BK && BK.world; if (!W) return;
   const { T, FLOOR, TAU, ball, ring, tube, pill, rbox, lathe, put, dye, weld } = W, { sin, cos, exp, PI, abs, min, max, random, sqrt } = Math, clamp = (x, a, b) => min(b, max(a, x)), lerp = (a, b, k) => a + (b - a) * k, v3 = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), acak = (a, b) => a + random() * (b - a);
   const halus = k => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); }, antar = (t, a, b) => clamp((t - a) / (b - a), 0, 1), lenting = k => { k = clamp(k, 0, 1); return 1 + 2.7 * (k - 1) ** 3 + 1.7 * (k - 1) ** 2; }; // lenting: sampai dengan sedikit kelewatan
-  const PETASAN = 0, KLAKSON = 1, TANGAN = 2, EMBER = 3, AYAM = 4, LAMPU = 5, OYEN = 6, PENDAR = ['#a8f08c', '#7cc4ff', '#ffc04a']; // PENDAR: warna cahaya barang menurut kelangkaannya
+  const PETASAN = 0, KLAKSON = 1, TANGAN = 2, EMBER = 3, AYAM = 4, LAMPU = 5, OYEN = 6, PIANO = 7, PENDAR = ['#a8f08c', '#7cc4ff', '#ffc04a', '#ff5c8a']; // PENDAR: warna cahaya barang menurut kelangkaannya
 
   /* ---------- bentuk ---------- */
   const BENTUK = [
@@ -17,24 +17,44 @@
   ];
   const sayapGeo = s => dye(put(ball(1, 16, 10), [s * .085, 0, -.01], [0, 0, 0], [.1, .022, .085]), '#f6ead2'), perGeo = () => weld(...Array.from({ length: 11 }, (_, i) => dye(put(ring(.045, .0085, TAU, 18, 6), [0, i / 10, 0], [PI / 2 + .16, 0, 0]), i % 2 ? '#c9d2dc' : '#aab6c4')));
 
+  // Piano besar: badan melengkung, tuts, tutup yang bisa mengepak, dan tiga kaki. Titik nolnya di bawah badannya, tutsnya menghadap z positif.
+  const lekuk = (d, k = 1) => { const s = new T.Shape(); s.moveTo(-.5 * k, -.4 * k); s.lineTo(.5 * k, -.4 * k); s.lineTo(.5 * k, .02); s.bezierCurveTo(.5 * k, .3, .16 * k, .16, .1 * k, .4 * k); s.bezierCurveTo(.04 * k, .7 * k, -.5 * k, .72 * k, -.5 * k, .36 * k); s.closePath(); return new T.ExtrudeGeometry(s, { depth: d, bevelEnabled: true, bevelSize: .014, bevelThickness: .012, bevelSegments: 2, curveSegments: 14 }).rotateX(-PI / 2); };
+  const pianoGeo = () => { const H = '#3a2430', kotak = (w, h, d, p, c, r = [0, 0, 0]) => dye(put(new T.BoxGeometry(w, h, d), p, r), c); return {
+    badan: weld(dye(lekuk(.16), H), dye(put(lekuk(.004, .9), [0, .172, -.01]), '#d9a65a'), ...[-.3, -.2, -.1, 0, .1].map(x => kotak(.006, .006, .44 - abs(x + .15) * .5, [x, .192, -.1], '#fff0c8', [0, .12, 0])), dye(put(rbox(1.06, .075, .24, .02), [0, .02, .5]), H), ...[-1, 1].map(s => dye(put(rbox(.06, .12, .24, .02), [s * .5, .075, .5]), H)), dye(put(rbox(.94, .1, .03, .012), [0, .125, .398]), H), dye(put(rbox(.46, .17, .02, .01), [0, .275, .28], [-.32, 0, 0]), H), dye(put(rbox(.3, .12, .008, .004), [0, .285, .294], [-.32, 0, 0]), '#fffaf0'),
+      ...Array.from({ length: 15 }, (_, i) => kotak(.0585, .024, .16, [(i - 7) * .0625, .07, .515], '#fffaf0')), ...Array.from({ length: 14 }, (_, i) => i).filter(i => ![2, 6, 9, 13].includes(i)).map(i => kotak(.034, .024, .095, [(i - 6.5) * .0625, .088, .482], '#2c1a13'))),
+    tutup: dye(put(lekuk(.012), [.5, 0, 0]), H), // engselnya di sisi kiri
+    kaki: weld(...[[-.4, .36], [.4, .36], [-.26, -.42]].flatMap(([x, z]) => [dye(put(tube(.05, .032, .27, 14), [x, -.13, z]), H), dye(put(ring(.036, .012, TAU, 16, 6), [x, -.25, z], [PI / 2, 0, 0]), '#f2b73c'), dye(put(ball(.034, 12, 9), [x, -.29, z]), '#f2b73c')])),
+  }; };
+
   /* o: { world, cam, mat, noda, oyen, tween, EASE, stir, mood, mata, az(), spot(v), dibelakang(v), folks, suara(nama, x, titik, kuat), jam() } */
   function jahil(o) {
     const { world, cam, mat, noda, mood } = o, bentuk = BENTUK.map(f => f()), Q = new T.Quaternion(), Q2 = new T.Quaternion(), E = new T.Euler(), a = v3(), b = v3(), c = v3(), ATAS = v3(0, 1, 0), DEPAN = v3(0, 0, 1), J = new T.Object3D();
     const benda = g => { const m = new T.Mesh(g, mat.liat); m.castShadow = true; return m; }, sayap = [-1, 1].map(sayapGeo), per = perGeo(), bulat = ring(.16, .012, TAU, 36, 6);
-    function buat(k) { if (k !== AYAM) return benda(bentuk[k]); const g = new T.Group(); g.add(benda(bentuk[k])); g.sayap = sayap.map((s, i) => { const m = benda(s); m.position.set((i ? 1 : -1) * .1, .04, -.01); g.add(m); return m; }); return g; }
+    let gp = null; const tutupi = (g, x) => { g.tutup.rotation.z = x; };
+    function buatPiano() { gp ||= pianoGeo(); const g = new T.Group(); g.tutup = benda(gp.tutup); g.tutup.position.set(-.5, .2, 0); g.kaki = benda(gp.kaki); g.add(benda(gp.badan), g.tutup, g.kaki); tutupi(g, .62); return g; }
+    function buat(k) { if (k === PIANO) return buatPiano(); if (k !== AYAM) return benda(bentuk[k]); const g = new T.Group(); g.add(benda(bentuk[k])); g.sayap = sayap.map((s, i) => { const m = benda(s); m.position.set((i ? 1 : -1) * .1, .04, -.01); g.add(m); return m; }); return g; }
     const kepak = (g, x) => g.sayap.forEach((m, i) => { m.rotation.z = (i ? 1 : -1) * x; });
     const cahaya = () => { const s = new T.Sprite(new T.SpriteMaterial({ map: mat.glow, transparent: true, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false })); s.visible = false; world.add(s); return s; }, kilat = cahaya(), bara = cahaya(), aura = new T.Mesh(new T.PlaneGeometry(1, 1).rotateX(-PI / 2), new T.MeshBasicMaterial({ map: mat.glow, transparent: true, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false })); aura.visible = false; aura.renderOrder = 3; world.add(aura);
 
     /* ---------- adegan: tiap gangguan satu fungsi terhadap waktu ---------- */
-    const adegan = [], pentas = (lama, jalan, habis) => { const s = { t: 0, lama, jalan, habis, sudah: new Set() }; adegan.push(s); o.stir(lama * 1000 + 300); return s; }, saat = (s, t, f) => { if (s.t >= t && !s.sudah.has(t)) { s.sudah.add(t); f(); } };
+    const adegan = [], pentas = (lama, jalan, habis) => { const s = { t: 0, lama, jalan, habis, sudah: new Set() }; adegan.push(s); o.stir(lama * 1000 + 300); return s; }, saat = (s, t, f) => { if ((typeof t === 'string' || s.t >= t) && !s.sudah.has(t)) { s.sudah.add(t); f(); } };
     const arahnya = (g, v = v3()) => (g.aku ? v.set(sin(o.az()), 0, cos(o.az())) : v.copy(g.home).setY(0).normalize()); // dari tengah meja ke pemainnya
     const wajah = (g, v = v3(), y = .3, z = .3) => { if (g.aku) return v.set(0, 0, -.45).applyQuaternion(cam.quaternion).add(cam.position); g.head.updateWorldMatrix(true, false); return g.head.localToWorld(v.set(0, y, z)); };
     const kamera = (x, y, z, v = v3()) => v.set(x, y, z).applyQuaternion(cam.quaternion).add(cam.position); // titik menurut pandanganku
     function pukul(g, arah, k) { if (g.aku) return; const d = g.root.worldToLocal(g.root.position.clone().add(arah)); if (!Number.isFinite(d.x + d.z)) return; g.pukul ||= { x: 0, z: 0, vx: 0, vz: 0 }; g.pukul.vx = clamp(g.pukul.vx + clamp(d.z, -1, 1) * 9 * k, -22, 22); g.pukul.vz = clamp(g.pukul.vz - clamp(d.x, -1, 1) * 8 * k, -22, 22); }
     const kejut = (x, y, z) => o.mata?.hentak(x, y, z), kesal = (g, nanti = 700, m = 'marah') => { if (g.aku) return; mood(g, 'oh', nanti + 60); setTimeout(() => { if (g.on) mood(g, m, 1700); }, nanti); };
     const bulu = (p, n, laju = 1) => { for (let i = 0; i < n; i++) noda.remah.tambah({ p: p.clone(), v: v3(acak(-1, 1) * laju, acak(.2, 1.4) * laju, acak(-1, 1) * laju), e: v3(random() * 6, 0, random() * 6), w: v3(3, 2, 4), s: v3(.02, .046, .006), c: i % 3 ? '#fffaf0' : '#f3dcb4', umur: acak(1.6, 2.8), melayang: true, fase: random() * 9 }); };
+    // Kartu di tangan g terlepas, berhamburan di meja, lalu dipungut satu per satu. Yang terlihat jatuh hanya tiruannya: kartu aslinya disembunyikan sebentar, jadi isi tangan dan aturannya tidak berubah.
+    function lepasKartu(g) {
+      const d = arahnya(g), s = v3().crossVectors(ATAS, d), n = g.cards.length, K = o.bolehLepas(g) ? g.cards.map((m, i) => { const c = o.kartu(); c.geometry = m.geometry; m.getWorldPosition(c.position); m.getWorldQuaternion(c.quaternion); const k = m.getWorldScale(v3()).x; c.scale.setScalar(k); world.add(c); m.visible = false; const x = (i - (n - 1) / 2) * .27 + acak(-.05, .05);
+        return { m, c, k, dari: c.position.clone(), q0: c.quaternion.clone(), ke: d.clone().multiplyScalar(acak(.6, .82)).addScaledVector(s, x).setY(.012 + i * .006), q1: new T.Quaternion().setFromEuler(E.set(0, Math.atan2(d.x, d.z) + acak(-.6, .6), 0)).multiply(Q2.setFromAxisAngle(v3(1, 0, 0), -PI / 2)), putar: v3(acak(-1, 1), acak(-1, 1), acak(-1, 1)).normalize(), lama: acak(.46, .62), naik: 0, sudah: false }; }) : [];
+      const tamat = q => { if (q.sudah) return; q.sudah = true; q.m.visible = true; world.remove(q.c); };
+      return { K, jatuh(u) { for (const q of K) { if (q.sudah) continue; if (!g.cards.includes(q.m)) { tamat(q); continue; } const k = antar(u, 0, q.lama), l = 1 - (1 - k) ** 1.6; q.c.geometry = q.m.geometry; q.c.position.lerpVectors(q.dari, q.ke, l); q.c.position.y += 4 * .34 * k * (1 - k) + (k >= 1 ? abs(sin((u - q.lama) * 16)) * .035 * exp(-(u - q.lama) * 9) : 0); q.c.quaternion.slerpQuaternions(q.q0, q.q1, l).multiply(Q.setFromAxisAngle(q.putar, (1 - k) * k * 14)); q.c.scale.setScalar(lerp(q.k, max(q.k, .2), k)); } }, // k: sampai di meja
+        pungut(u, i) { const q = K[i]; if (!q || q.sudah) return null; if (!g.cards.includes(q.m)) { tamat(q); return null; } const k = halus(antar(u, 0, .3)); q.m.getWorldPosition(a); q.m.getWorldQuaternion(Q); q.c.position.lerpVectors(q.ke, a, k); q.c.position.y += sin(k * PI) * .12; q.c.quaternion.slerpQuaternions(q.q1, Q, k); q.c.scale.setScalar(lerp(max(q.k, .2), q.k, k)); if (u >= .3) { tamat(q); return null; } return q.c.position; },
+        habis() { K.forEach(tamat); } };
+    }
     const lubang = noda.lubang; // ember dari dalam: digambar di layar (bekas.js)
-    let padam = 0;
+    let padam = 0, bayang = 0; // lampu dimatikan, dan bayangan piano di atas kepalaku
 
     const LAKON = {
       [PETASAN](f, g, kena) { // dilempar ke depan orangnya, sumbunya mendesis, lalu meledak
@@ -87,6 +107,28 @@
           saat(S, .75, () => { bulu(p, 12); kena(); }); saat(S, akhir, () => { o.suara('ayam', 1, p, .8); bulu(p, 14); if (!g.aku) mood(g, 'marah', 1700); }); m.scale.setScalar((g.aku ? 1.05 : 1.5) * max(.001, 1 - halus(antar(pergi, .75, 1))));
         }, () => world.remove(m));
       },
+      [PIANO](f, g, kena) { // piano besar jatuh dari langit: orangnya gepeng, kartunya berhamburan, pianonya dilempar ke belakang, lalu kartunya langsung dipungut lagi
+        const m = buat(PIANO), d = arahnya(g), s = v3().crossVectors(ATAS, d), BUK = .85, DORONG = 1.75, p = v3(), v = v3(), w = v3(), tekan = { x: 0, v: 0, ke: 0 }, sikuK = v3(-.56, .58, .5), sikuS = v3(.56, .58, .5); let kartu = null, terbang = false, tiba = 0, miring = acak(-.16, .16) || .1, pungut = -1; world.add(m); m.kaki.visible = !g.aku; const besar = g.aku ? .95 : 1.3; m.scale.setScalar(besar); if (g.aku) m.visible = false;
+        o.suara('jatuh', 0, g.aku ? null : wajah(g)); const tegakkan = () => { g.pipih = 0; if (g.aku && o.mata) o.mata.tekan = 0; }, tangan = (i, ke, e) => { if (!g.hold && !g.dance) g.hand[i].lerp(ke, e); };
+        pentas(4.1, (t, dt, S) => {
+          for (let i = 0; i < 2; i++) { const h = min(dt, .033) / 2; tekan.v += ((tekan.ke - tekan.x) * 300 - tekan.v * (tekan.ke ? 17 : 12)) * h; tekan.x += tekan.v * h; } const e = 1 - exp(-dt * 14); if (g.aku) { if (o.mata) o.mata.tekan = clamp(tekan.x, -.1, .5) * .52; } else g.pipih = clamp(tekan.x, -.2, .6); // gepeng, lalu kembali seperti pegas
+          const jatuh = antar(t, .22, BUK), goyang = t > BUK ? exp(-(t - BUK) * 3.4) : 0, kibas = t < BUK ? .25 : .5 + abs(sin((t - BUK) * 9)) * .75 * goyang;
+          if (g.aku) { m.visible = t > .3; bayang = t < BUK ? .44 * halus(antar(t, .1, .7)) : 0; const pergi = antar(t, DORONG, DORONG + .45); kamera(sin((t - BUK) * 17) * .03 * goyang, .44 + (1 - jatuh * jatuh) * 2.6 + pergi * pergi * 2.4 + abs(sin((t - BUK) * 13)) * .05 * goyang, -.86 + pergi * .5, p); m.position.copy(p); m.quaternion.copy(cam.quaternion).multiply(Q.setFromEuler(E.set(.74 - pergi * 1.6, 0, miring * (t < BUK ? 1 : .5 + sin((t - BUK) * 14) * goyang)))); if (pergi >= 1) m.visible = false; }
+          else if (!terbang) { wajah(g, p, g.puncak + .3 / max(.4, 1 - (g.pipih || 0)) * .12, -.02); p.y += (1 - jatuh * jatuh) * 5; m.position.copy(p); m.rotation.set(.1 * sin(t * 5) * (1 - jatuh) - sin((t - BUK) * 15) * .16 * goyang, g.root.rotation.y, miring * (t < BUK ? 1 + (1 - jatuh) * 1.4 : .55 + sin((t - BUK) * 13) * goyang), 'YXZ'); }
+          tutupi(m, kibas);
+          saat(S, .4, () => { if (g.aku) kejut(0, 1.4, 0); else { mood(g, 'oh', 1500); g.pukul ||= { x: 0, z: 0, vx: 0, vz: 0 }; g.pukul.vx -= 5; } }); // sempat mendongak
+          saat(S, BUK, () => { tekan.ke = g.aku ? .5 : .37; tekan.v = 9; const at = g.aku ? kamera(0, .1, -1, w) : wajah(g, w, g.puncak, .1); o.suara('piano', 0, g.aku ? null : at, 1); noda.debu(at, 22, '#f4e8d6', .34, 2.6); noda.semburat(1, at.clone(), v3(0, 1, 0)); kejut(acak(-.8, .8), g.aku ? -5.4 : 2, acak(-2, 2) * (g.aku ? 1.6 : 1)); if (g.aku) { noda.kilatkan('#fff1cf', .7, .3); noda.pusing(2.6); }
+            for (let i = 0; i < 34; i++) { const hitam = i % 5 > 2; noda.remah.tambah({ p: at.clone().add(v3(acak(-.5, .5), acak(0, .2), acak(-.4, .4))), v: v3(acak(-1, 1) * 2.1, acak(1.2, 3.8), acak(-1, 1) * 2.1), e: v3(random() * 6, random() * 6, 0), w: v3(acak(-9, 9), acak(-9, 9), 6), s: hitam ? v3(.011, .011, .034) : v3(.017, .009, .05), c: hitam ? '#2c1a13' : '#fffaf0', umur: acak(1.5, 2.6) }); } // tutsnya copot
+            for (const q of o.folks()) if (q !== g && !q.aku) { b.copy(q.home).setY(0).sub(a.copy(g.home || d).setY(0)).normalize(); pukul(q, b, .45); mood(q, 'oh', 1500); }
+            kartu = lepasKartu(g); kena(); });
+          if (t > BUK && kartu && pungut < 0) kartu.jatuh(t - BUK); if (!g.aku && t > BUK && t < DORONG) { tangan(0, sikuK, e); tangan(1, sikuS, e); }
+          saat(S, 1.35, () => { o.suara('piano', 2, g.aku ? null : m.position, .8); miring = -miring; }); // satu tuts masih bunyi sendiri
+          saat(S, DORONG, () => { tekan.ke = 0; tekan.v = -7; if (g.aku) kejut(acak(-.5, .5), 3.4, 0); else { terbang = true; v.copy(d).multiplyScalar(3.1).addScaledVector(s, acak(-.5, .5)).setY(3.7); mood(g, 'marah', 2300); } o.suara('per', 0, g.aku ? null : m.position, .8); });
+          if (terbang) { v.y -= 9.5 * dt; m.position.addScaledVector(v, dt); m.rotation.x -= dt * 4.4; m.rotation.z += dt * 1.2; if (!tiba && m.position.y < FLOOR + .3 && v.y < 0) { tiba = t; v.set(0, 0, 0); terbang = 'jatuh'; } if (tiba) { m.position.y = FLOOR + .3; m.scale.setScalar(max(.001, besar * (1 - halus(antar(t, tiba + .1, tiba + .4))))); m.rotation.x += dt * 4.4; m.rotation.z -= dt * 1.2; } }
+          if (g.aku ? t > DORONG + .75 : tiba) saat(S, 'tiba', () => { const at = g.aku ? null : m.position; o.suara('piano', 1, at, g.aku ? .6 : .8); kejut(0, .7, 0); if (at) noda.debu(at, 16, '#e9dcc8', .3, 1.8); });
+          const mulai = DORONG + .16; if (kartu && t > mulai) { pungut = 1; let ikut = null; kartu.K.forEach((q, i) => { const u = t - mulai - i * .17; if (u < 0) { kartu.jatuh(t - BUK); return; } saat(S, 'ambil' + i, () => o.suara('draw', 0, q.ke, .7)); const at = kartu.pungut(u, i); if (at) ikut = at; }); if (ikut) tangan(0, g.root.worldToLocal(c.copy(ikut)), 1 - exp(-dt * 20)); else tangan(0, g.rest[0], e); if (!g.aku) tangan(1, g.rest[1], e); }
+        }, () => { world.remove(m); kartu?.habis(); tegakkan(); bayang = 0; });
+      },
       [LAMPU](f, g, kena) { // listrik padam sebentar untuk semua orang
         o.suara('lampu', 0, null); if (f && !f.aku) mood(f, 'win', 1500);
         pentas(3.9, (t, dt, S) => { padam = t < .08 ? t / .08 : t < .16 ? .35 : t < 3.3 ? 1 : t < 3.38 ? .3 : t < 3.52 ? .9 : 1 - halus(antar(t, 3.52, 3.85)); saat(S, .16, () => { for (const q of o.folks()) if (!q.aku && q !== f) mood(q, 'oh', 1900); kena(); }); saat(S, 3.3, () => o.suara('lampu', 1, null)); }, () => { padam = 0; });
@@ -101,7 +143,7 @@
     let ada = null, sorot = false; const letak = (k, sempit) => { const z = o.az(), kiri = random() < .35, x = (kiri ? -.74 : .68) * (sempit ? .62 : 1), maju = kiri ? -.12 : .34; return v3(sin(z) * maju + cos(z) * x, 0, cos(z) * maju - sin(z) * x); };
     function hapus() { if (!ada) return; world.remove(ada.m); aura.visible = false; ada = null; }
     const api = {
-      get padam() { return padam; }, get sibuk() { return adegan.length > 0; }, get ada() { return ada && !ada.pergi ? ada.k : null; }, sorot(x) { sorot = x; },
+      get padam() { return max(padam, bayang); }, get sibuk() { return adegan.length > 0; }, get ada() { return ada && !ada.pergi ? ada.k : null; }, sorot(x) { sorot = x; },
       main(k, { f, g, kena }) { let sudah = false; LAKON[k]?.(f || null, g, () => { if (!sudah) { sudah = true; kena?.(); } }); },
       taruh(k, tingkat, sempit) { hapus(); const m = buat(k); ada = { k, m, t: 0, p: letak(k, sempit), w: PENDAR[tingkat] || PENDAR[0], tingkat, pergi: 0 }; m.scale.setScalar(.001); world.add(m); noda.debu(ada.p.clone().setY(.08), 8, ada.w, .1, .9); o.suara('muncul', tingkat, ada.p); o.stir(900); },
       angkat() { if (!ada || ada.pergi) return; ada.pergi = 1; ada.dari = ada.m.position.clone(); }, // melayang ke genggamanku
@@ -111,13 +153,13 @@
         for (const s of [...adegan]) { s.t += dt; if (s.t >= s.lama) { adegan.splice(adegan.indexOf(s), 1); s.habis?.(); } else s.jalan(s.t, dt, s); }
         if (ada) { const q = ada; q.t += dt; const u = q.t;
           if (q.pergi) { q.pergi += dt / .34; const k = q.pergi - 1; if (k >= 1) hapus(); else { q.m.position.lerpVectors(q.dari, kamera(.34, -.3, -.62), k * k); q.m.scale.setScalar(max(.001, 1.2 * (1 - k * .75))); aura.material.opacity = (1 - k) * .7; } }
-          else { q.m.position.copy(q.p).setY(.19 + sin(t * 2.6) * .022); q.m.rotation.set(q.k === KLAKSON ? -.3 : q.k === PETASAN ? .25 : 0, q.m.sayap ? o.az() + sin(t * 1.4) * .55 : o.az() + t * 1.1, 0); const s = lenting(antar(u, 0, .35)) * (sorot ? 1.32 : 1.12) * (q.k === EMBER ? .5 : q.k === TANGAN ? 1.05 : 1.1); q.m.scale.setScalar(max(.001, lerp(q.m.scale.x, s, u < .4 ? 1 : 1 - exp(-dt * 14)))); if (q.k === EMBER) q.m.position.y -= .08; if (q.k === TANGAN) q.m.position.y -= .12; if (q.m.sayap) kepak(q.m, -.4 + max(0, sin(t * 7)) * .6);
+          else { q.m.position.copy(q.p).setY(.19 + sin(t * 2.6) * .022); q.m.rotation.set(q.k === KLAKSON ? -.3 : q.k === PETASAN ? .25 : 0, q.m.sayap ? o.az() + sin(t * 1.4) * .55 : o.az() + t * 1.1, 0); const s = lenting(antar(u, 0, .35)) * (sorot ? 1.32 : 1.12) * (q.k === EMBER ? .5 : q.k === PIANO ? .31 : q.k === TANGAN ? 1.05 : 1.1); q.m.scale.setScalar(max(.001, lerp(q.m.scale.x, s, u < .4 ? 1 : 1 - exp(-dt * 14)))); if (q.k === EMBER) q.m.position.y -= .08; if (q.k === TANGAN) q.m.position.y -= .12; if (q.m.sayap) kepak(q.m, -.4 + max(0, sin(t * 7)) * .6);
             aura.visible = true; aura.position.copy(q.p).setY(.006); aura.material.color.set(q.w); aura.scale.setScalar((.78 + sin(t * 3.4) * .06 + q.tingkat * .12) * antar(u, 0, .3)); aura.material.opacity = .8 + q.tingkat * .1; if (random() < dt * (2 + q.tingkat * 5)) noda.asap.tambah({ p: q.p.clone().add(v3(acak(-.12, .12), .04, acak(-.12, .12))), v: v3(0, acak(.3, .6), 0), umur: acak(.5, .9), s: v3(.022, .022, .022), c: q.w }); }
         }
         return adegan.length > 0 || !!ada;
       },
       bersih() { for (const s of adegan.splice(0)) s.habis?.(); padam = 0; hapus(); kilat.visible = bara.visible = false; },
-      tampak(x) { api.contoh ||= [buat(TANGAN), benda(per), buat(AYAM), new T.Mesh(bulat, new T.MeshBasicMaterial({ transparent: true, depthWrite: false }))].concat(BENTUK.slice(0, 2).map((_, k) => buat(k)), buat(EMBER)); for (const m of api.contoh) x ? world.add(m) : world.remove(m); kilat.visible = bara.visible = aura.visible = x; }, // bentuknya dikirim ke GPU di awal, bukan saat pertama dipakai
+      tampak(x) { api.contoh ||= [buat(TANGAN), benda(per), buat(AYAM), new T.Mesh(bulat, new T.MeshBasicMaterial({ transparent: true, depthWrite: false }))].concat(BENTUK.slice(0, 2).map((_, k) => buat(k)), buat(EMBER), buat(PIANO)); for (const m of api.contoh) x ? world.add(m) : world.remove(m); kilat.visible = bara.visible = aura.visible = x; }, // bentuknya dikirim ke GPU di awal, bukan saat pertama dipakai
     };
     return api;
   }

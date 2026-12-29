@@ -653,10 +653,11 @@ function hand() {
   const cards = [...H].sort((a, b) => baru.has(a) - baru.has(b) || ord(a) - ord(b)), n = cards.length;
   const my = mine(), drop = my && G.phase === 'discard', keep = drop && sel ? H.filter(c => c !== sel) : H, sc = B.score(keep), help = drop && set.bantu && !G.tut, top = help && B.best(H, G.mode), must = G.tut && drop && want(H), macet = c => B.DADU.tergembok(G, V, c), cap2 = c => (macet(c) ? `<i class="cap">${art.lambang('gembok', 30)}</i>` : B.DADU.terkunci(G, V, c) ? `<i class="cap">${art.lambang('kuncidiri', 30)}</i>` : ''), pas = keep.length < 5 && sc.total === G.mode;
   const chip = dealing ? '' : `<span class="sc ${bad(sc.total) ? 'bad' : pas ? 'pas' : ''}" style="--p:${Math.min(1, Math.max(0, sc.total / G.mode)).toFixed(3)}">Skor ${num(sc.total)}${ico(sc.suit)}</span>`;
+  const nomor = i => (kendali?.bisa && !HP() ? `<kbd class="no">${i + 1}</kbd>` : ''); // angka di papan ketik untuk memilih kartu ini
   const slots = cards.map((c, i) => {
     const t = help ? B.score(H.filter(x => x !== c)).total : 0, plus = B.suit(c) === sc.suit, em = !set.bantu || dealing || G.tut ? '' : help ? jadi(t, c === top.c) : `<em class="${plus ? '' : 'neg'}">${plus ? '+' : '−'}${B.value(c)}</em>`;
     const cls = `slot ${c === sel && drop ? 'sel' : ''} ${baru.has(c) ? 'fresh' : ''} ${(must && c !== must) || (drop && macet(c)) ? 'redup' : ''}`, st = `style="${arc(i, n)}"`;
-    return drop ? `<button class="${cls}" ${st} data-do="pick" data-v="${c}" data-f="${c}" aria-pressed="${c === sel}" aria-label="${say(c)}" ${(must && c !== must) || macet(c) ? 'disabled' : ''}>${card(c)}${cap2(c)}${em}</button>` : `<span class="${cls}" ${st}>${card(c)}${cap2(c)}${em}</span>`;
+    return drop ? `<button class="${cls}" ${st} data-do="pick" data-v="${c}" data-f="${c}" aria-pressed="${c === sel}" aria-label="${say(c)}" ${(must && c !== must) || macet(c) ? 'disabled' : ''}>${card(c)}${cap2(c)}${em}${nomor(i)}</button>` : `<span class="${cls}" ${st}>${card(c)}${cap2(c)}${em}</span>`;
   }).join('');
   let bar = '';
   if (drop) bar = !sel ? '' : mataku() ? `<button class="btn buangku" data-do="drop" data-f="drop" aria-label="Buang ${say(sel)}">Buang${help ? `<small>jadi ${num(sc.total)}</small>` : ''}</button>` : `<button class="btn big" data-do="drop" data-f="drop">Buang ${say(sel)}</button>`; // dari mata pemain tombolnya melayang tepat di atas kartu yang dipilih
@@ -967,7 +968,7 @@ const hidup = (() => {
 })();
 /* ---------- barang jahil: muncul acak di meja, kuambil, lalu kupakai ke pemain lain. Lampu dan Oyen juga bisa diusili. Tontonannya di jahil.js; kartu dan giliran tidak tersentuh ---------- */
 const usil = (() => {
-  const MUAT = [[0, 27], [1, 27], [2, 24], [3, 15], [4, 7]], LAMA = 13000, LANGKA = ['', 'Langka', 'Super langka'], LAMPU = 5, OYEN = 6; // MUAT: peluang tiap barang, dalam persen
+  const MUAT = [[0, 27], [1, 27], [2, 24], [3, 14], [4, 6], [7, 2]], LAMA = 13000, LANGKA = ['', 'Langka', 'Super langka', 'Mythic'], LAMPU = 5, OYEN = 6, PIANO = 7; // MUAT: peluang tiap barang, dalam persen
   let ada = null, sampai = 0, punya = null, nanti = 0, alam = 0, akhir = -1e6, botT = 0; const kini = () => performance.now(), jeda = () => (kind === 'net' ? 12600 : 2500);
   const undi = () => { let x = Math.random() * 100; for (const [k, p] of MUAT) if ((x -= p) < 0) return k; return 0; }, acak = (a, b) => a + Math.random() * (b - a);
   const nyala = () => set.usil && !!D3?.usil && mataku() && bisaSapa() && !calm() && G.actor >= 0 && !spin && !dealing, siapAlam = () => kini() > alam;
@@ -996,11 +997,11 @@ const usil = (() => {
     },
     alam(k) { if (!nyala() || !siapAlam()) return; const L = G.players.map((_, i) => i).filter(i => i !== V), j = k === LAMPU ? V : G.actor !== V ? G.actor : L[Math.random() * L.length | 0]; if (kirim(k, j)) segar(); }, // Oyen mendatangi yang sedang giliran
     tampil(i, k, t) { // dari siapa pun, juga dari pemain lain di meja online
-      const n = art.JAHIL[k]; if (!n || !set.usil || t < 0 || (t === i && k !== LAMPU)) return; if (k >= LAMPU) alam = Math.max(alam, kini() + 45000);
-      const my = epoch, kena = () => { if (my !== epoch || !G?.players[t]) return; if (k === LAMPU) return void G.players.forEach((_, j) => j !== i && rautkan(j, 'oh', 1600)); const e = rautkan(t, 'oh', 900); goyang(e, 4); if (t === V) { buzz([60, 40, 90]); if (mataku() && [0, 1, 3].includes(k)) sound.redam(k === 1 ? .7 : 1, [2.6, 1.5, 0, 3.6][k]); if (k === 0) sound.play('dengung', 1); } hidup?.kena(i, t, 1); setTimeout(() => { if (my === epoch) rautkan(t, 'marah', 1500); }, 900); };
-      if (i !== V || k === LAMPU) toast(k === LAMPU ? `${i === V ? 'Kamu' : G.players[i].name} mematikan lampu` : k === OYEN ? `${G.players[i].name} menyuruh Oyen mengganggu ${t === V ? 'kamu' : G.players[t].name}` : `${G.players[i].name} memakai ${n[0]} ke ${t === V ? 'kamu' : G.players[t].name}`, 1900);
-      if (!(deep() && $('#result').hidden && D3.jahil(k, { from: i === V && mataku() ? null : kursi(G, i), to: t === V && mataku() ? null : kursi(G, t), kena }))) { if (!calm()) sound.play(['ledak', 'klakson', 'tampar', 'ember', 'ayam', 'lampu', 'meong'][k], k === 1 ? 1 : 0); kena(); } // meja 2D dan gerak dikurangi: cukup bunyi dan wajahnya
-      else if (t !== i && !tegang() && t !== V) { D3.tatap(kursi(G, t)); clearTimeout(api.t); api.t = setTimeout(() => D3?.tatap(null), 2600); }
+      const n = art.JAHIL[k]; if (!n || !set.usil || t < 0 || (t === i && k !== LAMPU)) return; if (k === LAMPU || k === OYEN) alam = Math.max(alam, kini() + 45000);
+      const my = epoch, kena = () => { if (my !== epoch || !G?.players[t]) return; if (k === LAMPU) return void G.players.forEach((_, j) => j !== i && rautkan(j, 'oh', 1600)); const e = rautkan(t, 'oh', 900); goyang(e, 4); if (t === V) { buzz([60, 40, 90]); const tuli = { 0: 2.6, 1: 1.5, 3: 3.6, 7: 2 }[k]; if (mataku() && tuli) sound.redam(k === 1 ? .7 : k === PIANO ? .5 : 1, tuli); if (k === 0) sound.play('dengung', 1); } hidup?.kena(i, t, 1); setTimeout(() => { if (my === epoch) rautkan(t, 'marah', 1500); }, 900); };
+      if (i !== V || k === LAMPU) toast(k === LAMPU ? `${i === V ? 'Kamu' : G.players[i].name} mematikan lampu` : k === OYEN ? `${G.players[i].name} menyuruh Oyen mengganggu ${t === V ? 'kamu' : G.players[t].name}` : `${G.players[i].name} ${k === PIANO ? 'menjatuhkan piano' : `memakai ${n[0]}`} ke ${t === V ? 'kamu' : G.players[t].name}`, 1900);
+      if (!(deep() && $('#result').hidden && D3.jahil(k, { from: i === V && mataku() ? null : kursi(G, i), to: t === V && mataku() ? null : kursi(G, t), kena }))) { if (!calm()) sound.play(['ledak', 'klakson', 'tampar', 'ember', 'ayam', 'lampu', 'meong', 'piano'][k], k === 1 ? 1 : 0); kena(); } // meja 2D dan gerak dikurangi: cukup bunyi dan wajahnya
+      else if (t !== i && !tegang() && t !== V) { D3.tatap(kursi(G, t)); clearTimeout(api.t); api.t = setTimeout(() => D3?.tatap(null), k === PIANO ? 3700 : 2600); }
     },
   };
   return api;

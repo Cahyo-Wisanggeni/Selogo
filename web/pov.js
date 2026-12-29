@@ -13,7 +13,7 @@
       vYaw: 0, vPitch: 0,                   // laju kini, untuk kabur gerak dan kartu yang tertinggal
       luncur: [0, 0], sentuh: -1e9,          // sisa ayunan jari, dan kapan pemain terakhir menoleh sendiri
       pos: new T.Vector3(), q: new T.Quaternion(), fov: 58, zoom: 0, mauZoom: false,
-      kick: [0, 0, 0], vKick: [0, 0, 0], ajak: null, lebar: 1,
+      kick: [0, 0, 0], vKick: [0, 0, 0], ajak: null, lebar: 1, tekan: 0, // tekan: seberapa jauh kepalaku terbenam karena tertimpa
       gaya: 0, // letak kartu di tangan: 0 kecil di kiri bawah supaya meja terbuka, 1 di tengah, di bawah tumpukan kartu di meja
     };
     // Susunan menurut bentuk layar: tegak (0) sampai lebar (1).
@@ -36,7 +36,7 @@
       qy.setFromAxisAngle(Y, a); qx.setFromAxisAngle(X, clamp(p, -1.3, 1.1)); qz.setFromAxisAngle(Z, s.kick[2] - clamp(s.vYaw, -6, 6) * .0035 * g); // sedikit miring saat menoleh cepat
       s.q.copy(qy).multiply(qx).multiply(qz);
       leher.set(0, .1, -.13).applyQuaternion(s.q); // mata berada di depan poros leher: menoleh juga menggeser pandangan
-      s.pos.set(sin(az) * (u.r + .1), u.y - .08 + napas, cos(az) * (u.r + .1) + ulur).add(leher);
+      s.pos.set(sin(az) * (u.r + .1), u.y - .08 + napas, cos(az) * (u.r + .1) + ulur).add(leher); s.pos.y -= s.tekan;
       s.fov = lerp(u.fov, u.fov * .52, s.zoom);
     };
     return s;
