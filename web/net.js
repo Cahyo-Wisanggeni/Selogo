@@ -18,7 +18,7 @@
     function listen() {
       es?.close(); seen = performance.now(); const q = `api/events?code=${code}&token=${TOKEN}`, it = es = root.SELOGO_WS ? new WebSocket(location.origin.replace(/^http/, 'ws') + '/' + q) : new EventSource(q); let over = false;
       it.onopen = () => onLink(true);
-      it.onmessage = e => { seen = performance.now(); if (e.data === 'pong') return onLink(true); const j = JSON.parse(e.data); if (j.hb) onLink(true); else if (j.sig) onSig(j.sig); else got(j); };
+      it.onmessage = e => { seen = performance.now(); if (e.data === 'pong') return onLink(true); const j = JSON.parse(e.data); if (j.hb) onLink(true); else if (j.usir) { stop(); onGone(j.usir); } else if (j.sig) onSig(j.sig); else got(j); };
       it.onerror = it.onclose = () => { if (it !== es) return; onLink(false); if (it.readyState < 2 || over) return; over = true; setTimeout(() => { if (code && it === es) sync().then(() => code && it === es && listen()); }, 1500); };
     }
     if (root.SELOGO_WS) setInterval(() => { if (es?.readyState === 1) es.send('ping'); }, 10e3);
@@ -33,7 +33,7 @@
       back: async c => { code = c; try { enter(await post('sync')); } catch (e) { code = null; throw e; } },
       set: p => post('set', p).then(got), start: () => post('start').then(got), end: () => post('end').then(got),
       act: a => post('act', { a, v: room().game.v }).then(got), pass: () => post('pass').then(got),
-      bot: buang => post('bot', { buang }).then(got), look: k => post('look', { look: k }).then(got), poke: id => post('poke', { id }), sapa: s => post('sapa', { s }),
+      bot: buang => post('bot', { buang }).then(got), kick: id => post('kick', { id }).then(got), look: k => post('look', { look: k }).then(got), poke: id => post('poke', { id }), sapa: s => post('sapa', { s }),
       leave: () => { const p = post('leave').catch(() => {}); stop(); return p; },
     };
   }
@@ -72,7 +72,7 @@
         if (!s.exists) { if (!s.metadata.fromCache) { stop(); onGone('Ruang sudah ditutup.'); } return; }
         if (!s.metadata.fromCache) { clearTimeout(late); late = 0; }
         doc = s.data();
-        if (!s.metadata.fromCache && !alive(doc).some(p => p.id === me)) { stop(); onGone('Kamu sudah tidak ada di ruang ini.'); return; }
+        if (!s.metadata.fromCache && !alive(doc).some(p => p.id === me)) { const diusir = doc.players?.[me]?.usir; stop(); onGone(diusir ? 'Host mengeluarkanmu dari ruang.' : 'Kamu sudah tidak ada di ruang ini.'); return; }
         if (doc.status !== 'play') { F = null; batas = 0; }
         else try { const g = JSON.parse(doc.game); if (B.valid(g) && (!F || g.gid !== F.gid || g.v >= F.v)) { if (!F || g.v !== F.v) maju(g); else F = g; } } catch { /* data rusak: tetap pakai yang lama */ }
         const lost = F && F.phase !== 'over' && !s.metadata.fromCache && isHost() ? F.players.findIndex(p => !p.bot && !alive(doc).some(q => q.id === p.id)) : -1;
@@ -91,9 +91,9 @@
       if (!s.exists) throw { say: 'Ruang tidak ditemukan. Cek lagi kodenya.', gone: true };
       const d = s.data(), ps = alive(d), mine = ps.some(p => p.id === me);
       if (!mine) {
-        if (!name) throw { gone: true };
+        if (!name) throw { gone: true }; if (Date.now() - (d.players?.[me]?.usir || 0) < 60e3) throw { say: 'Host mengeluarkanmu dari ruang. Tunggu sebentar untuk masuk lagi.' };
         const penuh = ps.length >= B.MAKS, b1 = penuh && d.status !== 'play' && ps.filter(p => p.bot).pop(); if (penuh && !b1) throw { say: `Ruang sudah penuh, maksimal ${B.MAKS} pemain.` }; // teman selalu didahulukan: satu bot mengalah, asal tidak sedang bermain
-        await write(() => r.update({ players: { ...(b1 ? { [b1.id]: { left: true } } : {}), [me]: { name, look, at: Date.now(), left: false } } }));
+        await write(() => r.update({ players: { ...(b1 ? { [b1.id]: { left: true } } : {}), [me]: { name, look, at: Date.now(), left: false, usir: 0 } } }));
       }
       ref = r; code = c; listen();
     }
@@ -112,6 +112,7 @@
         if (ps.length >= B.MAKS) return; const kosong = LOOKS.filter(k => !ps.some(p => p.look === k)), beda = kosong.filter(k => !ps.some(p => p.name.toLowerCase() === BOT.NAMA[k].toLowerCase())), look = (beda.length ? beda : kosong)[Math.random() * (beda.length || kosong.length) | 0];
         await write(() => ref.update({ players: { ['bot' + Math.random().toString(36).slice(2, 10)]: { name: BOT.NAMA[look], look, bot: true, at: Date.now(), left: false } } }));
       },
+      kick: async id => { if (isHost() && !F && id !== me && alive(doc).some(p => p.id === id && !p.bot)) await write(() => ref.update({ players: { [id]: { left: true, usir: Date.now() } } })); },
       start: async () => {
         const ps = alive(doc), at = B.seats(ps.length);
         if (!isHost() || ps.length < 2) return;

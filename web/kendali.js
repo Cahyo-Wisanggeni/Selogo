@@ -78,7 +78,7 @@
       if (k === 'tab' && bisa && !alt && !o.jeda()) { e.preventDefault(); if (kunci) { bebas = true; lepas(); } else { bebas = false; minta(); } return; }
       if (PANAH[e.key] && !o.jeda()) { e.preventDefault(); tahan.add(e.key); return; }
       if (e.repeat) return; if (k === ' ' && !e.target.closest?.('button')) { e.preventDefault(); D3.turunkan(true); return; }
-      const i = 'zxc'.indexOf(k), r = 'qwer'.indexOf(k); if (i >= 0) { e.preventDefault(); o.lempar(i); } else if (r >= 0) { e.preventDefault(); o.raut(r); } else if (k === 'f') { e.preventDefault(); o.jahil(); } else if (k === 'v') { e.preventDefault(); o.kata(); } else if (k === 'm') { e.preventDefault(); o.menu(); }
+      const i = 'zxcas'.indexOf(k), r = 'qwer'.indexOf(k); if (i >= 0) { e.preventDefault(); o.lempar(i); } else if (r >= 0) { e.preventDefault(); o.raut(r); } else if (k === 'f') { e.preventDefault(); o.jahil(); } else if (k === 'v') { e.preventDefault(); o.kata(); } else if (k === 'm') { e.preventDefault(); o.menu(); }
     });
     addEventListener('keyup', e => { tahan.delete(e.key); if (e.key === ' ') D3.turunkan(false); });
     addEventListener('blur', () => { if (alt) alt = bebas = mauKunci = false; tahan.clear(); D3.turunkan(false); D3.zoom(false); });

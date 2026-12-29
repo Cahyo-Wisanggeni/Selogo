@@ -254,13 +254,19 @@
     b.castShadow = true; return b;
   }
 
-  /* ---------- barang untuk dilempar: donat, sandal, bunga ---------- */
+  /* ---------- barang untuk dilempar: donat, sandal, bunga, mangkok mie, segelas air ---------- */
   function barang(mat) {
     const donat = [dye(ring(.1, .062, TAU, 30, 14), '#e9a05c'), dye(put(ring(.1, .064, TAU, 30, 14), [0, 0, .014], [0, 0, 0], [1, 1, .88]), '#f3a7b4'), ...Array.from({ length: 16 }, (_, i) => { const a = i * 2.4, r = .1 + (i % 3 - 1) * .026; return dye(put(pill(.0085, .02, 6), [Math.cos(a) * r, Math.sin(a) * r, .066 - Math.abs(i % 3 - 1) * .008], [0, 0, a * 3]), [MADU, PUTIH, '#8fcbff', '#c3393b'][i % 4]); })];
     const tapak = (k, y, w) => dye(put(ball(1, 26, 14), [0, 0, y], [0, 0, 0], [.092 * k, .19 * k, .02]), w), tali = s => dye(put(pill(.015, .135, 8), [s * .04, .036, .034], [.12, 0, s * .54]), '#2f7fd1');
     const sandal = [tapak(1, -.012, '#2f7fd1'), tapak(.96, .006, '#fffdf8'), tali(1), tali(-1), dye(put(ball(.02, 10, 8), [0, .1, .024]), '#2f7fd1')];
     const bunga = [...Array.from({ length: 6 }, (_, i) => { const a = i / 6 * TAU; return dye(put(ball(1, 16, 10), [Math.cos(a) * .082, .06 + Math.sin(a) * .082, 0], [0, 0, a], [.062, .044, .024]), '#f58aa6'); }), dye(put(ball(1, 16, 10), [0, .06, .012], [0, 0, 0], [.044, .044, .03]), MADU), dye(put(pill(.011, .17, 6), [0, -.12, -.01]), '#4f8553'), dye(put(ball(1, 12, 8), [.045, -.1, -.01], [0, 0, .6], [.05, .02, .01]), '#5c996d')];
-    return [donat, sandal, bunga].map(g => { const m = new T.Mesh(weld(...g), mat.liat); m.castShadow = true; m.visible = false; return m; });
+    const mangkok = () => [dye(lathe([[0, -.1], [.07, -.1], [.075, -.085], [.13, -.045], [.168, .03], [.176, .07], [.166, .072], [.155, .03], [.11, -.03], [0, -.05]], 36), (x, y) => (y > .055 || (y > -.03 && y < .012) ? '#fff6e6' : '#d0392f'))], ulir = (r, y, n, c, a = 0) => dye(new T.TubeGeometry(new T.CatmullRomCurve3(Array.from({ length: 24 }, (_, i) => { const u = a + i / 24 * TAU; return new T.Vector3(Math.cos(u) * r, y + Math.sin(u * n) * .012, Math.sin(u) * r); }), true), 60, .0125, 6), c);
+    const mie = [...mangkok(), dye(put(ball(1, 26, 10), [0, .035, 0], [0, 0, 0], [.152, .034, .152]), '#e8a53c'), ulir(.128, .062, 5, '#fbdc8e'), ulir(.098, .076, 4, '#f6c667', 1), ulir(.066, .084, 3, '#fbdc8e', 2), ulir(.034, .09, 2, '#f6c667'), dye(put(ball(1, 16, 10), [-.06, .088, .06], [.3, 0, 0], [.05, .022, .042]), '#fffdf8'), dye(put(ball(1, 12, 8), [-.06, .104, .066], [0, 0, 0], [.021, .012, .02]), '#f59a2c'), ...[[.05, .07], [.08, .02], [.02, .1], [.07, -.05]].map(([x, z]) => dye(put(ring(.014, .006, TAU, 12, 6), [x, .1, z], [1.4, 0, 0]), '#5c996d')), ...[-.016, .016].map(x => dye(put(tube(.006, .008, .36, 8), [.09 + x, .17, -.07], [-.35, 0, -.55]), '#8a4b2a'))];
+    const juntai = Array.from({ length: 15 }, (_, i) => { const a = i / 15 * TAU + .2, r = .135 + (i % 3) * .016, p = .1 + (i * 7 % 5) * .03, g = [0, .33, .66, 1].map((k, j) => new T.Vector3(Math.cos(a) * (r + k * .035) + (j % 2 ? .014 : -.014), -.045 - k * p, Math.sin(a) * (r + k * .035))); return dye(new T.TubeGeometry(new T.CatmullRomCurve3(g), 12, .0135, 6), i % 2 ? '#fbdc8e' : '#f6c667'); });
+    const tumpah = [...mangkok().map(g => put(g, [0, 0, 0], [Math.PI, 0, 0])), ...juntai, dye(put(ball(1, 26, 10), [0, -.05, 0], [0, 0, 0], [.16, .03, .16]), '#f6c667')];
+    const air = [dye(put(tube(.082, .064, .15, 26), [0, -.03, 0]), '#4fb0e6'), dye(put(tube(.0825, .082, .008, 26), [0, .047, 0]), '#a9ddf7')], kaca = new T.Mesh(lathe([[0, -.125], [.07, -.125], [.074, -.115], [.1, .125], [.094, .127], [.069, -.106], [0, -.108]], 30), std({ color: '#e6f6ff', transparent: true, opacity: .42, roughness: .08, envMapIntensity: 1.6, depthWrite: false }));
+    const tetes = c => dye(ball(1, 10, 8), c), R = [donat, sandal, bunga, mie, air].map(g => new T.Mesh(weld(...g), mat.liat)); R[4].add(kaca); R.tumpah = new T.Mesh(weld(...tumpah), mat.liat); R.tetes = { 3: tetes('#f0b04a'), 4: tetes('#6cc3f2') };
+    for (const m of [...R, R.tumpah]) { m.castShadow = true; m.visible = false; } return R;
   }
 
   /* ---------- kartu ---------- */

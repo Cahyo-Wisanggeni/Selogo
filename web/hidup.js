@@ -32,7 +32,8 @@
       lalu[jenis + i] = x; akhir = kini(); jadwal(); o.kata(i, x.replace('{n}', nama(ke ?? o.aku()))); return true;
     }
     const wajah = (i, n) => { if (!bot(i) || kini() - akhir < 900) return; akhir = Math.max(akhir, kini() - JEDA[kadar()] + 1400); o.muka(i, n); };
-    function lempar(i, j, b = acak() < .5 ? 1 : 0) {
+    const lemparan = () => pilih([0, 0, 0, 1, 1, 1, 3, 4]); // donat dan sandal paling sering, mie dan air sesekali
+    function lempar(i, j, b = lemparan()) {
       const t = kini(), aku = j === o.aku(); if (!bot(i) || i === j || sibuk(i) || !o.G().players[j] || t - lemparT < LEMPAR[kadar()] * .5 || (aku && (t - akuT < KEAKU[kadar()] * .5 || !o.bolehAku()))) return false;
       lemparT = t; if (aku) akuT = t; akhir = Math.max(akhir, t - 1500); jadwal(); o.lempar(i, b, j); return true;
     }
@@ -56,16 +57,16 @@
       kena(i, t, n) {
         if (!o.aktif()) return; const V = o.aku(), penonton = lainnya(i, t);
         if (bot(t)) { if (n === 2) { dendam.delete(t); nanti(900, () => (i === V || acak() < .6 ? bilang(t, 'bunga', i, i === V) : wajah(t, 0))); } else { kesal(t, i, n ? .85 : .6); nanti(950, () => { if (!((i === V || untung(t)) && bilang(t, 'kena', i, i === V))) wajah(t, 2); }); } }
-        if (penonton >= 0 && n < 2 && acak() < .25 + sifat(penonton).jahil * .4) nanti(1500, () => wajah(penonton, 0));
+        if (penonton >= 0 && n !== 2 && acak() < .25 + sifat(penonton).jahil * .4) nanti(1500, () => wajah(penonton, 0));
       },
       ucap(jenis) { if (!o.aktif()) return; const i = lainnya(); if (i >= 0) bilang(i, jenis); },
       // tiap detik: membalas dendam, menegur yang lama berpikir, atau iseng
       detak() {
         if (!o.aktif()) return; const t = kini(), V = o.aku(); if (t < akhir - 1 || !iseng) jadwal();
-        for (const [i, d] of dendam) { if (t < d.t) continue; if (d.kuat < .5 || t > d.t + 24000) { dendam.delete(i); continue; } if (lempar(i, d.ke, acak() < .7 ? 1 : 0)) { dendam.delete(i); if (untung(i, 1.2)) nanti(260, () => bilang(i, 'balas', d.ke, true)); return; } }
+        for (const [i, d] of dendam) { if (t < d.t) continue; if (d.kuat < .5 || t > d.t + 24000) { dendam.delete(i); continue; } if (lempar(i, d.ke, pilih([1, 1, 1, 1, 0, 0, 3, 4]))) { dendam.delete(i); if (untung(i, 1.2)) nanti(260, () => bilang(i, 'balas', d.ke, true)); return; } }
         const m = o.menunggu(); if (m < 2000) ditegur = 0; else if (m > 14000 + ditegur * 13000 && ditegur < 2) { ditegur++; const i = lainnya(); if (i >= 0 && bilang(i, 'tunggu', V)) return; }
         if (t < iseng) return; jadwal(); const i = lainnya(); if (i < 0) return; const s = sifat(i), u = acak();
-        if (u < .24 + s.jahil * .4) { const lawan = o.G().players.map((_, k) => k).filter(k => k !== i), j = acak() < .35 ? V : pilih(lawan); if (lempar(i, j, acak() < .22 - s.galak * .1 ? 2 : acak() < .5 ? 1 : 0)) return; }
+        if (u < .24 + s.jahil * .4) { const lawan = o.G().players.map((_, k) => k).filter(k => k !== i), j = acak() < .35 ? V : pilih(lawan); if (lempar(i, j, acak() < .22 - s.galak * .1 ? 2 : lemparan())) return; }
         if (o.genting() && acak() < .6) return bilang(i, 'genting'); if (acak() < s.omong * .75) bilang(i, 'iseng', lainnya(i) >= 0 && acak() < .5 ? lainnya(i) : V); else wajah(i, acak() < .7 ? 0 : 3);
       },
     };

@@ -10,6 +10,7 @@
 <link rel="preload" href="titan.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
 <link rel="preload" href="fredoka.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
 <link rel="stylesheet" href="style.css">
+<script>try{var l=JSON.parse(localStorage.getItem("selogo.set")).latar;if(l>0)document.documentElement.dataset.latar=l}catch(e){}</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -97,7 +98,7 @@
     <article><div id="r2"></div><div><h4>Buang 2</h4><p>Ambil 1 kartu dari tumpukan terbuka.</p></div></article>
     <article><div id="r3"></div><div><h4>Buang 3</h4><p>Ambil 1 kartu lawan tanpa melihat. Pilih Ambil atau Abaikan. Yang tidak dapat kartu itu mengambil dari tumpukan tertutup.</p></div></article>
     <article><div id="rA"></div><div><h4>Punya 2 As</h4><p>Wajib buang 1 As. Lihat semua kartu satu lawan, lalu Ambil atau Abaikan.</p></div></article>
-    <article id="rD"><div id="rdadu"></div><div><h4>Mode Dadu</h4><p>Tiap game punya 4 kartu skill dengan angkanya. Dadu dilempar di awal giliran. Jumlahnya cocok: pilih Pakai atau Abaikan, lalu ambil 1 dan buang 1 seperti biasa.</p><button class="btn kedua" id="latihdadu" type="button" data-do="practice" data-v="dadu">Latihan dadu</button></div></article>
+    <article id="rD"><div id="rdadu"></div><div><h4>Mode Dadu</h4><p>Tiap game punya 4 kartu skill. Angkanya diacak lagi tiap sesi. Dadu dilempar di awal giliran. Jumlahnya cocok: pilih Pakai atau Abaikan, lalu ambil 1 dan buang 1 seperti biasa.</p><button class="btn kedua" id="latihdadu" type="button" data-do="practice" data-v="dadu">Latihan dadu</button></div></article>
     <div class="semuajurus" id="semuajurus"></div>
   </div>
 </div></dialog>
@@ -125,7 +126,7 @@
 <dialog id="d-tombol" class="papan"><div><div class="row"><h2>Tombol</h2><button class="btn alt" data-do="close">Tutup</button></div>
   <div class="tombol pc"><section><h3>Kartu</h3><ul><li><span><kbd>T</kbd></span>Ambil dari tumpukan</li><li><span><kbd>B</kbd></span>Ambil dari buangan</li><li><span><kbd>1</kbd>sampai<kbd>4</kbd></span>Pilih kartu</li><li><span><kbd>Enter</kbd></span>Buang kartu yang dipilih</li><li data-pov><span><kbd>Spasi</kbd></span>Tahan untuk menurunkan kartu</li></ul></section>
   <section data-pov><h3>Mouse</h3><ul><li><span><kbd>Mouse</kbd></span>Menoleh dan membidik</li><li><span><kbd>Klik kiri</kbd></span>Pilih, atau tahan untuk menarik kartu ke meja</li><li><span><kbd>Klik kanan</kbd></span>Tahan untuk memperbesar</li><li><span><kbd>Alt</kbd></span>Tahan untuk memunculkan kursor</li><li><span><kbd>Tab</kbd></span>Bebaskan atau kunci kursor</li></ul></section>
-  <section data-pov><h3>Usil</h3><ul><li><span><kbd>Z</kbd><kbd>X</kbd><kbd>C</kbd></span>Lempar ke pemain yang dilihat</li><li><span><kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd><kbd>R</kbd></span>Ganti raut muka</li><li><span><kbd>V</kbd></span>Kirim kalimat</li><li><span><kbd>F</kbd></span>Ambil atau pakai barang jahil</li></ul></section>
+  <section data-pov><h3>Usil</h3><ul><li><span><kbd>Z</kbd><kbd>X</kbd><kbd>C</kbd></span>Lempar donat, sandal, atau bunga</li><li><span><kbd>A</kbd><kbd>S</kbd></span>Lempar mie, atau siram air</li><li><span><kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd><kbd>R</kbd></span>Ganti raut muka</li><li><span><kbd>V</kbd></span>Kirim kalimat</li><li><span><kbd>F</kbd></span>Ambil atau pakai barang jahil</li></ul></section>
   <section><h3>Lainnya</h3><ul><li><span><kbd>Esc</kbd></span>Menu</li><li><span><kbd>H</kbd></span>Daftar tombol ini</li></ul></section></div>
   <div class="tombol hp"><section><ul><li><span><kbd>Usap</kbd></span>Menoleh</li><li><span><kbd>Ketuk</kbd></span>Pilih kartu atau tumpukan</li><li><span><kbd>Tarik kartu</kbd></span>Buang ke meja</li><li><span><kbd>Ketuk barang</kbd></span>Lempar ke pemain yang dilihat</li></ul></section></div></div></dialog>
 <dialog id="d-quit" class="papan"><div><h2>Keluar?</h2><p id="quitmsg"></p><div class="acts" id="quitacts"></div></div></dialog>

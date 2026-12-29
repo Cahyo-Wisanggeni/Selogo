@@ -63,7 +63,7 @@
 
   function deal(s) {
     const n = s.players.length;
-    s.v++; s.session++; s.ev = []; if (s.dadu) D.bersihkan(s);
+    s.v++; s.session++; s.ev = []; if (s.dadu) { D.bersihkan(s); if (s.session > 1) D.angkai(s); }
     s.stock = shuffle(s, SUITS.flatMap(x => RANKS.map(r => r + x)));
     s.hands = Array.from({ length: n }, () => s.stock.splice(-4));
     s.fresh = s.hands.map(() => []);

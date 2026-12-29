@@ -4,6 +4,7 @@
 (function (root) {
   const node = typeof module !== 'undefined' && module.exports, B = node ? require('./engine.js') : root.Selogo, BOT = node ? require('./bot.js') : root.SelogoBot;
   const HILANG = 10 * 60e3, MENGALAH = 60e3; // terputus selama ini saat host menekan Mulai: dikeluarkan; atau selama ini saat ruang penuh: kursinya diberikan ke yang datang
+  const USIR = 60e3, DIUSIR = 'Host mengeluarkanmu dari ruang.'; // yang dikeluarkan host baru bisa masuk lagi setelah selama ini
   const HOSTDIAM = 30e3; // host diam selama ini di jeda antar sesi: siapa pun di ruang boleh melanjutkan
   const LEBIH = 700; // kelonggaran untuk langkah yang masih di perjalanan saat waktunya habis
   const IDLE = 3 * 3600e3, HURUF = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
@@ -44,6 +45,7 @@
   // Tiap perintah mengubah ruang, atau mengembalikan { sig } untuk kabar yang lewat saja (colekan).
   const ops = {
     join(b, r, p, on) {
+      if (!p && r.usir?.some(x => x.token === b.token && Date.now() - x.at < USIR)) throw new Oops(DIUSIR + ' Tunggu sebentar untuk masuk lagi.');
       if (p) { if (b.name && !r.game) p.name = clean(b.name); return; }
       if (r.players.length >= B.MAKS) { // teman selalu didahulukan: satu bot mengalah, asal tidak sedang bermain
         const bebas = r.players.filter(q => !playing(r, q) || r.game.phase === 'over'), bots = bebas.filter(q => q.bot), b1 = bots.find(q => q.look === b.look) || bots.pop() || bebas.find(q => orang(q) && !on(q) && Date.now() - q.lost > MENGALAH); if (!b1) throw new Oops('Ruang sudah penuh, maksimal ' + B.MAKS + ' pemain.'); r.players = r.players.filter(q => q !== b1);
@@ -65,11 +67,15 @@
       if (p !== host(r, on) || r.game) return;
       if (buang) r.players = r.players.filter(q => !(q.bot && q.id === buang)); else if (r.players.length < B.MAKS) addBot(r);
     },
+    kick({ id }, r, p, on) { // host mengeluarkan pemain dari ruang tunggu
+      const q = r.players.find(x => x.id === id); if (p !== host(r, on) || r.game || !q || q === p || q.bot) return;
+      r.players = r.players.filter(x => x !== q); r.usir = [...(r.usir || []).filter(x => x.token !== q.token), { token: q.token, at: Date.now() }].slice(-20); return { usir: DIUSIR };
+    },
     look({ look }, r, p) { if (playing(r, p)) return; geser(r, look); if (free(r, look, p)) p.look = look; },
     poke({ id }, r, p) { const q = r.players.find(x => x.id === id); if (q && q !== p && !often(p, 'poke', 4000)) return { sig: { by: p.id, poke: q.id } }; },
     // Reaksi antar pemain: ekspresi, kalimat siap pakai, barang yang dilempar ke seseorang, atau barang jahil (jahil:5 = lampu, untuk semua). Dibatasi jedanya supaya tidak jadi spam.
     sapa({ s }, r, p) {
-      const m = typeof s === 'string' && /^(?:muka:[0-3]|kata:[0-5]|jahil:5|(lempar:[0-2]|jahil:[0-46]):([\w-]{1,40}))$/.exec(s), ke = m && m[2], usil = m && s.startsWith('jahil'); if (!m || !playing(r, p) || (ke && (ke === p.id || !r.players.some(q => q.id === ke)))) return;
+      const m = typeof s === 'string' && /^(?:muka:[0-3]|kata:[0-5]|jahil:5|(lempar:[0-4]|jahil:[0-46]):([\w-]{1,40}))$/.exec(s), ke = m && m[2], usil = m && s.startsWith('jahil'); if (!m || !playing(r, p) || (ke && (ke === p.id || !r.players.some(q => q.id === ke)))) return;
       if (!often(p, 'sapa', 1500) && !(ke && !usil && often(p, 'lempar', 4500)) && !(usil && often(p, 'jahil', 12000))) return { sig: { by: p.id, sapa: s } };
     },
     // Terputus 20 detik: boleh dilewati siapa saja. Tersambung tapi diam: host setelah 1 menit, yang lain 2 menit; kalau berulang cukup 8 detik.
@@ -119,6 +125,8 @@
   // Melewati satu giliran: ambil kartu tertutup lalu buang kartu itu. Orang yang masih tersambung tidak ditandai pernah hilang, ia hanya kehabisan waktu.
   function chase(r, on) { const i = r.game.actor, q = turnOf(r), habis = !!(r.game.timer && q && on(q)), n = B.pass(r.game, habis); if (n) { if (habis) delete n.players[i].skip; langkah(r, n); } else r.moved = Date.now(); return !!n; }
 
-  const api = { IDLE, SEPI, Oops, code, okToken, create, view, ops, otomatis, jalan };
+  const hilang = (r, token) => (r.usir?.some(x => x.token === token) ? DIUSIR : 'Kamu sudah tidak ada di ruang ini.');
+
+  const api = { hilang, IDLE, SEPI, Oops, code, okToken, create, view, ops, otomatis, jalan };
   if (node) module.exports = api; else root.SelogoRuang = api;
 })(typeof self !== 'undefined' ? self : globalThis);

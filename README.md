@@ -12,9 +12,9 @@ Kumpulkan empat kartu selogo sampai nilainya pas 41. Buat ruang, kirim tautannya
 
 Gratis dan tidak perlu daftar. Alamatnya [selogo.mainkartu.workers.dev](https://selogo.mainkartu.workers.dev).
 
-<p><a href="https://selogo.mainkartu.workers.dev/demo.mp4?v=7"><img src="docs/demo.webp" width="100%" alt="Rekaman permainan: Andi mencoba beberapa latar, Budi masuk dari HP-nya, lalu Andi mengambil Q hati dari Citra dan menang pas 41. Terakhir, dadunya cocok dan Tukar Pilih memberinya kemenangan kedua"></a></p>
+<p><a href="https://selogo.mainkartu.workers.dev/demo.mp4?v=9"><img src="docs/demo.webp" width="100%" alt="Rekaman permainan: Andi memilih latar di lobi, mengeluarkan Joko yang terputus, melempar mangkok mie ke Citra, lalu menang pas 41. Raka menyiram Budi dengan segelas air. Terakhir, empat kartu skill Mode Dadu diundi dan angkanya berganti di sesi kedua"></a></p>
 
-Rekaman asli dari gamenya, hanya kocokannya dipilih yang cepat selesai. [Tonton lengkap dengan suaranya](https://selogo.mainkartu.workers.dev/demo.mp4?v=7), 58 detik.
+Rekaman asli dari gamenya, hanya kocokannya dipilih yang cepat selesai. [Tonton lengkap dengan suaranya](https://selogo.mainkartu.workers.dev/demo.mp4?v=9), satu setengah menit.
 
 ## Aturannya
 
@@ -47,7 +47,7 @@ Kalau tumpukan tertutup habis duluan, skor tertinggi yang menang. Sudah bosan 41
 
 <p><img src="docs/dadu.webp" width="100%" alt="Dua dadu di meja Pantai berjumlah 3, cocok dengan kartu aktif Tukar Pilih"></p>
 
-Host boleh menyalakan 2 atau 3 dadu. Tiap game, 4 dari 30 kartu skill diacak jadi kartu aktif dan diberi angka. Dadu dilempar di awal giliranmu. Kalau jumlahnya cocok, pilih **Pakai** atau **Abaikan**, lalu ambil dan buang kartu seperti biasa. Bawaannya mati, jadi SELOGO klasik tidak berubah. Keempat kartunya diundi di depan semua pemain saat game dimulai. Baru pertama kali? Ada latihan satu menit di Cara main.
+Host boleh menyalakan 2 atau 3 dadu. Tiap game, 4 dari 30 kartu skill diacak jadi kartu aktif. Angkanya juga diacak, dan berganti lagi tiap sesi. Dadu dilempar di awal giliranmu. Kalau jumlahnya cocok, pilih **Pakai** atau **Abaikan**, lalu ambil dan buang kartu seperti biasa. Bawaannya mati, jadi SELOGO klasik tidak berubah. Keempat kartunya diundi di depan semua pemain saat game dimulai. Baru pertama kali? Ada latihan satu menit di Cara main.
 
 <p><img src="docs/jurus.webp" width="100%" alt="Tiga puluh kartu skill: 15 kartu kuat berbingkai emas dan 15 kartu ringan berbingkai krem"></p>
 
@@ -55,13 +55,13 @@ Host boleh menyalakan 2 atau 3 dadu. Tiap game, 4 dari 30 kartu skill diacak jad
 
 <p><img src="docs/layar.webp" width="100%" alt="Tiga layar HP: ruang online dengan kode dan QR, permainan lawan tiga bot, dan mode satu layar yang meminta HP diserahkan ke pemain berikutnya"></p>
 
-**Online.** Sampai enam orang, masuk lewat tautan, kode, atau QR. Telat datang? Masuk saja, kamu menonton dulu lalu ikut main di ronde berikutnya selama kursinya masih ada. Sinyal putus sebentar tidak masalah, kursimu tetap disimpan. Host yang menentukan aturannya: target, jumlah sesi, skill mana yang jalan, dadu, dan timer giliran 10 sampai 30 detik. Kalau waktumu habis, satu kartu tertutup diambil dan langsung dibuang untukmu.
+**Online.** Sampai enam orang, masuk lewat tautan, kode, atau QR. Telat datang? Masuk saja, kamu menonton dulu lalu ikut main di ronde berikutnya selama kursinya masih ada. Sinyal putus sebentar tidak masalah, kursimu tetap disimpan. Host bisa mengeluarkan pemain dari ruang tunggu, dan menentukan aturannya: target, jumlah sesi, skill mana yang jalan, dadu, dan timer giliran 10 sampai 30 detik. Kalau waktumu habis, satu kartu tertutup diambil dan langsung dibuang untukmu.
 
 **Lawan bot.** Satu sampai lima bot. Ada Santai, Biasa, dan Jago. Yang Jago mengingat semua kartu buangan dan menang sekitar 7 dari 10 permainan melawan Biasa.
 
 **Satu layar.** Satu HP dioper keliling meja. Kursi yang kosong boleh diisi bot.
 
-**Biar tidak sepi.** Ketuk avatarmu: tokohmu bisa tertawa, kaget, marah, atau bertepuk tangan, dan ada kalimat siap pakai seperti "Cepetan dong". Ketuk lawan untuk melempar donat, sandal, atau bunga. Bot membalas juga.
+**Biar tidak sepi.** Ketuk avatarmu: tokohmu bisa tertawa, kaget, marah, atau bertepuk tangan, dan ada kalimat siap pakai seperti "Cepetan dong". Ketuk lawan untuk melempar donat, sandal, bunga, atau semangkok mie, atau menyiramnya dengan segelas air. Bot membalas juga.
 
 ## Duduk di mejanya
 

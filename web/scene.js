@@ -80,7 +80,7 @@
     const polos = rays.material.blending, pendar = () => { rays.material.color.set(rasa.sinar || '#ffffff'); rays.material.blending = rasa.sinar ? T.AdditiveBlending : polos; const p = rasa.penanda; for (const k in rings) rings[k].material.color.set(p || '#ffcd32'); glow.material.color.set(p || '#ffc541'); for (const m of [mark, ...pins]) m.material.map = p ? PANAH.kertas ||= panah('#151519', p) : PANAH.biasa; }; pendar(); // penanda giliran dan tumpukan ikut latar
     // latar polos di belakang avatar yang sedang dipilih, warnanya ikut avatarnya
     const latar = new T.Mesh(new T.CircleGeometry(1, 56), new T.MeshBasicMaterial({ fog: false, toneMapped: false })), warna = new T.Color('#c0c6ff'); latar.userData.k = 0; latar.visible = false; world.add(latar);
-    const barang = W.barang(mat); world.add(...barang); // cetakannya saja; yang terbang dibuat di bekas.js
+    const barang = W.barang(mat); world.add(...barang, barang.tumpah); // cetakannya saja; yang terbang dibuat di bekas.js
     const dadu = [0, 1, 2].map(() => { const m = W.dadu(mat); m.visible = false; pile.add(m); return m; }); let mataDadu = ''; const BESAR = 1.5;
     const trofi = W.piala(mat); trofi.userData.seat = null; world.add(trofi);
     const jar = W.bottle(mat); jar.visible = false; world.add(jar);

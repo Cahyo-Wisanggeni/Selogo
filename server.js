@@ -3,7 +3,7 @@
 globalThis.crypto ??= require('crypto').webcrypto; // Node 18
 const http = require('http'), os = require('os');
 const { FILES, file, version, page, worker } = require('./berkas.js');
-const { IDLE, SEPI, Oops, code: newCode, okToken, create, view, ops, otomatis, jalan } = require('./ruang.js');
+const { IDLE, SEPI, Oops, code: newCode, okToken, create, view, ops, otomatis, jalan, hilang } = require('./ruang.js');
 
 const PORT = process.env.PORT || 3000, MAX_ROOMS = 5000;
 const rooms = new Map(), wires = new WeakMap(), timers = new WeakMap(); // wires: pemain -> sambungannya
@@ -23,9 +23,9 @@ function run(op, b) {
     if (rooms.size >= MAX_ROOMS) throw new Oops('Server sedang penuh. Coba lagi nanti.');
     let c; do c = newCode(); while (rooms.has(c)); const r = create(c, b); rooms.set(c, r); tell(r); return r;
   }
-  const [r, p] = find(b.code, b.token); if (!p && op !== 'join') throw new Oops('Kamu sudah tidak ada di ruang ini.');
+  const [r, p] = find(b.code, b.token); if (!p && op !== 'join') throw new Oops(hilang(r, b.token));
   const was = r.players, out = ops[op](b, r, p, on);
-  for (const q of was) if (!r.players.includes(q)) for (const s of wires.get(q) || []) s.end();
+  for (const q of was) if (!r.players.includes(q)) { if (out?.usir) send(q, { usir: out.usir }); for (const s of wires.get(q) || []) s.end(); }
   if (!r.players.length) rooms.delete(r.code);
   if (out?.sig) for (const q of r.players) send(q, { sig: out.sig });
   if (!SEPI.includes(op)) tell(r);

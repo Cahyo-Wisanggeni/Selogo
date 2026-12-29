@@ -35,7 +35,7 @@
     ['lemparulang', 'Lempar Ulang', 0, '', 'Lempar dadu sekali lagi.'],
   ];
   const KARTU = Object.fromEntries(DAFTAR.map(([k, nama, kuat, langkah, teks], i) => [k, { no: i + 1, nama, kuat: !!kuat, langkah, teks }])), KUNCI = DAFTAR.map(x => x[0]);
-  const DADU = [0, 2, 3], ANGKA = { 2: { kuat: [3, 11], ringan: [4, 10] }, 3: { kuat: [6, 15], ringan: [8, 13] } };
+  const DADU = [0, 2, 3], ANGKA = { 2: { kuat: [3, 4, 10, 11], ringan: [4, 5, 6, 8, 9, 10] }, 3: { kuat: [5, 6, 7, 14, 15, 16], ringan: [7, 8, 9, 12, 13, 14] } }; // jumlah dadu yang boleh jadi angka kartu: kartu kuat memakai yang lebih jarang keluar
   const BERTIGA = ['balikarah', 'adutukar', 'intipsemua']; // tidak berguna saat berdua
   const FASE = ['dadu', 'dpilih', 'dlihat'];
 
@@ -45,8 +45,12 @@
 
   const kosong = () => ({ efek: [], tahu: [], arah: 1, sudah: false, ulang: false, lagi: false, terakhir: '', mata: null });
   function siapkan(s, n) { // empat kartu aktif untuk satu game: 2 kuat, 2 ringan
-    const pilih = kuat => K.shuffle(s, KUNCI.filter(k => KARTU[k].kuat === kuat && !(s.players.length < 3 && BERTIGA.includes(k)))).slice(0, 2), A = ANGKA[n];
-    s.dadu = { n, aktif: [...pilih(true).map((k, i) => ({ k, j: A.kuat[i] })), ...pilih(false).map((k, i) => ({ k, j: A.ringan[i] }))].sort((a, b) => a.j - b.j), ...kosong() };
+    const pilih = kuat => K.shuffle(s, KUNCI.filter(k => KARTU[k].kuat === kuat && !(s.players.length < 3 && BERTIGA.includes(k)))).slice(0, 2);
+    s.dadu = { n, aktif: [...pilih(true), ...pilih(false)].map(k => ({ k, j: 0 })), ...kosong() }; angkai(s);
+  }
+  function angkai(s) { // angka keempat kartu diacak lagi tiap sesi, tanpa ada yang kembar
+    const A = ANGKA[s.dadu.n], pakai = [], ambil = a => { const j = K.shuffle(s, a.filter(x => !pakai.includes(x)))[0]; pakai.push(j); return j; };
+    s.dadu.aktif = [...s.dadu.aktif].sort((a, b) => KARTU[b.k].kuat - KARTU[a.k].kuat).map(a => ({ k: a.k, j: ambil(KARTU[a.k].kuat ? A.kuat : A.ringan) })).sort((a, b) => a.j - b.j);
   }
   const bersihkan = s => Object.assign(s.dadu, kosong()); // sesi baru atau sesi selesai
 
@@ -221,6 +225,6 @@
   // Pilihan aman saat waktunya habis atau pemainnya hilang.
   const otomatis = s => { const x = s.ctx; if (s.phase === 'dlihat') return { t: 'lanjut' }; if (!x.wajib) return { t: 'abaikan' }; const P = pilihan(s, s.actor); return { t: 'kartu', c: P[P.length - 1] }; };
 
-  const api = { DADU, ANGKA, KARTU, KUNCI, BERTIGA, FASE, pasang, siapkan, bersihkan, mulai, maju, lempar, bisa, apply, pilihan, sasaran, berikut, bungkam, terkunci, tergembok, tertutup, rapi, kocok, tahanRemi, keluar, ulangPilih, view, valid, otomatis };
+  const api = { DADU, ANGKA, KARTU, KUNCI, BERTIGA, FASE, pasang, siapkan, angkai, bersihkan, mulai, maju, lempar, bisa, apply, pilihan, sasaran, berikut, bungkam, terkunci, tergembok, tertutup, rapi, kocok, tahanRemi, keluar, ulangPilih, view, valid, otomatis };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.SelogoDadu = api;
 })(typeof self !== 'undefined' ? self : globalThis);
