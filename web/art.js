@@ -175,6 +175,17 @@
       ${KEPING.map(koin).join('')}</svg>`;
   }
 
+  /* ---------- logo pembuatnya ---------- */
+  // babalab: [garis luar, x, lebar, mata]. Mata: [tengahnya, arah lirikan]; yang di kiri dan kanan mengintip ke tengah. Mata dan bijinya elemen sendiri supaya bisa digerakkan di pembuka.
+  const BABA = 'M0,-278.5A21.5,21.5 0 0 1 43,-278.5V-197.9A9,9 0 0 0 56,-189.8A100,100 0 0 1 194,-134.1A100,100 0 0 1 340.4,-185.2A3,3 0 0 0 345,-187.7V-195.5A2,2 0 0 1 347,-197.5H382A6,6 0 0 1 388,-191.5V-8.5A6,6 0 0 1 382,-2.5H347A2,2 0 0 1 345,-4.5V-12.3A3,3 0 0 0 340.4,-14.8A100,100 0 0 1 194,-65.9A100,100 0 0 1 0,-100Z', INTIP = [
+    [BABA, 0, 388, [[100, 1], [288, 1]]], [BABA, 414, 388, [[100, 0], [288, 0]]], ['M0,-278.5A21.5,21.5 0 0 1 43,-278.5V-8.5A6,6 0 0 1 37,-2.5H6A6,6 0 0 1 0,-8.5Z', 829, 43, []],
+    ['M0,-100A100,100 0 0 1 152.4,-185.2A3,3 0 0 0 157,-187.7V-195.5A2,2 0 0 1 159,-197.5H194A6,6 0 0 1 200,-191.5V-8.5A6,6 0 0 1 194,-2.5H159A2,2 0 0 1 157,-4.5V-12.3A3,3 0 0 0 152.4,-14.8A100,100 0 0 1 0,-100Z', 894, 200, [[100, -1]]],
+    ['M0,-278.5A21.5,21.5 0 0 1 43,-278.5V-197.9A9,9 0 0 0 56,-189.8A100,100 0 1 1 0,-100Z', 1120, 200, [[100, -1]]]];
+  const babalab = (nama = 'Babalab') => `<span class="babalab" role="img" aria-label="${nama}">${INTIP.map(([d, x, w, m]) => `<b style="left:${(x / 13.2).toFixed(3)}%;width:${(w / 13.2).toFixed(3)}%"><svg viewBox="0 -300 ${w} 300" aria-hidden="true"><path d="${d}"/></svg>${m.map(([c, l]) => `<i style="left:${((c - 57) / w * 100).toFixed(2)}%;width:${(114 / w * 100).toFixed(2)}%;--l:${l}"><u></u></i>`).join('')}</b>`).join('')}</span>`;
+  // Versi kecilnya: stiker yang tepinya mengikuti lekuk huruf, satu gambar utuh. Pada lebar 124 px skalanya tepat 1/12, jadi garis dasarnya jatuh di batas piksel. Matanya sedikit lebih besar supaya tetap terbaca.
+  const stikerBabalab = nama => { const huruf = s => INTIP.map(([d, x]) => `<path transform="translate(${x})" d="${d}"/>`).join('').replace(/^|$/g, (_, i) => (i ? '</g>' : `<g ${s}>`)), garis = (c, w) => huruf(`fill="${c}" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"`), mata = INTIP.flatMap(([, x, , m]) => m.map(([c, l]) => [x + c, l]));
+    return `<svg class="stiker" viewBox="-84 -384 1488 492" role="img" aria-label="${nama}"><g opacity=".34" transform="translate(0 22)">${garis('#2e1609', 158)}</g>${garis('#fff', 158)}${garis('#ffc21a', 100)}${huruf('fill="#1d1a26"')}${mata.map(([x, l]) => `<circle cx="${x}" cy="-100" r="60" fill="#fff"/><circle cx="${x + l * 16}" cy="-100" r="35" fill="#1d1a26"/>`).join('')}</svg>`; };
+
   /* ---------- avatar: nama dan warna latarnya (terang dan pekatnya seragam). Nomornya sama dengan CAST di tokoh.js dan wajah-N.webp ---------- */
   const FOLK = [['Nadin', '#d1d6fe'], ['Kirana', '#f4e7ab'], ['Bagas', '#e4cff8'], ['Luna', '#fad8ac'], ['Raka', '#bbe5c8'], ['Dito', '#b2e1fa'], ['Kiki', '#fccdb9'], ['Tama', '#f7cae2']];
 
@@ -187,5 +198,5 @@
     '<path fill="#d8183f" d="M0 0h64v64H0z"/><path fill="#a80e2b" d="M32 32L0 8V0h10zM32 32L26 0h14zM32 32L64 4v16zM32 32l32 8v16zM32 32l14 32H30zM32 32L0 60V44z"/><path fill="#151519" d="M34 8l5 13 14-5-5 14 12 6-13 5 4 14-13-7-8 11-4-13-14 3 7-12-12-8 14-3-2-14 11 8z"/><path fill="#f5f0f1" d="M32 5l5 13 14-5-5 14 12 6-13 5 4 14-13-7-8 11-4-13-14 3 7-12L5 26l14-3-2-14 11 8z"/><path fill="#151519" d="M32 18c-3 6-11 9-11 15a5.500 5.500 0 0 0 9 4c0 3-1 4-3 5h10c-2-1-3-2-3-5a5.500 5.500 0 0 0 9-4c0-6-8-9-11-15z"/>',
   ], latar = i => `<svg viewBox="0 0 64 64" aria-hidden="true">${bulatan[i]}</svg>`;
 
-  root.BK = Object.assign(root.BK || {}, { art: { TONE, SHAPE, GLYPH, cardSVG, cardURL, sideURL, KARTU, BARANG, barang, sisa, JAHIL, jahil, telapak, tema, muat, cssKartu, gambar, sisi, VER, logo, hurufLogo, FOLK, LATAR, latar, punggung, uri, seal: (k, z = 60) => `<svg viewBox="-26 -26 52 52" width="${z}" height="${z}" aria-hidden="true">${seal(k, 0, 0)}</svg>` } });
+  root.BK = Object.assign(root.BK || {}, { art: { TONE, SHAPE, GLYPH, cardSVG, cardURL, sideURL, KARTU, BARANG, barang, sisa, JAHIL, jahil, telapak, tema, muat, cssKartu, gambar, sisi, VER, logo, hurufLogo, babalab, stikerBabalab, FOLK, LATAR, latar, punggung, uri, seal: (k, z = 60) => `<svg viewBox="-26 -26 52 52" width="${z}" height="${z}" aria-hidden="true">${seal(k, 0, 0)}</svg>` } });
 })(self);

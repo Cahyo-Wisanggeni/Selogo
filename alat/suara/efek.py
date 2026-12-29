@@ -321,6 +321,11 @@ efek('pesta', -25, lambda: lapis(*[(geser(.05 + .04 * acak(i).random(), i, (2300
 efek('sorak', -17, lambda: ruangi(lapis((sorakan(3.4, 26, 1), 0, .8), (tepukan(3.6, 26, 1), .15, .55)), .3, 1.3, 3400))
 efek('angin', -26, lambda: lapis((desir(2.8, [(0, 260), (.4, 700), (.7, 520), (1, 300)], .42, .55, 1.5, 15), 0, 1, -.35), (desir(2.6, [(0, 320), (.5, 900), (1, 380)], .55, .5, 1.6, 16), .15, .8, .4), (desir(1.8, [(0, 1500), (.5, 2600), (1, 1700)], .5, .5, 1.6, 17), .5, .18)))
 
+# kartu babalab sebelum logo: ba, ba, lab (.34, .51, .68), mata terbuka (1.02), mengintip (1.2), melihat ke atas (1.78)
+_lirik = lambda l, a, b: N(np.sin(PI2 * np.cumsum(np.geomspace(a, b, int(l * SR)) * (1 + .012 * np.sin(np.arange(int(l * SR)) / SR * 150))) / SR) * np.sin(np.pi * np.linspace(0, 1, int(l * SR)) ** .7) ** 1.3)
+efek('babalab', -18, lambda: ruangi(lapis(*[l for t, m, g, p in ((.34, 67, .8, -.35), (.51, 67, .8, -.05), (.68, 72, 1, .2)) for l in ((mar(m, .75), t, .85 * g, p), (kal(m + 12, .65), t + .004, .4 * g, p), (taruh(int(t * 100), .6, .3), t, .45 * g, p))], (G('dung', .8, 1), .68, .5), (gen(84, .5), 1.02, .22, -.3), (gen(88, .5), 1.05, .22, .3),
+     (N(benturan(GIGI, .16, [(.001, 1), (.07, .8)], .0011, 4, .9, 4600)), 1.2, .3), (_lirik(.26, 520, 1180), 1.74, .16)), .18, .8))
+
 # intro logo
 efek('buka', -20, lambda: ruangi(lapis((desir(.95, [(0, 180), (1, 1500)], .7, .7, 1.8, 18), 0, .45), (N(hampar([48, 55, 60, 64, 67], 1.6, 1, 5, 1500, .7, 1.4)), 0, .8), (gong(65.4, 3, .5), .05, .3)), .24, 1.4))
 efek('huruf', -17, *[lambda x=x: ruangi(lapis((taruh(x, .74, .3), 0, .8), (G('dung', .8, x % 4), 0, .5), (mar([60, 64, 67, 69, 72, 76][x], .75), 0, .8), (kal([72, 76, 79, 81, 84, 88][x], .7), .008, .6), *([(gen([91, 96][x == 5], .5), .02, .22)] if x in (3, 5) else [])), .2, .9) for x in range(6)])

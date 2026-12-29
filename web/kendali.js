@@ -59,7 +59,7 @@
     addEventListener('pointermove', e => {
       const j = jari; if (!j || e.pointerId !== j.id) return; const dx = e.clientX - j.px, dy = e.clientY - j.py, X = e.clientX - j.x, Y = e.clientY - j.y, now = performance.now(); if (!j.on) { if (hypot(X, Y) < 9) return; j.on = true; if (j.kartu && abs(X) > -Y * 1.3) { genggam = null; D3.tarik(null); j.kartu = null; } }
       if (j.kartu) return seret(e.clientX, e.clientY);
-      const k = .0042 * (420 / Math.min(720, Math.max(360, root.innerHeight * .5))), dt = Math.max(4, now - j.t) / 1000; D3.toleh(dx * k, dy * k); j.v = [j.v[0] * .6 + dx * k / dt * .4, j.v[1] * .6 + dy * k / dt * .4]; j.px = e.clientX; j.py = e.clientY; j.t = now;
+      const k = .0042 * (420 / Math.min(720, Math.max(360, root.innerHeight * .5))) * (j.mouse ? 1 : -1) /* jari: pandangan mengikuti arah usapan, sama seperti gerak mouse. Tetikus yang menyeret tetap menarik dunianya */, dt = Math.max(4, now - j.t) / 1000; D3.toleh(dx * k, dy * k); j.v = [j.v[0] * .6 + dx * k / dt * .4, j.v[1] * .6 + dy * k / dt * .4]; j.px = e.clientX; j.py = e.clientY; j.t = now;
     }, { passive: true });
     const angkat = ok => e => {
       const j = jari; if (!j || e.pointerId !== j.id) return; jari = null; const kartu = lepasKartu(ok, e.clientX, e.clientY); if (!j.on) { genggam = null; if (j.mouse && ok && bisa && !bebas) { if (!j.b || j.b.disabled || j.b.classList.contains('hit')) o.telan(); minta(); } return; } // klik pertama mengunci kursor; kalau tepat di kartu atau tumpukan, sekaligus memilihnya

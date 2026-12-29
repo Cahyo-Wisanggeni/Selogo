@@ -179,7 +179,7 @@ Semua pilihan ini hanya berlaku di layarmu. Aturan permainan ditentukan host.
 
 ## Di balik mejanya
 
-Game ini tidak punya berkas model 3D, dan semua suaranya buatan sendiri. Delapan tokoh dan lima latarnya dibentuk dari rumus di browsermu (`web/tokoh.js`, `web/world.js`, dan `web/hiasan.js`). Enam lagu dan 67 efek suaranya ditulis dan dihitung dari kode juga (`alat/suara`), lalu disimpan di `web/suara`. Kartu tema Selogo juga digambar dari kode.
+Game ini tidak punya berkas model 3D, dan semua suaranya buatan sendiri. Delapan tokoh dan lima latarnya dibentuk dari rumus di browsermu (`web/tokoh.js`, `web/world.js`, dan `web/hiasan.js`). Enam lagu dan 69 efek suaranya ditulis dan dihitung dari kode juga (`alat/suara`), lalu disimpan di `web/suara`. Kartu tema Selogo juga digambar dari kode.
 
 Tidak ada framework dan tidak ada paket npm. Satu-satunya pustaka adalah three.js, dan itu sudah ikut di repo.
 
