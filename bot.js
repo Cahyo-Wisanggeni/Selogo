@@ -134,14 +134,19 @@
       if (v.dadu && !santai) { // baru saja mengintip tumpukan: kartu teratasnya diketahui
         const L = v.log, i = L.findLastIndex(e => e.k === 'dadu'), l = L.slice(i + 1).find(e => e.k === 'kabar' && e.lihat.tumpukan)?.lihat.tumpukan; if (l && !L.slice(i + 1).some(e => e.k === 'pindah') && B.takeable(atas) && !kena('wajibtertutup', aku)) return { t: harga([...H, atas], mode) > harga([...H, l[0]], mode) ? 'open' : 'stock' };
       }
-      if (!B.takeable(atas) || kena('wajibtertutup', aku)) return { t: 'stock' };
+      if (!B.ambilan(atas) || kena('wajibtertutup', aku)) return { t: 'stock' };
       const ambil = harga([...H, atas], mode), punya = harga(H, mode); if (ambil >= 90) return { t: 'open' };
-      if (santai) return { t: ambil > punya + 5 && acak() < .75 ? 'open' : 'stock' };
+      // 2 atau 3 yang ditinggal pemain sebelumnya: diambil, lalu dibuang lagi untuk skillnya.
+      const r = B.rank(atas), jalan = (r === '2' || r === '3') && B.aktif(v, r, aku), isi = jalan && jago && r === '2' ? tahu.buangan.filter(B.takeable) : [];
+      const skill = jalan && (r === '3' ? v.players.some((_, i) => i !== aku && !kena('kebal', i)) /* paling jelek pun tetap dapat kartu tertutup */ : jago ? isi.length > 0 && Math.max(...isi.map(c => lima([...H, c]))) > ganti() + 1 : v.open.length > 3 /* isinya tidak diingat, tetapi memilih dari beberapa kartu lebih baik daripada satu kartu acak */);
+      if (santai) return { t: (ambil > punya + 5 && acak() < .75) || (skill && acak() < .5) ? 'open' : 'stock' };
+      if (skill) return { t: 'open' };
       return { t: (jago ? lima([...H, atas]) > ganti() + 1 : ambil > ganti()) ? 'open' : 'stock' };
     }
 
     if (phase === 'discard') {
       const menang = lepas.find(c => harga(tanpa(H, c), mode) >= 90); if (menang) return { t: 'discard', c: menang };
+      if (santai) { const e = v.log.findLast(e => e.p === aku && (e.k === 'draw' || e.k === 'take')), r = e?.k === 'take' && B.rank(e.c); if ((r === '2' || r === '3') && lepas.includes(e.c) && B.aktif(v, r, aku)) return { t: 'discard', c: e.c }; } // baru memungut 2 atau 3: langsung dibuang untuk skillnya
       if (santai) { const urut = [...lepas].sort((a, b) => harga(tanpa(H, b), mode) - harga(tanpa(H, a), mode)); return { t: 'discard', c: urut[acak() < .4 && urut.length > 1 ? 1 : 0] }; }
       const isi = (jago ? tahu.buangan : []).filter(B.takeable), berikut = D.berikut(v, aku);
       return { t: 'discard', c: pilih(lepas, c => {
@@ -156,7 +161,11 @@
 
     if (phase === 'two') {
       const boleh = v.open.filter(B.takeable), [c, t] = pilih(boleh, x => (santai ? harga([...H, x], mode) + acak() * 12 : lima([...H, x])));
-      return c && t > (santai ? harga(H, mode) : timbang(H)) ? { t: 'take', c } : { t: 'skip' };
+      if (c && t > (santai ? harga(H, mode) : timbang(H))) return { t: 'take', c };
+      // Tidak ada yang cocok. Dilewati berarti kartu 2 ini boleh diambil pemain berikutnya. Bot jago menimpanya dengan kartu yang paling tidak berguna baginya;
+      // bot lain juga begitu kalau kartu 2-nya hasil memungut, supaya kartu yang sama tidak dioper terus tanpa ada tumpukan yang berkurang.
+      const pungutan = v.log.findLast(e => e.p === aku && (e.k === 'draw' || e.k === 'take'))?.k === 'take', q = tahu.pegang[D.berikut(v, aku)] || [];
+      return c && (jago || pungutan) ? { t: 'take', c: pilih(boleh, x => -B.value(x) * (q.some(y => B.suit(y) === B.suit(x)) ? 4 : 1))[0] } : { t: 'skip' };
     }
 
     if (phase === 'ace') { const as = lepas.filter(B.isAce); return { t: 'drop', c: santai ? as[Math.floor(acak() * as.length)] : pilih(as, c => (jago ? timbang(tanpa(H, c)) : harapan(tanpa(H, c), sisa, mode)))[0] }; }

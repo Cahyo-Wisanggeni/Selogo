@@ -10,8 +10,10 @@
   const isCard = c => typeof c === 'string' && /^(10|[2-9JQKA])[SHCD]$/.test(c);
   const value = c => { const r = rank(c); return r === 'A' ? 11 : 'JQK'.includes(r) ? 10 : +r; };
   const isAce = c => rank(c) === 'A';
-  // Kartu 2, 3, 4 tidak pernah boleh diambil dari tumpukan terbuka.
+  // Kartu yang boleh dikorek dari dalam tumpukan terbuka dengan skill. 2, 3, dan 4 tidak termasuk.
   const takeable = c => !!c && !['2', '3', '4'].includes(rank(c));
+  // Kartu teratas tumpukan terbuka yang boleh diambil di awal giliran. 2 dan 3 yang ditinggal tanpa ditimpa menjadi hak pemain berikutnya; hanya 4 yang tidak bisa.
+  const ambilan = c => !!c && rank(c) !== '4';
   // Yang boleh diatur host: skill mana yang jalan (2, 3, dan dua As), dan batas waktu giliran dalam detik (0 = tanpa batas).
   const SKILL = '23A', TIMER = [0, 10, 15, 20, 30];
   const susun = x => (typeof x === 'string' ? [...SKILL].filter(k => x.includes(k)).join('') : SKILL), aktif = (s, k, p) => susun(s.skill).includes(k) && !(p >= 0 && D.bungkam(s, p));
@@ -151,7 +153,7 @@
         return settle(s);
       case 'draw:open': {
         const top = s.open[s.open.length - 1];
-        if (!takeable(top) || D.tertutup(s, me)) return null;
+        if (!ambilan(top) || D.tertutup(s, me)) return null;
         s.open.pop(); hand.push(top); s.fresh[me].push(top); s.drawn = true;
         note(s, { k: 'take', p: me, c: top });
         return settle(s);
@@ -317,6 +319,6 @@
   }
 
   D.pasang({ random, shuffle, score, merit, takeable, suit, value, note, settle, pull });
-  const api = { DADU: D, SUITS, RANKS, LOOKS, MAKS, SKILL, TIMER, susun, aktif, rank, suit, value, isCard, isAce, takeable, score, merit, create, apply, view, valid, seats, board, best, gain, pass, quit };
+  const api = { DADU: D, SUITS, RANKS, LOOKS, MAKS, SKILL, TIMER, susun, aktif, rank, suit, value, isCard, isAce, takeable, ambilan, score, merit, create, apply, view, valid, seats, board, best, gain, pass, quit };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Selogo = api;
 })(typeof self !== 'undefined' ? self : globalThis);

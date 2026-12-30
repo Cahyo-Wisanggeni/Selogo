@@ -7,7 +7,7 @@
   /* o: { D3, aktif(), jeda(), peka(), ambil(kode), buang(kode), lempar(k), jahil(), raut(k), kata(), menu(), klik(tombol), telan(), berubah(terkunci) } */
   function kendali(o) {
     const doc = document, el = doc.documentElement, bisa = !!el.requestPointerLock && matchMedia('(hover:hover) and (pointer:fine)').matches; let gagal = 0; // gagal: berapa kali browser menolak mengunci kursor
-    let kunci = false, mauKunci = false, sendiri = false, bebas = false, alt = false, tolak = 0, bidik = null, genggam = null, jari = null, tekan = null, tahan = new Set(), hitung = 0, terakhir = [root.innerWidth / 2, root.innerHeight / 2];
+    let kunci = false, mauKunci = false, sendiri = false, bebas = false, alt = false, tolak = 0, bidik = null, genggam = null, jari = null, tekan = null, tekanAt = [0, 0], tahan = new Set(), hitung = 0, terakhir = [root.innerWidth / 2, root.innerHeight / 2];
     const { D3 } = o, laju = () => .00052 + o.peka() / 100 * .0034, tengah = () => [root.innerWidth / 2, root.innerHeight / 2];
     const boleh = () => o.aktif() && !o.jeda() && !doc.hidden;
 
@@ -45,9 +45,9 @@
     });
     addEventListener('mousedown', e => {
       if (!o.aktif()) return; if (e.button === 2) return D3.zoom(true);
-      if (!kunci || e.button) return; e.preventDefault(); const b = tekan = padaTitik(...tengah()); if (b && !b.disabled) pegang(b, ...tengah(), 'm');
+      if (!kunci || e.button) return; e.preventDefault(); const b = tekan = padaTitik(...tengah()); tekanAt = [D3.mata.tYaw, D3.mata.tPitch]; if (b && !b.disabled) pegang(b, ...tengah(), 'm');
     });
-    addEventListener('mouseup', e => { if (e.button === 2) return D3.zoom(false); if (!kunci || e.button) return; const b = tekan; tekan = null; if (lepasKartu(true)) return; const c = padaTitik(...tengah()); if (c && c === b || (b && !b.isConnected && c && c.dataset.do === b.dataset.do && c.dataset.v === b.dataset.v)) o.klik(c); });
+    addEventListener('mouseup', e => { if (e.button === 2) return D3.zoom(false); if (!kunci || e.button) return; const b = tekan; tekan = null; if (lepasKartu(true)) return; const c = padaTitik(...tengah()); if (c && c === b || (b && !b.isConnected && c && c.dataset.do === b.dataset.do && c.dataset.v === b.dataset.v)) o.klik(c); else if (b?.isConnected && !b.disabled && b.dataset.do && hypot(D3.mata.tYaw - tekanAt[0], D3.mata.tPitch - tekanAt[1]) < 3.5 * RAD) o.klik(b); }); // tangan yang bergeser sedikit selagi menekan tidak membatalkan pilihannya
     addEventListener('contextmenu', e => { if (o.aktif() && !o.jeda()) e.preventDefault(); });
 
     /* ---------- jari, dan tetikus saat kursornya bebas: usap untuk menoleh ---------- */
@@ -57,7 +57,7 @@
       if (b && !b.disabled && pegang(b, e.clientX, e.clientY, e.pointerId)) jari.kartu = b;
     });
     addEventListener('pointermove', e => {
-      const j = jari; if (!j || e.pointerId !== j.id) return; const dx = e.clientX - j.px, dy = e.clientY - j.py, X = e.clientX - j.x, Y = e.clientY - j.y, now = performance.now(); if (!j.on) { if (hypot(X, Y) < 9) return; j.on = true; if (j.kartu && abs(X) > -Y * 1.3) { genggam = null; D3.tarik(null); j.kartu = null; } }
+      const j = jari; if (!j || e.pointerId !== j.id) return; const dx = e.clientX - j.px, dy = e.clientY - j.py, X = e.clientX - j.x, Y = e.clientY - j.y, now = performance.now(); if (!j.on) { if (hypot(X, Y) < (j.b?.dataset.do && !j.b.disabled && !j.kartu ? 20 : 9)) return; /* menekan tombol atau tumpukan: geseran kecil masih ketukan */ j.on = true; if (j.kartu && abs(X) > -Y * 1.3) { genggam = null; D3.tarik(null); j.kartu = null; } }
       if (j.kartu) return seret(e.clientX, e.clientY);
       const k = .0042 * (420 / Math.min(720, Math.max(360, root.innerHeight * .5))) * (j.mouse ? 1 : -1) /* jari: pandangan mengikuti arah usapan, sama seperti gerak mouse. Tetikus yang menyeret tetap menarik dunianya */, dt = Math.max(4, now - j.t) / 1000; D3.toleh(dx * k, dy * k); j.v = [j.v[0] * .6 + dx * k / dt * .4, j.v[1] * .6 + dy * k / dt * .4]; j.px = e.clientX; j.py = e.clientY; j.t = now;
     }, { passive: true });

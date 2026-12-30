@@ -20,7 +20,7 @@ function asal(g, me) { // langkah sah yang acak
   const x = g.ctx, H = g.hands[me]; switch (g.phase) {
     case 'dadu': return { t: acak(5) ? 'pakai' : 'abaikan' }; case 'dlihat': return { t: 'lanjut' };
     case 'dpilih': if (!x.wajib && !acak(15)) return { t: 'abaikan' }; return x.butuh === 'L' ? { t: 'lawan', to: pilih(D.sasaran(g, me).filter(q => !x.lawan.includes(q))) } : x.butuh === 'B' ? { t: 'buta', i: pilih(g.hands[x.lawan[0]].map((_, i) => i).filter(i => !D.terkunci(g, x.lawan[0], g.hands[x.lawan[0]][i]))) } : x.butuh === 'T' ? { t: 'terbuka', c: pilih(g.open.slice(-5).filter(B.takeable)) } : { t: 'kartu', c: pilih(D.pilihan(g, me)) };
-    case 'draw': return { t: B.takeable(g.open.at(-1)) && !D.tertutup(g, me) && !acak(3) ? 'open' : 'stock' }; case 'discard': return { t: 'discard', c: pilih(H.filter(c => !D.tergembok(g, me, c))) }; case 'two': return { t: 'take', c: pilih(g.open.filter(B.takeable)) };
+    case 'draw': return { t: B.ambilan(g.open.at(-1)) && !D.tertutup(g, me) && !acak(3) ? 'open' : 'stock' }; case 'discard': return { t: 'discard', c: pilih(H.filter(c => !D.tergembok(g, me, c))) }; case 'two': return { t: 'take', c: pilih(g.open.filter(B.takeable)) };
     case 'ace': return { t: 'drop', c: pilih(H.filter(c => B.isAce(c) && !D.tergembok(g, me, c))) }; case 'target': return { t: 'target', to: pilih(D.sasaran(g, me)) }; case 'pick': return { t: 'pick', i: pilih(g.hands[x.to].map((_, i) => i).filter(i => !D.terkunci(g, x.to, g.hands[x.to][i]))) }; case 'peek': return { t: pilih(['accept', 'ignore']) };
   }
 }

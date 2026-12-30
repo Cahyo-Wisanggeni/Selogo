@@ -244,6 +244,7 @@
 
     const raya = BK.pesta?.({ world, cam, mat, noda, stir, kartu: c => cardMesh(c), hemat: () => !efek.mutu, layar: (u, v, d) => dariLayar(u * cw, v * ch, d), suara: (n, x, p, kuat) => opt.suara?.(n, x, p ? clamp(spot(p).x / cw * 2 - 1, -1, 1) * .7 : 0, kuat) }); // meriam konfeti, kembang api, dan piala di layar pemenang
 
+    const ukur = (f, ms, g, e) => { const no = f.ukurKe = (f.ukurKe || 0) + 1; if (!ms) { f.size = g(1); return; } tween(ms, k => { if (f.ukurKe === no) f.size = g(k); }, e); }; // hanya perintah terakhir yang berlaku: kalau layar berpindah cepat, tokoh yang sudah pergi tidak muncul lagi di kursi orang lain
     const api = {
       canvas, cam, folks, R, S,
       // siapa duduk di mana: [{ seat, look }], look = nomor avatar
@@ -251,7 +252,7 @@
         const p6 = list.some(p => p.seat >= 10); if (list.length && p6 !== panjang) { panjang = p6; alas(); seen = 0; if (dead3) R.shadowMap.needsUpdate = true; }
         duduk = list; tunggu(list.map(p => p.look), () => { if (duduk !== list) return; api.people(list, pop); if (meja) api.sync(meja); });
         const siapa = list.filter(p => W.siap(p.look)); for (const p of siapa) folk(p.look);
-        for (const f of folks) { const p = siapa.find(q => q.look === f.i), was = f.on; f.on = !!p; if (p && f.seat !== p.seat) { sit(f, p.seat); if (was && panjang && pop && !quiet) tween(420, k => { f.size = Math.max(.001, k); }, EASE.back); } if (f.on === was) continue; const s0 = f.size, s1 = f.on ? 1 : 0; if (f.on) { f.root.visible = true; mood(f, 'win', 1100); } if (pop && !quiet) tween(f.on ? 520 : 200, k => { f.size = lerp(s0, s1, k); }, f.on ? EASE.back : EASE.out); else f.size = s1; }
+        for (const f of folks) { const p = siapa.find(q => q.look === f.i), was = f.on; f.on = !!p; if (p && f.seat !== p.seat) { sit(f, p.seat); if (was && panjang && pop && !quiet) ukur(f, 420, k => Math.max(.001, k), EASE.back); } if (f.on === was) continue; const s0 = f.size, s1 = f.on ? 1 : 0; if (f.on) { f.root.visible = true; mood(f, 'win', 1100); } if (pop && !quiet) ukur(f, f.on ? 520 : 200, k => lerp(s0, s1, k), f.on ? EASE.back : EASE.out); else ukur(f, 0, () => s1); }
         akui(); stir(900);
       },
       // samakan meja dengan keadaan permainan, tanpa animasi

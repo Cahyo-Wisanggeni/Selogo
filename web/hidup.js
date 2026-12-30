@@ -29,7 +29,7 @@
     const sibuk = i => { const s = o.G(), n = s.players.length; return s.actor === i || (n > 2 && (s.actor + 1) % n === i); }; // sebentar lagi memegang kartu: tangannya jangan dipakai melempar
     function bilang(i, jenis, ke, paksa) {
       if (!bot(i) || (!paksa && kini() - akhir < JEDA[kadar()])) return false; const a = sifat(i)[jenis] || UMUM[jenis], sisa = a.filter(x => x !== lalu[jenis + i]), x = pilih(sisa.length ? sisa : a);
-      lalu[jenis + i] = x; akhir = kini(); jadwal(); o.kata(i, x.replace('{n}', nama(ke ?? o.aku()))); return true;
+      lalu[jenis + i] = x; akhir = kini(); jadwal(); o.kata(i, BK.bahasa.tr(x).replace('{n}', nama(ke ?? o.aku()))); return true;
     }
     const wajah = (i, n) => { if (!bot(i) || kini() - akhir < 900) return; akhir = Math.max(akhir, kini() - JEDA[kadar()] + 1400); o.muka(i, n); };
     const lemparan = () => pilih([0, 0, 0, 1, 1, 1, 3, 4]); // donat dan sandal paling sering, mie dan air sesekali

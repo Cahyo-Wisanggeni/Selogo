@@ -25,8 +25,8 @@ function play(i, watch) {
     }
     const p = s.actor, h = s.hands[p]; let a;
     switch (s.phase) {
-      case 'end': { const w = s.results.at(-1).win; const n0 = s.players.length, baru = watch && !r(4) ? Array.from({ length: 1 + r(3) }, (_, k) => ({ id: `t${i}-${s.session}-${k}`, name: 'T' + k, look: 0 })) : []; s = B.apply(s, { t: 'next', baru }); if (baru.length) { joins++; A.ok(B.valid(s)); A.equal(s.players.length, Math.min(6, n0 + baru.length)); A.deepEqual(s.players.map(q => q.seat), B.seats(s.players.length)); for (const x of s.results) { A.equal(x.totals.length, s.players.length); for (let k = n0; k < s.players.length; k++) { A.equal(x.totals[k], null); A.equal(x.ranks[k], 1 + x.totals.filter(t => t !== null).length); } } A.equal(B.board(s).length, s.players.length); } if (s.phase === 'draw') A.equal(s.turn, w); continue; }
-      case 'draw': a = { t: B.takeable(s.open.at(-1)) && r(5) < 2 ? 'open' : 'stock' }; break;
+      case 'end': { const w = s.results.at(-1).win; const n0 = s.players.length, baru = watch && !r(4) ? Array.from({ length: 1 + r(3) }, (_, k) => ({ id: `t${i}-${s.session}-${k}`, name: 'T' + k, look: 0 })) : []; s = B.apply(s, { t: 'next', baru }); if (baru.length) { joins++; A.ok(B.valid(s)); A.equal(s.players.length, Math.min(6, n0 + baru.length)); A.deepEqual(s.players.map(q => q.seat), B.seats(s.players.length)); for (const x of s.results) A.equal(x.totals.length, s.players.length); for (const x of s.results.slice(0, s.session - 1)) { /* hanya sesi yang sudah lewat: sesi baru bisa langsung selesai saat kartu dibagikan */ for (let k = n0; k < s.players.length; k++) { A.equal(x.totals[k], null); A.equal(x.ranks[k], 1 + x.totals.filter(t => t !== null).length); } } A.equal(B.board(s).length, s.players.length); } if (s.phase === 'draw') A.equal(s.turn, w); continue; }
+      case 'draw': a = { t: B.ambilan(s.open.at(-1)) && r(5) < 2 ? 'open' : 'stock' }; break;
       case 'discard': a = { t: 'discard', c: pick(h) }; break;
       case 'two': a = r(5) ? { t: 'take', c: pick(s.open.filter(B.takeable)) } : { t: 'skip' }; break;
       case 'ace': a = { t: 'drop', c: pick(h.filter(B.isAce)) }; break;

@@ -40,7 +40,7 @@ Lalu ada tiga kartu yang bikin ribut.
 <table>
   <tr>
     <td width="118"><img src="docs/skill-2.webp" width="100" alt="Kartu 2 keriting di depan kartu buangan"></td>
-    <td><b>Buang 2: korek buangan.</b><br>Buka tumpukan terbuka dan ambil satu kartu yang kamu mau. Sayang kan, As yang tadi dibuang Citra. Hanya 2, 3, dan 4 yang tidak boleh diambil.</td>
+    <td><b>Buang 2: korek buangan.</b><br>Buka tumpukan terbuka dan ambil satu kartu yang kamu mau. Sayang kan, As yang tadi dibuang Citra. Hanya 2, 3, dan 4 yang tidak boleh dikorek.</td>
   </tr>
   <tr>
     <td><img src="docs/skill-3.webp" width="100" alt="Kartu 3 hati di depan kartu tertutup"></td>
@@ -51,6 +51,8 @@ Lalu ada tiga kartu yang bikin ribut.
     <td><b>Dapat dua As: wajib buang satu.</b><br>Gantinya lumayan. Kamu melihat semua kartu satu lawan dan boleh mengambil salah satunya, bahkan saat bukan giliranmu.</td>
   </tr>
 </table>
+
+Kartu 2 atau 3 yang tertinggal paling atas tanpa ditimpa boleh diambil pemain berikutnya. Orang itu bisa membuangnya lagi dan memakai skillnya. Kartu 4 di tumpukan terbuka tidak bisa diambil siapa pun.
 
 Kalau tumpukan tertutup habis duluan, skor tertinggi yang menang. Sudah bosan 41? Ganti ke **Maks 31**: kejar pas 31, dan yang kelewatan langsung melorot ke bawah.
 
@@ -84,7 +86,7 @@ Kamu melihat dari mata tokohmu sendiri. Kartunya di tanganmu, lawan duduk di dep
 | Klik kiri | Mengambil, memilih, dan membuang. Tahan untuk menarik kartu. Kartu yang terpilih punya tombol **Buang** di atasnya |
 | Klik kanan | Memperbesar pandangan |
 | `T`, `B` | Mengambil dari tumpukan atau dari buangan |
-| `1` sampai `5`, lalu `Enter` | Memilih kartu, lalu membuangnya. Angkanya tertulis di tiap kartu, dan 5 adalah kartu yang baru diambil |
+| `1` sampai `5`, lalu `Enter` | Memilih kartu, lalu membuang atau mengambilnya. Berlaku untuk kartu di tangan, kartu pemain lain, dan pilihan kartu di skill. Angkanya tertulis di tiap kartu |
 | `Spasi` | Menurunkan kartu |
 | `Z` `X` `C` `A` `S` | Melempar donat, sandal, bunga, mangkok mie, atau menyiram air ke arah bidikan |
 | `F` | Mengambil lalu memakai barang jahil |
@@ -155,6 +157,7 @@ Di satu ruang tidak ada wajah yang kembar. Rambutnya berhelai, bajunya rajutan, 
 
 | Setelan | Pilihannya |
 | --- | --- |
+| Bahasa | Indonesia, English, Español, Português, 日本語, 한국어, atau 简体中文. Tombol bola dunia di halaman depan membuka pilihan yang sama |
 | Efek suara, Musik | Volume masing-masing, atau bisukan dari tombol di atas meja |
 | Kartu, Latar | Tema kartu Selogo atau Klasik, dan lima latar |
 | Arah layar | Landscape, Portrait, atau Otomatis. Hanya di HP |

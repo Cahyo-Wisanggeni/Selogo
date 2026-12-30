@@ -10,7 +10,7 @@ for (const mode of [41, 31]) for (const n of [2, 3, 4]) {
     while (s.phase !== 'over') {
       const p = s.actor, h = s.hands[p], top = s.open.at(-1); let a;
       const gain = c => bestDrop([...h, c], mode)[1];
-      if (s.phase === 'draw') { turns++; a = { t: B.takeable(top) && gain(top) > merit(h, mode) + 3 ? 'open' : 'stock' }; }
+      if (s.phase === 'draw') { turns++; a = { t: B.ambilan(top) && gain(top) > merit(h, mode) + 3 ? 'open' : 'stock' }; }
       else if (s.phase === 'discard') a = { t: 'discard', c: bestDrop(h, mode)[0] };
       else if (s.phase === 'two') a = { t: 'take', c: s.open.filter(B.takeable).sort((x, y) => gain(y) - gain(x))[0] };
       else if (s.phase === 'ace') a = { t: 'drop', c: h.filter(B.isAce).sort((x, y) => merit(h.filter(c => c !== y), mode) - merit(h.filter(c => c !== x), mode))[0] };

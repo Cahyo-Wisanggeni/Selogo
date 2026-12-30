@@ -13,11 +13,12 @@ const mk = (hands, o = {}) => { // state buatan
 };
 const go = (s, ...as) => as.reduce((x, a) => { const y = B.apply(x, a); A.ok(y, 'ilegal ' + JSON.stringify(a) + ' di ' + x.phase); return y; }, s);
 const X = ['5S','6H','7D','8C'], Y = ['5H','6D','7C','8S'], Z = ['5D','6C','7S','8H'];
-// giliran biasa, dan 2/3/4 tidak bisa diambil dari terbuka
+// giliran biasa. Yang tergeletak paling atas milik pemain berikutnya, termasuk 2 dan 3 yang tidak ditimpa; hanya 4 yang tidak bisa diambil
 let s = go(mk([X, Y, Z], { top: ['9S'] }), { t: 'stock', p: 0 }); A.equal(s.phase, 'discard');
 s = go(s, { t: 'discard', p: 0, c: '9S' }); A.equal(s.actor, 1); A.deepEqual(s.open, ['9S']);
 A.equal(go(s, { t: 'open', p: 1 }).hands[1].length, 5);
-for (const c of ['2S','3S','4S']) A.equal(B.apply(mk([X, Y], { open: [c] }), { t: 'open', p: 0 }), null);
+A.equal(B.apply(mk([X, Y], { open: ['4S'] }), { t: 'open', p: 0 }), null);
+for (const c of ['2S','3S']) { s = go(mk([X, Y], { open: ['KD', c] }), { t: 'open', p: 0 }); A.equal(s.phase, 'discard'); A.ok(s.hands[0].includes(c)); A.deepEqual(s.open, ['KD']); }
 A.equal(B.apply(mk([X, Y]), { t: 'open', p: 0 }), null); // pemain pertama: terbuka kosong
 A.equal(B.apply(mk([X, Y]), { t: 'stock', p: 1 }), null); // bukan giliran
 // skill 2
@@ -25,6 +26,14 @@ s = go(mk([X, Y], { open: ['KS','4H','QD'], top: ['2C'] }), { t: 'stock', p: 0 }
 A.equal(B.apply(s, { t: 'take', p: 0, c: '4H' }), null); A.equal(B.apply(s, { t: 'take', p: 0, c: '2C' }), null);
 s = go(s, { t: 'take', p: 0, c: 'KS' }); A.equal(s.phase, 'discard'); A.equal(s.hands[0].length, 5);
 s = go(s, { t: 'discard', p: 0, c: '6H' }); A.equal(s.actor, 1);
+// 2 yang skillnya dilewati tetap di atas: pemain berikutnya boleh mengambil, membuangnya, lalu memakai skillnya
+s = go(mk([X, Y], { open: ['KS','4H','QD'], top: ['2C'] }), { t: 'stock', p: 0 }, { t: 'discard', p: 0, c: '2C' }, { t: 'skip', p: 0 }); A.equal(s.actor, 1); A.equal(s.open.at(-1), '2C');
+s = go(s, { t: 'open', p: 1 }); A.ok(s.hands[1].includes('2C')); s = go(s, { t: 'discard', p: 1, c: '2C' }); A.equal(s.phase, 'two'); A.equal(s.actor, 1); s = go(s, { t: 'take', p: 1, c: 'KS' }, { t: 'discard', p: 1, c: '6D' }); A.equal(s.actor, 0); A.equal(s.open.at(-1), '6D');
+A.equal(B.apply(go(mk([X, Y], { open: ['KS', '3H', 'QD'], top: ['2C'] }), { t: 'stock', p: 0 }, { t: 'discard', p: 0, c: '2C' }), { t: 'take', p: 0, c: '3H' }), null); // yang sudah tertimpa tetap tidak bisa dikorek dengan kartu 2
+// 3 yang skillnya dilewati: sama
+s = go(mk([X, Y, Z], { top: ['3C', 'KH'] }), { t: 'stock', p: 0 }, { t: 'discard', p: 0, c: '3C' }, { t: 'skip', p: 0 }, { t: 'open', p: 1 }, { t: 'discard', p: 1, c: '3C' }); A.equal(s.phase, 'target'); A.equal(s.actor, 1);
+// 3 yang skillnya dipakai tertimpa kartu buangan berikutnya, jadi yang bisa diambil hanya penimpanya
+for (const t of ['accept', 'ignore']) { s = go(mk([X, Y, Z], { top: ['3C', 'KH', 'KD'] }), { t: 'stock', p: 0 }, { t: 'discard', p: 0, c: '3C' }, { t: 'target', p: 0, to: 2 }, { t: 'pick', p: 0, i: 1 }, { t, p: 0 }, { t: 'discard', p: 0, c: '6H' }, { t: 'open', p: 1 }); A.ok(s.hands[1].includes('6H')); A.deepEqual(s.open, ['3C']); }
 // skill 3 accept & ignore
 s = go(mk([X, Y, Z], { top: ['3C', 'KH', 'KD'] }), { t: 'stock', p: 0 }, { t: 'discard', p: 0, c: '3C' }, { t: 'target', p: 0, to: 2 }, { t: 'pick', p: 0, i: 1 });
 A.equal(s.phase, 'peek'); const got = s.ctx.c;
@@ -77,7 +86,7 @@ const tanpa = (s, skill) => Object.assign(s, { skill });
 s = go(tanpa(mk([X, Y], { open: ['KS'], top: ['2C'] }), '3A'), { t: 'stock', p: 0 }, { t: 'discard', p: 0, c: '2C' }); A.equal(s.actor, 1); A.equal(s.phase, 'draw');
 s = go(tanpa(mk([X, Y], { top: ['3C'] }), '2A'), { t: 'stock', p: 0 }, { t: 'discard', p: 0, c: '3C' }); A.equal(s.actor, 1);
 s = go(tanpa(mk([['AS', '6H', '7D', '8C'], Y], { top: ['AH'] }), '23'), { t: 'stock', p: 0 }); A.equal(s.phase, 'discard'); s = go(s, { t: 'discard', p: 0, c: '6H' }); A.equal(s.actor, 1); A.equal(s.hands[0].filter(B.isAce).length, 2);
-A.equal(B.apply(tanpa(mk([X, Y], { open: ['2S'] }), ''), { t: 'open', p: 0 }), null); // 2, 3, 4 tetap tidak bisa diambil
+A.equal(B.apply(tanpa(mk([X, Y], { open: ['4S'] }), ''), { t: 'open', p: 0 }), null); A.ok(B.apply(tanpa(mk([X, Y], { open: ['2S'] }), ''), { t: 'open', p: 0 })); // berlaku juga saat skillnya dimatikan
 A.equal(B.susun('A2x'), '2A'); A.equal(B.susun(undefined), '23A'); A.equal(B.susun(''), ''); A.ok(B.valid(tanpa(mk([X, Y]), ''))); A.ok(!B.valid(tanpa(mk([X, Y]), 'A2')));
 A.equal(B.create({ mode: 41, sessions: 1, timer: 15, skill: '3', players: [{ id: 'a', name: 'a', seat: 0 }, { id: 'b', name: 'b', seat: 2 }] }).timer, 15); A.equal(B.create({ mode: 41, sessions: 1, timer: 7, players: [{ id: 'a', name: 'a', seat: 0 }, { id: 'b', name: 'b', seat: 2 }] }).timer, 0);
 console.log('Aturan OK');

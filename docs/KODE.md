@@ -34,6 +34,8 @@ Aturan main ada di `engine.js`, cara bot berpikir ada di `bot.js`. Keduanya dipa
 | `hiasan.js` | Isi meja tiap latar, makhluk yang bergerak, piala, dan si oyen |
 | `sekitar.js` | Isi dunia di luar tikar: puluhan benda per latar, dilebur menurut bahannya |
 | `ramai.js` | Enam penonton bergaya tanah liat, orang lewat, dan daun tertiup. Satu orang satu panggilan gambar; bersorak = bentuknya ditukar |
+| `bahasa.js` | Pilihan bahasa. Kalimat Indonesia di kode menjadi kuncinya: `` tr`Buang ${n}` ``, atau `trn` kalau ada bentuk tunggal dan jamak. Akhiran setelah `\|` hanya pembeda arti dan tidak ditampilkan |
+| `bahasa-en.js`, `-es`, `-pt`, `-ja`, `-ko`, `-zh` | Kamus tiap bahasa, dimuat saat dipilih. Kalimat baru di kode harus ditambahkan ke keenamnya; `test/bahasa.test.js` gagal kalau ada yang kurang, dan `node test/bahasa.test.js daftar` menampilkan semua kuncinya |
 | `hidup.js` | Sifat dan ucapan delapan bot, dendam, dan jedanya. Hanya membaca kejadian yang terlihat semua orang, bukan isi tangan |
 | `bahan.js` | Bahan PBR. Tekstur kayu, anyaman, kain, batu, pasir, tanah, dan aspal digambar GPU dari rumus, sekali di awal |
 | `efek.js` | Tahap akhir gambar: pantulan lantai, pendar benda menyala, dan penyelarasan warna tiap latar |

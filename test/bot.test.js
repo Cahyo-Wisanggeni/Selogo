@@ -14,6 +14,19 @@ function main(tingkat, mode, seed, n = tingkat.length) {
 const adu = (atas, bawah, mode, kali) => { let m = 0; for (let i = 0; i < kali; i++) { const t = i % 2 ? [atas, bawah] : [bawah, atas], s = main(t, mode, i + 1); if (t[s.results[0].win] === atas) m++; } return m / kali; };
 const hasil = [[2, 1, 41, .53], [3, 2, 41, .6], [3, 1, 41, .68], [3, 2, 31, .6], [3, 1, 31, .66]].map(([a, b, mode, min]) => { const m = adu(a, b, mode, 160); A.ok(m > min, `${Bot.TINGKAT[a - 1]} lawan ${Bot.TINGKAT[b - 1]} di mode ${mode}: ${m}`); return `${Bot.TINGKAT[a - 1]} menang ${Math.round(m * 100)}% dari ${Bot.TINGKAT[b - 1]} (${mode})`; });
 for (let i = 0; i < 150; i++) main([[1, 2, 3], [2, 2, 2, 2], [3, 1, 3, 2]][i % 3], i % 2 ? 31 : 41, i + 900);
+// Kartu 2 atau 3 yang tertinggal di atas dimanfaatkan bot, dan tidak pernah dioper terus tanpa ujung.
+{
+  const meja = (atas, bot, bagus = 'QS', mode = 41) => { const H = [['AS', 'KS', '9S', '6H'], ['5H', '6D', '7C', '8S']], open = ['KD', bagus, '9H', atas], pakai = new Set([...H.flat(), ...open]), s = B.create({ mode, sessions: 1, seed: [3, 1, 4, 1], players: H.map((_, i) => ({ id: 'b' + i, name: 'B' + i, seat: i * 2, look: i, bot })) }); return Object.assign(s, { stock: B.SUITS.flatMap(x => B.RANKS.map(r => r + x)).filter(c => !pakai.has(c)), hands: H, fresh: [[], []], open, turn: 0, actor: 0, drawn: false, phase: 'draw', ctx: null, results: [], log: [{ k: 'drop', p: 1, c: 'KD' }, { k: 'drop', p: 1, c: bagus }, { k: 'drop', p: 1, c: '9H' }, { k: 'drop', p: 1, c: atas }] }); };
+  for (const bot of [2, 3]) for (const atas of ['2C', '3C']) {
+    let s = meja(atas, bot), a = Bot.langkah(B.view(s, 0), 0, bot, tetap(7)); A.deepEqual(a, { t: 'open' }, `${Bot.TINGKAT[bot - 1]} membiarkan ${atas}`); s = B.apply(s, { ...a, p: 0 });
+    a = Bot.langkah(B.view(s, 0), 0, bot, tetap(7)); A.equal(a.c, atas); s = B.apply(s, { ...a, p: 0 }); let k = 0; while (s.actor === 0 && s.phase !== 'over') { s = B.apply(s, { ...Bot.langkah(B.view(s, 0), 0, bot, tetap(7 + k)), p: 0 }); A.ok(++k < 20); } if (s.phase !== 'over') A.notEqual(s.open.at(-1), atas, 'skillnya dipakai, jadi kartunya tertimpa');
+  }
+  { // isi buangannya tidak ada yang cocok: kartu 2 yang dipungut ditimpa, tidak dioper lagi
+    let s = meja('2C', 2, 'QD'), k = 0; while (s.actor === 0 && s.phase !== 'over') { s = B.apply(s, { ...Bot.langkah(B.view(s, 0), 0, 2, tetap(7 + k)), p: 0 }); A.ok(++k < 20); }
+    A.ok(s.log.some(e => e.k === 'take' && e.c === '2C')); A.notEqual(s.open.at(-1), '2C'); A.equal(Bot.langkah(B.view(meja('2C', 3, 'QD'), 0), 0, 3, tetap(7)).t, 'stock');
+  }
+  A.equal(Bot.langkah(B.view(meja('4C', 3), 0), 0, 3, tetap(7)).t, 'stock');
+}
 // nama bot harus sama dengan daftar avatar di art.js
 global.self = global; global.document = { createElement: () => ({ getContext: () => null }) }; require('../web/art.js'); A.deepEqual(Bot.NAMA, BK.art.FOLK.map(f => f[0])); A.equal(Bot.NAMA.length, B.LOOKS);
 A.ok(!B.valid({ ...main([1, 2], 41, 5), players: [{ name: 'x', seat: 0, bot: 9 }, { name: 'y', seat: 2 }] }));
