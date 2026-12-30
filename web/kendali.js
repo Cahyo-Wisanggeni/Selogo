@@ -7,7 +7,7 @@
   /* o: { D3, aktif(), jeda(), peka(), ambil(kode), buang(kode), lempar(k), jahil(), raut(k), kata(), menu(), klik(tombol), telan(), berubah(terkunci) } */
   function kendali(o) {
     const doc = document, el = doc.documentElement, bisa = !!el.requestPointerLock && matchMedia('(hover:hover) and (pointer:fine)').matches; let gagal = 0; // gagal: berapa kali browser menolak mengunci kursor
-    let kunci = false, mauKunci = false, sendiri = false, bebas = false, alt = false, tolak = 0, bidik = null, genggam = null, jari = null, tekan = null, tekanAt = [0, 0], tahan = new Set(), hitung = 0, terakhir = [root.innerWidth / 2, root.innerHeight / 2];
+    let kunci = false, mauKunci = false, sendiri = false, bebas = false, alt = false, tolak = 0, bidik = null, genggam = null, jari = null, tekan = null, tekanAt = [0, 0], tahan = new Set(), hitung = 0, lama = [0, 0, 0, 0], terakhir = [root.innerWidth / 2, root.innerHeight / 2];
     const { D3 } = o, laju = () => .00052 + o.peka() / 100 * .0034, tengah = () => [root.innerWidth / 2, root.innerHeight / 2];
     const boleh = () => o.aktif() && !o.jeda() && !doc.hidden;
 
@@ -90,7 +90,7 @@
         if (!o.aktif()) { if (kunci) lepas(); if (bidik) tandai(null); mauKunci = mauKunci && kunci; return; }
         if (kunci && !boleh()) lepas(); else if (!kunci && mauKunci && !bebas && !jari && boleh() && performance.now() - tolak > 1200) { tolak = performance.now(); minta(); } // lembar pilihan sudah ditutup: kursornya dikunci lagi
         for (const k of tahan) { const [x, y] = PANAH[k] || [0, 0]; D3.toleh(x * dt * 1.9, y * dt * 1.4); }
-        if (genggam?.on) return; { const t = performance.now(); if (t - hitung < 28) return; hitung = t; } // mencari benda di bawah bidikan memaksa halaman menghitung tata letak: cukup sekitar 30 kali per detik
+        if (genggam?.on) return; { const t = performance.now(), m = D3.mata, d = hypot(m.yaw - lama[0], m.pitch - lama[1]) * 900 + abs(terakhir[0] - lama[2]) + abs(terakhir[1] - lama[3]); if (t - hitung < (d < 1 ? 90 : 28)) return; hitung = t; lama = [m.yaw, m.pitch, ...terakhir]; } // bidikannya diam: cukup sekitar 11 kali per detik. mencari benda di bawah bidikan memaksa halaman menghitung tata letak: cukup sekitar 30 kali per detik
         if (kunci) tandai(padaTitik(...tengah())); else if (bisa && !jari?.on) tandai(o.jeda() ? null : padaTitik(...terakhir)); else if (bidik) tandai(null);
       },
       mulai() { mauKunci = bisa; bebas = false; tolak = 0; minta(); },

@@ -19,7 +19,7 @@
     let rev = 0; // bertambah setiap kali titik jangkar nama dan tombol bisa berpindah
     const R = new T.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'high-performance' }); R.debug.checkShaderErrors = false; // memeriksa shader memaksa browser menunggu GPU
     R.toneMapping = T.NoToneMapping; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap; R.shadowMap.autoUpdate = false;
-    BK.bahan.siapkan(R); const efek = BK.efek(R); efek.mutu = opt.mutu ?? 2; // 2: pantulan dan pendar, 1: pendar, 0: warna saja
+    BK.bahan.siapkan(R); const efek = BK.efek(R); efek.mutu = opt.mutu ?? 2; efek.halus = opt.halus ?? !efek.bawaan; // 2: pantulan dan pendar, 1: pendar, 0: warna saja
     const mat = W.mats(), milik = new Set(Object.values(mat)), C = W.cards(), S = new T.Scene(), world = new T.Group(), rig = new T.Group();
     let kini = Math.max(0, Math.min(W.SUASANA.length - 1, opt.suasana | 0)), rasa = W.SUASANA[kini]; // suasana yang sedang tampil: warna, cahaya, langit, dan benda di sekitar meja
     S.background = new T.Color(); S.fog = new T.Fog('#ffffff', 9, 24); S.add(world, rig);
@@ -46,7 +46,7 @@
     /* ---------- isi dunia ---------- */
     // uap minuman: dua titik, tempatnya mengikuti isi meja tiap latar
     const puffs = Array.from({ length: 6 }, (_, b) => { const s = new T.Sprite(new T.SpriteMaterial({ map: mat.glow, color: '#ffffff', transparent: true, opacity: 0, depthWrite: false })); s.userData = { k: b % 3 / 3, ada: false }; world.add(s); return s; }), uapkan = u => puffs.forEach((s, b) => { const p = u[b / 3 | 0]; s.userData.ada = !!p; if (p) [s.userData.x, s.userData.z, s.userData.y] = p; });
-    const buang = o => o.traverse(m => { m.userData.buang?.(); if (!m.isSprite) m.geometry?.dispose(); if (m.material && !milik.has(m.material)) { if (m.material.map && m.material.map !== mat.glow) m.material.map.dispose(); m.material.dispose(); } m.dispose?.(); }); // melepas memori GPU
+    const buang = o => o.traverse(m => { m.userData.buang?.(); if (!m.isSprite) m.geometry?.dispose(); if (m.material && !milik.has(m.material) && m.material !== mat.tokoh) { if (m.material.map && m.material.map !== mat.glow) m.material.map.dispose(); m.material.dispose(); } m.dispose?.(); }); // melepas memori GPU
     let tatapan = null, tegang = 0, mauTegang = 0, banyak = opt.ramai ?? 2, lentera = [], terang = -1, pesta = false; // pesta: ada yang pas di target, semua lampu lebih terang
     let tanah, props, hut, papan, panjang = false; const bangun = async t => { // dicicil: tiap lukisan dan bentuk dikirim ke GPU satu per satu, jadi layar tidak membeku
       const tex = []; for (const n of [t.langit, t.jauh, t.dekat]) { const x = W.lukis(n); await rest(); R.initTexture(x); tex.push(x); await done(); } const a = W.ground(mat, t); await rest(); const b = W.props(mat, t); await rest(); const c = W.hut(mat, t, tex); await rest(); c.ramai = W.ramai(mat, t); c.tepian.add(c.ramai.root); await rest(); return [a, b, c]; }, susun = q => { [tanah, props, hut] = q; alas(); lentera = [...props.userData.big, ...hut.nyala].filter(o => o.userData.terang); terang = -1; world.add(tanah, props); rig.add(hut.root, hut.tepian); };
@@ -398,11 +398,11 @@
       async cheer(seat, rect, pas, meriah) { noda.bersih(); usil?.bersih(); const f = at(seat); pesta = !!pas; api.piala(null); api.turn(null); folks.forEach(g => { if (g.on) { mood(g, g === f ? 'win' : 'bust', 0); g.dance = g === f ? 1 : 0; } }); if (!f) return; if (rect) view({ name: 'win', rect, seat }, 1000); if (!quiet) { bits.t = 0; bits.at.copy(f.home); bits.m.visible = true; if (meriah) raya?.mulai(f, pas); } stir(900); await nap(900); }, // meriah: baru saja menang, bukan layar hasil yang dibuka lagi
       calmDown() { pesta = false; raya?.berhenti(); noda.bersih(); usil?.bersih(); folks.forEach(f => { f.dance = f.riang = 0; if (!f.aku) f.root.position.copy(f.home); mood(f, 'idle', 0); f.hand.forEach((h, i) => h.copy(f.rest[i])); f.reveal = false; }); bits.m.visible = false; bits.t = -1; },
       calm(b) { quiet = b; if (b) flush(); stir(300); wake(); },
-      size() { const b = canvas.getBoundingClientRect(); if (!b.width) return; cw = b.width; ch = b.height; R.setPixelRatio(efek.ukur(cw, ch, dpr)); R.setSize(cw, ch, false); if (shot) Object.assign(V, solve(shot), { az: V.az }); rev++; stir(200); wake(); },
+      size() { const b = canvas.getBoundingClientRect(); if (!b.width) return; cw = b.width; ch = b.height; R.setPixelRatio(efek.ukur(cw, ch, dpr)); if (!dinilai && !opt.fixed) { dinilai = true; susunJejak(); } R.setSize(cw, ch, false); if (shot) Object.assign(V, solve(shot), { az: V.az }); rev++; stir(200); wake(); },
       again() { if (shot) Object.assign(V, solve(shot)); rev++; stir(100); },
       stop() { dead3 = true; flush(); cancelAnimationFrame(raf); raf = 0; }, start() { dead3 = false; api.size(); wake(); if (!mulai) { mulai = true; cadangan(); } },
-      grafis(m, tetap) { opt.fixed = tetap; efek.mutu = m; calmed = false; tried = null; gagal = lega = 0; naikan = 3; jejak = []; gaps = []; dpr = Math.min(root.devicePixelRatio || 1, m ? 1.75 : 1.25) * (m ? 1 : .85); shade(true); api.size(); }, // pilihan di Setelan
-      stats: () => ({ mutu: efek.mutu, dpr, med, shadows: R.shadowMap.enabled, calls: R.info.render.calls, tris: R.info.render.triangles }),
+      grafis(m, tetap) { opt.fixed = tetap; efek.halus = !efek.bawaan; efek.mutu = m; langkah = 1; calmed = false; tried = null; gagal = berat = lega = macet = 0; naikan = 3; baruNaik = false; jejak = []; gaps = []; dpr = Math.min(root.devicePixelRatio || 1, m ? 1.75 : 1.25) * (m ? 1 : .85); shade(true); api.size(); }, // pilihan di Setelan
+      stats: () => ({ mutu: efek.mutu, halus: efek.halus, periode, langkah, tunggu: nilai[0], longgar: nilai[1], dpr, med, shadows: R.shadowMap.enabled, calls: R.info.render.calls, tris: R.info.render.triangles }),
       async load(list) { await C.load(list); born = performance.now() + 1500; stir(100); }, DECK: C.DECK, // kelancaran baru dinilai setelah semua gambar masuk
       // Pemotret wajah dengan cahaya studio. Dipakai oleh alat/wajah.js untuk membuat wajah-*.webp, bukan saat bermain.
       async portraits(px, list, moods = ['idle', 'win', 'bust', 'oh', 'marah']) {
@@ -530,39 +530,53 @@
 
     /* ---------- putaran gambar: penuh saat ada gerak, hemat saat sepi ---------- */
     R.info.autoReset = false; const gambar = (hemat = false) => { R.info.reset(); efek.render(S, cam, [tanah, pile, hero, ...hut.air || [], ...(small || panjang ? folks.map(f => f.root) : [])], quiet ? 0 : jam, hemat); }; // yang disembunyikan dari cermin: lantainya sendiri dan kartu di tangan
-    let raf = 0, last = 0, tick = 0, idle = 40, dpr = Math.min(root.devicePixelRatio || 1, 1.75, opt.tajam || 9), born = Infinity, med = 0, gaps = [], prev = 0;
+    let raf = 0, last = 0, tick = 0, idle = 40, dpr = Math.min(root.devicePixelRatio || 1, 1.75, opt.tajam || 9), dinilai = false, born = Infinity, med = 0, gaps = [], prev = 0;
     // Galat di satu bingkai tidak boleh menggantung permainan yang menunggu animasinya: serahkan ke meja 2D.
-    let detakLayar = [], batas = 19, rafT = 0; // batas: jarak antar gambar yang dianggap mulus, 19 ms di layar 60 Hz, lebih ketat di layar 120 Hz ke atas
-    function frame(n) { raf = requestAnimationFrame(frame); if (detakLayar && rafT) { detakLayar.push(n - rafT); if (detakLayar.length > 90) { batas = detakLayar.sort((a, b) => a - b)[12] < 11 ? 15 : 19; detakLayar = null; } } rafT = n; try { paint(n); } catch (e) { console.warn(e); opt.onLost?.(); } }
+    let detakLayar = [], batas = 19, rafT = 0, periode = 17, langkah = 1; // periode: jarak antar segaran layar; langkah: satu gambar tiap berapa segaran. batas: jarak antar gambar yang dianggap mulus. Di layar 90 Hz ke atas lebih ketat, kecuali GPU-nya menumpang di prosesor: mengejar 66 gambar per detik di sana hanya mengorbankan ketajaman
+    function frame(n) {
+      raf = requestAnimationFrame(frame); const d = rafT ? n - rafT : 0; if (d > 3.5 && d < periode * .8 && detakLayar.push(d) > 5) { periode = detakLayar.sort((a, b) => a - b)[3]; detakLayar = []; batas = periode < 11 && !efek.bawaan ? 15 : 19; } // enam segaran yang lebih rapat dari perkiraan: layarnya memang secepat itu. Dipantau terus, karena saat memuat banyak segaran terlewat
+      rafT = n; try { paint(n); } catch (e) { console.warn(e); opt.onLost?.(); }
+    }
     // Satu gambar selesai dulu baru gambar berikutnya dikirim. Tanpa ini gambar menumpuk di antrean GPU yang kewalahan: beberapa keluar sekaligus, lalu jeda panjang.
-    let pagar = [], bayangT = 0, jarang = false; const luang = [0, 0], selesai = p => !pagar.includes(p) || gl.clientWaitSync(p, 0, 0) !== gl.TIMEOUT_EXPIRED;
-    const sibuk = n => { while (pagar.length && (selesai(pagar[0]) || n - last > 120)) gl.deleteSync(pagar.shift()); return pagar.length > 1; }; // paling banyak dua gambar di antrean
+    let pagar = [], bayangT = 0, jarang = false, macet = 0; // macet: berapa kali gambar baru harus menunggu GPU
+    const luang = [0, 0], selesai = p => gl.clientWaitSync(p, 0, 0) !== gl.TIMEOUT_EXPIRED; // luang: berapa kali GPU sudah menganggur saat gambar berikutnya dikirim
+    const sibuk = n => { while (pagar.length && (selesai(pagar[0]) || n - last > 120)) gl.deleteSync(pagar.shift()); return pagar.length > 2; }; // paling banyak tiga gambar di antrean. Kabar bahwa GPU sudah selesai datang terlambat satu dua segaran, jadi batas dua membuat gambar tertahan padahal GPU-nya sanggup
     function paint(n) {
-      if (sibuk(n)) return;
+      if (sibuk(n)) { macet++; return; }
       now = n; const busy = jobs.size || now < busyTo || (pv.k > 0 && !quiet) || bits.t >= 0 || folks.some(f => f.dance);
+      if (busy && langkah > 1 && n - last < periode * (langkah - .5)) return; // layar cepat yang tidak terkejar: satu gambar tiap dua atau tiga segaran, jaraknya jadi rata dan GPU-nya tidak dipaksa penuh
       if (busy && prev && n > born) { const g = n - prev; gaps.push(Math.min(g, 400)); if (gaps.length >= (g > 200 ? 5 : g > 100 ? 12 : 36)) judge(); }
       prev = busy ? n : 0; // makin lambat perangkatnya, makin cepat dinilai
       if (!busy) { if (quiet) { if (last) { cancelAnimationFrame(raf); raf = 0; last = 0; return; } } else if (n - last < idle) return; }
       if (last) laju += (clamp(n - last, 8, 250) - laju) * .2; const dt = clamp(last ? (n - last) / 1000 : .016, 0, .05); last = n; // tidak pernah negatif, juga setelah tab kembali aktif
       for (const j of [...jobs]) { const k = clamp((performance.now() - j.t) / j.ms, 0, 1); j.f(j.e(k)); if (k >= 1) { jobs.delete(j); j.ok(); } }
+      if (busy) { luang[1]++; if (!pagar.length) luang[0]++; }
       animate(quiet ? 1.2 : n / 1000, dt); if (R.shadowMap.enabled && (busy ? n - bayangT > (jarang ? 220 : med > 20 ? 48 : 24) : tick++ % 5 === 0)) { bayangT = n; R.shadowMap.needsUpdate = true; }
-      gambar(busy ? med > 12 && ++tick % 2 === 1 : tick % 2 === 1); if (gl.fenceSync) { const p = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); pagar.push(p); gl.flush(); if (busy && jejak.length) setTimeout(() => { luang[1]++; if (selesai(p)) luang[0]++; }, 6); } opt.onFrame?.(); // sepi: gambar cermin cukup diperbarui selang-seling
+      gambar(busy ? med > 12 && ++tick % 2 === 1 : tick % 2 === 1); if (gl.fenceSync) { const p = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); pagar.push(p); gl.flush(); } opt.onFrame?.(); // sepi: gambar cermin cukup diperbarui selang-seling
     }
     wake = () => { if (!raf && !dead3) { prev = 0; raf = requestAnimationFrame(frame); } };
-    let tried = null, calmed = false, awful = 0, gagal = 0, lega = 0, naikan = 3, jejak = []; const shade = b => { jarang = !b; }; // bayangan dijarangkan, tidak dimatikan: mematikannya memaksa semua shader dirakit ulang dan gambar berhenti hampir sedetik
-    // Ketajaman dikorbankan dulu, sedikit demi sedikit, karena paling tidak terlihat. Tekstur tokoh dan bayangan yang terakhir.
-    const TANGGA = [() => dpr > 1.5 && (dpr = 1.5), () => efek.mutu > 1 && (efek.mutu = 1), () => dpr > 1.25 && (dpr = 1.25), () => dpr > 1 && (dpr = 1), () => dpr > .86 && (dpr = .85), () => dpr > .73 && (dpr = .72), () => efek.mutu > 0 && !(efek.mutu = 0), () => !jarang && !shade(false), () => dpr > .61 && (dpr = .6)];
-    const mutuKini = () => ({ dpr, mutu: efek.mutu, shade: !jarang }), pasang = k => { dpr = k.dpr; efek.mutu = k.mutu; shade(k.shade); opt.onMutu?.(efek.mutu, dpr); api.size(); }, turun = () => { const k = mutuKini(), ada = TANGGA.some(f => f()); if (ada) jejak.push(k); return ada; };
-    function judge() { // turunkan kualitas sampai geraknya mulus, sekitar 55 gambar per detik
-      gaps.sort((a, b) => a - b); med = gaps[gaps.length >> 1]; gaps = []; prev = 0; const l = luang[1] ? luang[0] / luang[1] : 0; luang[0] = luang[1] = 0; if (opt.fixed || calmed) return;
-      if (med <= batas && (l > .85 || med < batas * .55)) { if (++lega > 1 && jejak.length && naikan > 0) { lega = 0; naikan--; pasang(jejak.pop()); tried = null; return; } } else lega = 0; // GPU-nya ternyata longgar (tadi hanya sibuk sebentar): naik satu tingkat lagi
+    let tried = null, calmed = false, awful = 0, gagal = 0, berat = 0, lega = 0, naikan = 3, jejak = [], baruNaik = false, nilai = [0, 0]; const shade = b => { jarang = !b; }; // bayangan dijarangkan, tidak dimatikan: mematikannya memaksa semua shader dirakit ulang dan gambar berhenti hampir sedetik
+    // Cara menghaluskan tepinya diganti dulu: bedanya nyaris tidak terlihat, tetapi waktunya separuh. Lalu ketajaman, sedikit demi sedikit. Tekstur tokoh dan bayangan yang terakhir.
+    const nyata = () => Math.min(dpr, Math.sqrt(efek.maks / (cw * ch))), tajam = x => nyata() > x + .02 && (dpr = x), TANGGA = [() => efek.halus && efek.mutu > 1 && !(efek.halus = false), () => tajam(1.5), () => tajam(1.25), () => efek.mutu > 1 && (efek.mutu = 1), () => tajam(1.1), () => tajam(1), () => tajam(.85), () => tajam(.72), () => efek.mutu > 0 && !(efek.mutu = 0), () => !jarang && !shade(false), () => tajam(.6)]; // nyata: ketajaman yang benar-benar dipakai setelah dibatasi jumlah titiknya
+    const mutuKini = () => ({ dpr, mutu: efek.mutu, halus: efek.halus, shade: !jarang }), pasang = k => { dpr = k.dpr; efek.halus = k.halus; efek.mutu = k.mutu; shade(k.shade); opt.onMutu?.(efek.mutu, dpr, efek.halus); api.size(); }, turun = () => { const k = mutuKini(), ada = TANGGA.some(f => f()); if (ada) jejak.push(k); return ada; };
+    function susunJejak() { // tingkat rendah yang tersimpan dari permainan lalu bukan harga mati: tingkat di atasnya dicatat, dan dinaiki lagi kalau GPU-nya longgar
+      const k = mutuKini(); dpr = Math.min(root.devicePixelRatio || 1, 1.75); efek.halus = !efek.bawaan; efek.mutu = 2; while ((efek.mutu > k.mutu || nyata() > k.dpr + .02 || efek.halus && !k.halus) && turun()); dpr = k.dpr; efek.halus = k.halus; efek.mutu = k.mutu; shade(true);
+    }
+    function judge() { // turunkan kualitas sampai geraknya mulus, tetapi hanya kalau GPU-nya yang tidak sanggup
+      const jumlah = gaps.length, tunggu = macet / (macet + jumlah), l = luang[1] ? luang[0] / luang[1] : 0; nilai = [tunggu, l]; gaps.sort((a, b) => a - b); med = gaps[jumlah >> 1]; gaps = []; prev = macet = luang[0] = luang[1] = 0; const kewalahan = tunggu > .06 || !gl.fenceSync; // tidak pernah menunggu GPU berarti prosesornya yang sedang sibuk: mengurangi gambar tidak menolong
+      if (med > periode * (langkah + .3)) langkah = clamp(Math.ceil(med / periode - .4), langkah, Math.max(1, Math.floor(batas / periode))); if (opt.fixed && efek.halus && efek.mutu > 1 && med > batas * 1.2 && kewalahan && ++gagal > 1) efek.halus = false; if (opt.fixed || calmed) return; // mutu yang dikunci pemain tidak diturunkan, hanya cara menghaluskan tepinya
+      if (l > .85 && (med <= batas || !kewalahan)) { if (++lega > 1 && jejak.length && naikan > 0) { lega = 0; baruNaik = true; pasang(jejak.pop()); tried = null; return; } if (lega > 2 && !jejak.length && langkah > 1 && naikan > 0) { lega = 0; naikan--; langkah--; return; } } else lega = 0; // GPU-nya longgar (tadi hanya sibuk sebentar): naik satu tingkat lagi
+      if (med <= batas) { gagal = berat = 0; tried = null; return; }
+      if (!kewalahan || (med < batas * 1.6 && ++berat < 2)) return; // lonjakan sesaat, misalnya dari aplikasi lain, tidak langsung menurunkan kualitas
+      berat = 0;
       if (tried && med > tried.med * .92 && med < 45) { if (++gagal > 1) { calmed = true; return pasang(tried); } } // dua kali tidak membantu: layarnya memang dibatasi, misalnya mode hemat daya
       else { gagal = 0; tried = null; }
       awful = med > 200 && !efek.mutu ? awful + 1 : 0; if (awful > 1) return opt.onSlow?.(med);
-      if (med <= batas) return; tried ||= { med, dpr, mutu: efek.mutu, shade: !jarang };
-      if (med > 90 && efek.mutu) { jejak.push(mutuKini()); efek.mutu = 0; dpr = Math.min(dpr, .85); } // jauh dari lancar: langsung ke versi hemat, sebelum menyerah ke meja 2D
+      if (baruNaik) { baruNaik = false; naikan--; } // tingkat yang barusan dicoba ternyata terlalu berat
+      tried ||= { med, ...mutuKini() };
+      if (med > 90 && efek.mutu) { while (efek.mutu && turun()); } // jauh dari lancar: langsung ke versi hemat, sebelum menyerah ke meja 2D
       else if (!turun()) { if (med > 65) return opt.onSlow?.(med); calmed = true; return; } else if (med > 34) turun();
-      opt.onMutu?.(efek.mutu, dpr); api.size();
+      opt.onMutu?.(efek.mutu, dpr, efek.halus); api.size();
     }
     canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); opt.onLost?.(); });
     await C.load(['back', 'blank', 'AS', 'KS', 'QS', 'JS']);
