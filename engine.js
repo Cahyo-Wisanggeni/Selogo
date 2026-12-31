@@ -14,8 +14,8 @@
   const takeable = c => !!c && !['2', '3', '4'].includes(rank(c));
   // Kartu teratas tumpukan terbuka yang boleh diambil di awal giliran. 2 dan 3 yang ditinggal tanpa ditimpa menjadi hak pemain berikutnya; hanya 4 yang tidak bisa.
   const ambilan = c => !!c && rank(c) !== '4';
-  // Yang boleh diatur host: skill mana yang jalan (2, 3, dan dua As), dan batas waktu giliran dalam detik (0 = tanpa batas).
-  const SKILL = '23A', TIMER = [0, 10, 15, 20, 30];
+  // Yang boleh diatur host: skill mana yang jalan (2, 3, 4, dan dua As), dan batas waktu giliran dalam detik (0 = tanpa batas).
+  const SKILL = '234A', TIMER = [0, 10, 15, 20, 30];
   const susun = x => (typeof x === 'string' ? [...SKILL].filter(k => x.includes(k)).join('') : SKILL), aktif = (s, k, p) => susun(s.skill).includes(k) && !(p >= 0 && D.bungkam(s, p));
 
   // Pengacak sfc32. State-nya ikut disimpan di permainan, jadi seed + langkah yang sama selalu memberi hasil yang sama.
@@ -92,6 +92,13 @@
       if (s.hands[p].length === 4 && score(s.hands[p]).total === s.mode) return p;
     }
     return -1;
+  }
+
+  // Kartu 4 = perisai: selama dipegang, semua kartu pemiliknya aman dari pemegang 2 As. Sekali menahan, kartunya terbuang.
+  // Hasilnya kartu 4 yang akan terpakai, atau null. Kalau punya lebih dari satu, dipilih yang paling tidak berguna. Yang digembok tidak bisa dibuang, jadi tidak bisa menahan.
+  function perisai(s, p) {
+    if (!aktif(s, '4', p)) return null; const H = s.hands[p], nilai = c => merit(score(H.filter(x => x !== c)).total, s.mode);
+    return H.filter(c => rank(c) === '4' && !D.tergembok(s, p, c)).sort((a, b) => nilai(b) - nilai(a))[0] || null;
   }
 
   // Dipanggil setelah tiap perubahan kartu: cek menang, cek pasif 2 As, lalu tentukan langkah berikutnya.
@@ -190,6 +197,14 @@
       case 'target:target':
         if (!Number.isInteger(a.to) || a.to < 0 || a.to >= n || a.to === me || (s.dadu && !D.sasaran(s, me).includes(a.to))) return null;
         if (s.dadu && D.tahanRemi(s, me, a.to)) { pull(s, me); return settle(s); }
+        if (s.ctx.k === 'A') { // tertahan kartu 4: penyerangnya tidak melihat apa-apa, dan keduanya mengambil kartu tertutup
+          const c = perisai(s, a.to); if (c) {
+            remove(s.hands[a.to], c); s.open.push(c); s.fresh[a.to] = s.fresh[a.to].filter(x => x !== c);
+            note(s, { k: 'perisai', p: a.to, q: me, c });
+            pull(s, a.to); pull(s, me);
+            return settle(s);
+          }
+        }
         D.kocok(s, a.to); // posisi lama tidak membocorkan apa-apa
         s.ctx.to = a.to; s.phase = 'pick';
         note(s, { k: 'aim', p: me, q: a.to, by: s.ctx.k });
@@ -319,6 +334,6 @@
   }
 
   D.pasang({ random, shuffle, score, merit, takeable, suit, value, note, settle, pull });
-  const api = { DADU: D, SUITS, RANKS, LOOKS, MAKS, SKILL, TIMER, susun, aktif, rank, suit, value, isCard, isAce, takeable, ambilan, score, merit, create, apply, view, valid, seats, board, best, gain, pass, quit };
+  const api = { DADU: D, SUITS, RANKS, LOOKS, MAKS, SKILL, TIMER, susun, aktif, perisai, rank, suit, value, isCard, isAce, takeable, ambilan, score, merit, create, apply, view, valid, seats, board, best, gain, pass, quit };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Selogo = api;
 })(typeof self !== 'undefined' ? self : globalThis);

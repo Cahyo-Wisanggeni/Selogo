@@ -47,6 +47,23 @@ s = go(s, { t: 'target', p: 0, to: 1 }, { t: 'pick', p: 0, i: 0 }, { t: 'accept'
 s = go(mk([X, ['AS','6D','7C','8S'], Z], { top: ['3C','AD','9H','9C'] }), { t: 'stock', p: 0 }, { t: 'discard', p: 0, c: '3C' }, { t: 'target', p: 0, to: 1 });
 s = go(s, { t: 'pick', p: 0, i: s.hands[1].indexOf('6D') }, { t: 'accept', p: 0 }); A.equal(s.phase, 'ace'); A.equal(s.actor, 1); // B dapat As kedua
 s = go(s, { t: 'drop', p: 1, c: 'AD' }, { t: 'target', p: 1, to: 2 }, { t: 'ignore', p: 1 }); A.equal(s.actor, 0); A.equal(s.phase, 'discard'); A.equal(s.hands[1].length, 4);
+// kartu 4: perisai. Serangan 2 As ke pemegangnya batal, kartu 4-nya terbuang, dan keduanya mengambil dari tumpukan tertutup
+const AS2 = ['AS', '6H', '7D', '8C'], P4 = ['4S', '6D', '7C', '8S'], serang = (s, to = 1) => go(s, { t: 'stock', p: 0 }, { t: 'drop', p: 0, c: 'AH' }, { t: 'target', p: 0, to });
+s = serang(mk([AS2, P4, Z], { top: ['AH', 'KH', 'KD'] })); A.equal(s.phase, 'discard'); A.equal(s.actor, 0); A.equal(s.ctx, null);
+A.deepEqual([...s.hands[1]].sort(), ['6D', '7C', '8S', 'KH'].sort()); A.deepEqual(s.fresh[1], ['KH']); A.deepEqual([...s.hands[0]].sort(), [...AS2, 'KD'].sort()); A.deepEqual(s.open, ['AH', '4S']); // pemilik perisai mengambil lebih dulu
+A.deepEqual(s.ev, [{ k: 'perisai', p: 1, q: 0, c: '4S' }]); A.ok(!s.log.some(e => e.k === 'aim')); A.ok(B.valid(s));
+for (const me of [0, 2, -1]) { const v = B.view(s, me); if (me) A.ok(!JSON.stringify(v).includes('KD')); A.ok(!JSON.stringify(v).includes('KH'), 'gantinya tidak bocor'); A.ok(v.hands[1].every(c => c === '')); } // kartu lain milik pemegang perisai tidak pernah terlihat
+s = go(s, { t: 'discard', p: 0, c: '6H' }); A.equal(s.actor, 1); A.equal(s.phase, 'draw'); // giliran berjalan seperti biasa
+s = serang(mk([AS2, P4, Z], { top: ['AH', 'KH'] }), 2); A.equal(s.phase, 'pick'); A.deepEqual(s.open, ['AH']); // yang tidak punya 4 tetap bisa diserang
+s = serang(mk([['AS', '4H', '7D', '8C'], Y, Z], { top: ['AH', 'KH'] })); A.equal(s.phase, 'pick'); A.ok(s.hands[0].includes('4H')); // 4 milik penyerang tidak berpengaruh
+s = go(mk([X, P4, Z], { top: ['3C', 'KH'] }), { t: 'stock', p: 0 }, { t: 'discard', p: 0, c: '3C' }, { t: 'target', p: 0, to: 1 }); A.equal(s.phase, 'pick'); A.ok(s.hands[1].includes('4S')); // kartu 3 tidak tertahan
+s = serang(mk([AS2, ['4S', '4D', 'KS', 'QS'], Z], { top: ['AH', 'KH', 'KD'] })); A.deepEqual(s.open, ['AH', '4D']); A.ok(s.hands[1].includes('4S')); // punya dua: hanya satu yang terpakai, yang paling tidak berguna
+s = serang(mk([AS2, P4, Z], { top: ['AH', '4C', 'KD', '9H'] })); A.ok(s.hands[1].includes('4C')); // gantinya kebetulan 4 lagi: perisainya ada lagi
+s = serang(mk([AS2, ['4S', 'AC', '7C', '8S'], Z], { top: ['AH', 'AD', 'KD', '9H'] })); A.equal(s.phase, 'ace'); A.equal(s.actor, 1); // gantinya As kedua: giliran pemegang perisai yang menyerang
+s = serang(mk([AS2, ['4H', 'KS', 'QS', 'JS'], Z], { top: ['AH', '10D', 'AC', '9H'] })); A.equal(s.phase, 'ace'); A.equal(s.actor, 0); s = serang(mk([AS2, ['4H', 'KC', 'QC', 'JC'], Z], { top: ['AH', 'AC', 'KD'] })); A.equal(s.phase, 'over'); A.equal(s.results[0].win, 1); // gantinya melengkapi 41
+s = go(mk([['AS', '6H', '7D', '8C'], P4], { top: ['AH', '9H'] }), { t: 'stock', p: 0 }, { t: 'drop', p: 0, c: 'AH' }); s.stock = []; s.open = ['KD', 'QD', 'JD', '9H', ...B.SUITS.flatMap(x => B.RANKS.map(r => r + x)).filter(c => ![...s.hands.flat(), 'KD', 'QD', 'JD', '9H', 'AH'].includes(c)), 'AH'];
+s = go(s, { t: 'target', p: 0, to: 1 }); A.ok(B.valid(s)); A.equal(s.open.at(-1), '4S'); A.equal(s.hands[1].length, 4); A.equal(s.hands[0].length, 5); // tumpukan tertutup habis: buangannya dikocok, kartu 4-nya tetap di atas
+A.equal(B.perisai(mk([X, P4]), 0), null); A.equal(B.perisai(mk([X, P4]), 1), '4S'); A.equal(B.perisai(B.view(mk([X, P4]), 0), 1), null); // yang tahu hanya pemiliknya
 // menang
 s = go(mk([['AS','KS','QS','8C'], Y], { top: ['JS'] }), { t: 'stock', p: 0 }, { t: 'discard', p: 0, c: '8C' }); A.equal(s.phase, 'over'); A.equal(s.results[0].win, 0);
 s = go(mk([['AS','KS','8S','8C'], Y], { mode: 31, top: ['2S'] }), { t: 'stock', p: 0 }, { t: 'discard', p: 0, c: '8C' }); A.equal(s.phase, 'over'); A.equal(s.results[0].totals[0], 31);
@@ -87,6 +104,7 @@ s = go(tanpa(mk([X, Y], { open: ['KS'], top: ['2C'] }), '3A'), { t: 'stock', p: 
 s = go(tanpa(mk([X, Y], { top: ['3C'] }), '2A'), { t: 'stock', p: 0 }, { t: 'discard', p: 0, c: '3C' }); A.equal(s.actor, 1);
 s = go(tanpa(mk([['AS', '6H', '7D', '8C'], Y], { top: ['AH'] }), '23'), { t: 'stock', p: 0 }); A.equal(s.phase, 'discard'); s = go(s, { t: 'discard', p: 0, c: '6H' }); A.equal(s.actor, 1); A.equal(s.hands[0].filter(B.isAce).length, 2);
 A.equal(B.apply(tanpa(mk([X, Y], { open: ['4S'] }), ''), { t: 'open', p: 0 }), null); A.ok(B.apply(tanpa(mk([X, Y], { open: ['2S'] }), ''), { t: 'open', p: 0 })); // berlaku juga saat skillnya dimatikan
-A.equal(B.susun('A2x'), '2A'); A.equal(B.susun(undefined), '23A'); A.equal(B.susun(''), ''); A.ok(B.valid(tanpa(mk([X, Y]), ''))); A.ok(!B.valid(tanpa(mk([X, Y]), 'A2')));
+s = serang(Object.assign(mk([AS2, P4, Z], { top: ['AH', 'KH'] }), { skill: '23A' })); A.equal(s.phase, 'pick'); A.ok(s.hands[1].includes('4S')); // perisai dimatikan host, juga permainan lama yang belum mengenalnya
+A.equal(B.susun('A2x'), '2A'); A.equal(B.susun('A42'), '24A'); A.equal(B.susun(undefined), '234A'); A.equal(B.susun(''), ''); A.ok(B.valid(tanpa(mk([X, Y]), ''))); A.ok(!B.valid(tanpa(mk([X, Y]), 'A2')));
 A.equal(B.create({ mode: 41, sessions: 1, timer: 15, skill: '3', players: [{ id: 'a', name: 'a', seat: 0 }, { id: 'b', name: 'b', seat: 2 }] }).timer, 15); A.equal(B.create({ mode: 41, sessions: 1, timer: 7, players: [{ id: 'a', name: 'a', seat: 0 }, { id: 'b', name: 'b', seat: 2 }] }).timer, 0);
 console.log('Aturan OK');

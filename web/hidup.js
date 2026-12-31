@@ -15,7 +15,7 @@
     { jahil: .25, galak: .5, omong: .7, iseng: ['Fokus. Fokus.', 'Aku hitung terus, lho', 'Kali ini aku menang'], terima: ['Sesuai rencana', 'Itu yang kutunggu'], dicuri: ['Itu merusak rencanaku', 'Catat, {n} mulai duluan'], curi: ['Langkah yang perlu, {n}'], kena: ['Jangan ganggu fokusku', 'Kena juga, ya'], balas: ['Skor kita imbang, {n}'], tunggu: ['Waktu itu penting', 'Sudah ada rencana?'] }, // Tama: serius ingin menang
   ];
   const UMUM = {
-    as: ['Dua As!', 'Wah, gawat', 'Siapa yang kena nih?'], diambil: ['Yah, malah berguna', 'Kok diambil...', 'Harusnya jangan kubuang'], bunga: ['Wah, makasih bunganya', 'Manis sekali', 'Buatku? Wah!'],
+    as: ['Dua As!', 'Wah, gawat', 'Siapa yang kena nih?'], tahan: ['Eits, ada kartu 4', 'Untung pegang 4', 'Tidak mempan'], ketahan: ['Yah, ketahan', 'Ternyata pegang 4', 'As-ku terbuang percuma'], diambil: ['Yah, malah berguna', 'Kok diambil...', 'Harusnya jangan kubuang'], bunga: ['Wah, makasih bunganya', 'Manis sekali', 'Buatku? Wah!'],
     genting: ['Tumpukannya tinggal sedikit', 'Sebentar lagi habis nih', 'Mulai tegang...', 'Ini penentuan'], oyen: ['Oyen, turun!', 'Eh, Oyen ikut main', 'Oyen, jangan lihat kartuku'],
   };
   const JEDA = [0, 5200, 2800], ISENG = [[0, 0], [10000, 19000], [6500, 13000]], LEMPAR = [0, 17000, 8500], KEAKU = [0, 34000, 16000], PELUANG = [0, .65, .9]; // menurut Setelan: sepi, sedang, ramai
@@ -48,6 +48,7 @@
         if (e.k === 'take') { const d = buang; if (bot(p) && d >= 0 && d !== p && untung(p, d === V ? 1.2 : .6)) nanti(800, () => bilang(p, 'terima', d)); else if (bot(d) && d !== p && untung(d, .5)) nanti(900, () => bilang(d, 'diambil', p)); }
         if (e.k === 'drop' || e.k === 'ace') buang = p;
         if (e.k === 'ace') { const q = lainnya(p); if (q >= 0) nanti(1100, () => { if (!bilang(q, 'as', p)) wajah(q, 1); }); }
+        if (e.k === 'perisai') { const q = bot(p) ? p : e.q; if (bot(e.q)) nanti(1300, () => wajah(e.q, 1)); if (bot(q)) nanti(2300, () => bilang(q, q === p ? 'tahan' : 'ketahan', q === p ? e.q : p)); } // yang menahan pamer, atau penyerangnya mengeluh
         if (e.k === 'steal' || (e.k === 'pakai' && e.q !== undefined && e.q !== p)) {
           const berat = e.k === 'steal' ? 1 : .6; if (bot(e.q)) { kesal(e.q, p, .75 * berat); nanti(1300, () => { if (!(untung(e.q, 1.2) && bilang(e.q, 'dicuri', p))) wajah(e.q, 2); }); }
           else if (bot(p) && untung(p)) nanti(900, () => bilang(p, 'curi', e.q));

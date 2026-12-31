@@ -50,7 +50,7 @@ Kalau `three.js`, `world.js`, `hiasan.js`, `tokoh.js`, atau `scene.js` gagal dim
 
 Berkas baru di `web/` harus didaftarkan di `FILES` (`berkas.js`), lalu servernya dinyalakan ulang.
 
-**Tanda skill.** `hubungan()` di `app.js` membaca siapa yang sedang menyasar siapa, dan `hubung()` menampilkannya di atas meja: dua wajah, lambang skill, dan kalimatnya. Skill baru yang menyasar pemain cukup diberi kata kerja di `KENA`. Kalau pemain sendiri yang kena, tandanya merah, tepi layar berkedip, dan bunyi `incar` terdengar.
+**Tanda skill.** `hubungan()` di `app.js` membaca siapa yang sedang menyasar siapa, dan `hubung()` menampilkannya di atas meja: dua wajah, lambang skill, dan kalimatnya. Skill baru yang menyasar pemain cukup diberi kata kerja di `KENA`. Kalau pemain sendiri yang kena, tandanya merah, tepi layar berkedip, dan bunyi `incar` terdengar. Pengecualiannya `perisai`: tandanya hijau tanpa bunyi `incar`, karena serangannya gagal.
 
 **Kelancaran** diatur `judge` di `scene.js`. Targetnya sekitar 55 gambar per detik. Kalau kurang, isi `TANGGA` dijalankan satu per satu: ketajaman dulu, lalu pantulan dan tekstur, terakhir bayangan dijarangkan. Kalau GPU ternyata longgar, satu tingkat dikembalikan. Paling banyak dua gambar mengantre di GPU, supaya gerak mouse langsung terasa.
 

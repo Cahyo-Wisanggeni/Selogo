@@ -46,6 +46,7 @@
   const SEAL = {
     2: '<path d="M-9 1h13v10H-9z" fill="#fff"/><path d="M-6-4H7V7" fill="none" stroke="#fff" stroke-width="2.600"/><path d="M1-13l6 6H3v5h-4v-5h-4z" fill="#f8c451" transform="translate(-1 1)"/>',
     3: '<path d="M-13-5c5-3 9-2 13 0 4-2 8-3 13 0 1 9-3 13-7 13-3 0-4-3-6-3s-3 3-6 3c-4 0-8-4-7-13z" fill="#fff"/><path d="M-9-1q4-3 6.500 1-3 3-6.500-1zM9-1q-4-3-6.500 1 3 3 6.500-1z" fill="#46342b"/>',
+    4: '<path d="M0-13.500C4-10.800 8-9.800 12-9.800 12.400 1.500 9 10 0 14.500-9 10-12.400 1.500-12-9.800-8-9.800-4-10.800 0-13.500z" fill="#fff"/><g fill="#46342b" transform="translate(0 .3)"><ellipse cx="0" cy="-4.800" rx="2.300" ry="4" transform="rotate(45)"/><ellipse cx="0" cy="-4.800" rx="2.300" ry="4" transform="rotate(135)"/><ellipse cx="0" cy="-4.800" rx="2.300" ry="4" transform="rotate(225)"/><ellipse cx="0" cy="-4.800" rx="2.300" ry="4" transform="rotate(315)"/></g>',
     A: '<path d="M-14 0Q0-15 14 0 0 15-14 0z" fill="#fff"/><circle r="5.600" fill="#46342b"/><circle cx="-1.800" cy="-1.800" r="1.800" fill="#fff"/>',
   };
   const seal = (k, x, y, z = 1) => `<g transform="translate(${x} ${y}) scale(${z})"><path d="${Array.from({ length: 24 }, (_, i) => { const a = i / 24 * 6.2832, r = i % 2 ? 22 : 25; return (i ? 'L' : 'M') + (Math.cos(a) * r).toFixed(1) + ' ' + (Math.sin(a) * r).toFixed(1); }).join('')}z" fill="#d19438"/><circle r="21" fill="#f8c451"/><path d="M-21 0a21 21 0 0 1 42 0z" fill="#fee29f"/><circle r="17.500" fill="#46342b"/>${SEAL[k]}</g>`;
@@ -97,7 +98,7 @@
   }
 
   const kawung = (id, size, fill) => `<pattern id="${id}" width="${size}" height="${size}" patternUnits="userSpaceOnUse"><g fill="${fill}" transform="scale(${size / 40})">${[[10, 10, -45], [30, 10, 45], [10, 30, 45], [30, 30, -45]].map(([x, y, a]) => `<ellipse cx="${x}" cy="${y}" rx="4.600" ry="11" transform="rotate(${a} ${x} ${y})"/>`).join('')}<circle cx="20" cy="20" r="2"/><circle r="2"/><circle cx="40" r="2"/><circle cy="40" r="2"/><circle cx="40" cy="40" r="2"/></g></pattern>`;
-  const segel = r => (tema.skill.includes(r) ? seal(r, 34, 246) : ''); // tanda skill di pojok kartu 2, 3, dan As: hilang kalau host mematikan skillnya
+  const segel = r => (tema.skill.includes(r) ? (r === '4' ? seal(r, 31, 250, .92) : seal(r, 34, 246)) : ''); // tanda skill di pojok kartu 2, 3, 4, dan As: hilang kalau host mematikan skillnya
   function face(c) {
     if (c === 'blank') return '';
     if (c === 'back' && punggung.i === 4) { const P = '#f5f0f1', M = '#d8183f', K = '#151519', bintang = (r, f, d = 0) => `<path fill="${f}" d="M${Array.from({ length: 20 }, (_, i) => { const a = i * Math.PI / 10, q = i % 2 ? r * .7 : r * (1 + .12 * Math.sin(i * 2.9)); return (100 + d + Math.sin(a) * q).toFixed(1) + ' ' + (142 + d - Math.cos(a) * q).toFixed(1); }).join('L')}z"/>`; // kolase: dua sobekan miring, titik cetak, dan bintang kertas
@@ -108,28 +109,29 @@
     if ('JQK'.includes(r)) return court(r, s) + corner(r, s, t);
     const ends = corner(r, s, t) + `<g transform="rotate(180 100 142)">${corner(r, s, t)}</g>`;
     if (r === 'A') return ends + pip(s, 104, 148, 108, t, false, TEPI[s]) + `<g fill="#fff" opacity=".92" transform="translate(104 ${s === 'H' ? 140 : s === 'S' ? 157 : s === 'C' ? 150 : 148}) scale(.9)">${[45, 135, 225, 315].map(a => `<ellipse cy="-13" rx="5.500" ry="12" transform="rotate(${a})"/>`).join('')}<circle r="3" fill="${GOLD}"/></g>` + segel('A');
-    return ends + ROW[r].map(([x, y]) => pip(s, x, y, +r < 4 ? 46 : +r < 7 ? 39 : +r < 9 ? 34 : 30, t, y > 142, TEPI[s])).join('') + (r === '2' || r === '3' ? segel(r) : '');
+    return ends + ROW[r].map(([x, y]) => pip(s, x, y, +r < 4 ? 46 : +r < 7 ? 39 : +r < 9 ? 34 : 30, t, y > 142, TEPI[s])).join('') + ('234'.includes(r) ? segel(r) : '');
   }
   const cardSVG = c => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 284" width="200" height="284"><rect x=".5" y=".5" width="199" height="283" rx="17" fill="#fffdf8" stroke="#d5ccc4"/>${face(c)}</svg>`;
   // punggung kartu mengikuti latar: dasar dan coraknya
   const MADU = '#f8c451', PUNGGUNG = [['#7f3626', '#c37f60'], ['#412d7e', '#8271c2'], ['#134c72', '#5795b5'], ['#1c4f32', '#65946a'], ['#151519', '#d8183f']]; function punggung(i) { punggung.i = i; delete urls.back; } punggung.i = 0;
   const urls = {}, sideURL = () => uri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 284 200" width="284" height="200"><rect width="284" height="200" rx="17" fill="#fffdf8"/><g transform="translate(284 0) rotate(90)">${face('back')}</g></svg>`); // punggung kartu rebah untuk pemain kiri dan kanan
   const uri = svg => 'data:image/svg+xml,' + encodeURIComponent(svg).replace(/%20/g, ' ').replace(/%3D/g, '=').replace(/%3A/g, ':').replace(/%2F/g, '/').replace(/%22/g, "'");
-  const cardURL = c => urls[c + (/^[23A][SHCD]$/.test(c) ? tema.skill : '')] ||= uri(cardSVG(c));
+  const cardURL = c => urls[c + (/^[234A][SHCD]$/.test(c) ? tema.skill : '')] ||= uri(cardSVG(c));
 
   /* ---------- tema kartu: 0 gambar sendiri, 1 kartu klasik (klasik.webp, dirakit alat/klasik.py) ---------- */
-  const KARTU = ['Selogo', 'Klasik'], tema = { i: 0, skill: '23A' }, VER = root.SELOGO_SERVER ? '?v=' + root.SELOGO_SERVER : '', KLASIK = 'klasik.webp' + VER, BARIS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+  const KARTU = ['Selogo', 'Klasik'], tema = { i: 0, skill: '234A' }, VER = root.SELOGO_SERVER ? '?v=' + root.SELOGO_SERVER : '', KLASIK = 'klasik.webp' + VER, BARIS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
   const petak = c => (c === 'back' ? [[1, 0, 0, 1, 1][punggung.i], 4] : [BARIS.indexOf(c.slice(0, -1)), 'SHCD'.indexOf(c.slice(-1))]); // kolom dan baris; punggungnya biru atau merah, ikut latar
   // Tanpa server sendiri (claude.ai) halaman berjalan di kotak tertutup, dan gambar dari berkas ditolak WebGL. Di sana isinya datang lewat klasik.js.
   const isi = () => (root.SELOGO_SERVER ? Promise.resolve(KLASIK) : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'klasik.js'; s.onload = () => ok(root.BK.klasik); s.onerror = no; document.head.append(s); }));
   let lembar = null; const muat = () => lembar ||= isi().then(src => new Promise((ok, no) => { const im = new Image(); im.onload = () => im.decode().then(() => ok(im), () => ok(im)); im.onerror = no; im.src = src; })).catch(() => { lembar = null; throw Error('klasik'); });
-  const tandaURL = r => urls['tanda' + r] ||= uri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-25 -25 50 50" width="100" height="100">${seal(r, 0, 0)}</svg>`), bertanda = c => (/^[23A][SHCD]$/.test(c) && tema.skill.includes(c[0]) ? c[0] : '');
+  const tandaURL = r => urls['tanda' + r] ||= uri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-25 -25 50 50" width="100" height="100">${seal(r, 0, 0)}</svg>`), bertanda = c => (/^[234A][SHCD]$/.test(c) && tema.skill.includes(c[0]) ? c[0] : '');
   // Satu aturan CSS per kartu, supaya gambarnya tidak ditulis berulang di halaman.
-  const cssKartu = c => { if (!tema.i) return `.k-${c}{background-image:url("${cardURL(c)}")}`; const [k, b] = petak(c), t = bertanda(c); return `.k-${c}{background:${t ? `url("${tandaURL(t)}") 6% 94.4%/25% auto no-repeat,` : ''}#fff url("${KLASIK}") ${(k / 12 * 100).toFixed(3)}% ${b * 25}%/1300% 500%}`; };
+  const cssKartu = c => { if (!tema.i) return `.k-${c}{background-image:url("${cardURL(c)}")}`; const [k, b] = petak(c), t = bertanda(c); return `.k-${c}{background:${t ? `url("${tandaURL(t)}") 6% ${t === '4' ? 50 : 94.4}%/25% auto no-repeat,` : ''}#fff url("${KLASIK}") ${(k / 12 * 100).toFixed(3)}% ${b * 25}%/1300% 500%}`; };
   const buka = async src => { const im = new Image(); im.src = src; try { await im.decode(); } catch { await new Promise(r => { im.onload = im.onerror = r; setTimeout(r, 800); }); } return im; };
+  // Di kartu klasik pojok kiri bawah angka 4 sudah berisi logo, jadi segelnya di tengah sisi kiri.
   async function gambar(c) { // untuk kanvas: hasilnya fungsi yang menggambar kartu itu seukuran 200 x 284
     const im = tema.i && c !== 'blank' ? await muat().catch(() => null) : null; if (!im) { const q = await buka(cardURL(c)); return (g, x, y) => g.drawImage(q, x, y, 200, 284); }
-    const [k, b] = petak(c), t = bertanda(c), q = t && await buka(tandaURL(t)); return (g, x, y) => { g.fillStyle = '#fff'; g.fillRect(x, y, 200, 284); g.drawImage(im, k * 300, b * 426, 300, 426, x, y, 200, 284); if (q) g.drawImage(q, x + 9, y + 221, 50, 50); };
+    const [k, b] = petak(c), t = bertanda(c), q = t && await buka(tandaURL(t)); return (g, x, y) => { g.fillStyle = '#fff'; g.fillRect(x, y, 200, 284); g.drawImage(im, k * 300, b * 426, 300, 426, x, y, 200, 284); if (q) g.drawImage(q, x + 9, y + (t === '4' ? 117 : 221), 50, 50); };
   }
   async function sisi() { // punggung rebah untuk pemain kiri dan kanan di meja 2D
     if (!tema.i) return sideURL(); const im = await muat(), [k, b] = petak('back'), v = document.createElement('canvas'), g = v.getContext('2d'); v.width = 142; v.height = 100; g.translate(142, 0); g.rotate(Math.PI / 2); g.drawImage(im, k * 300, b * 426, 300, 426, 0, 0, 100, 142); return v.toDataURL('image/webp', .9);

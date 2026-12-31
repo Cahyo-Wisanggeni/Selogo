@@ -6,7 +6,7 @@ const mk = i => [part + 1, i + 1, 77, 1234567];
 function bot(seed) { let x = seed * 2654435761 >>> 0; return n => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x % n; }; }
 function play(i, watch) {
   const n = 2 + i % 5, mode = i % 2 ? 41 : 31, r = bot(i + part * 1e5 + 1), pick = a => a[r(a.length)];
-  let s = B.create({ mode, sessions: 3, skill: ['23A', '23A', '', '2', '3A', '23'][i % 6], seed: mk(i), players: Array.from({ length: n }, (_, k) => ({ id: k, name: 'P' + k, seat: k })) }), k = 0, chain = 0;
+  let s = B.create({ mode, sessions: 3, skill: ['234A', '234A', '', '2', '34A', '23A'][i % 6], seed: mk(i), players: Array.from({ length: n }, (_, k) => ({ id: k, name: 'P' + k, seat: k })) }), k = 0, chain = 0;
   while (s.phase !== 'over') {
     A.ok(++k < 3000, 'tidak selesai');
     if (watch) {
@@ -34,11 +34,11 @@ function play(i, watch) {
       case 'pick': a = { t: 'pick', i: r(s.hands[s.ctx.to].length) }; break;
       case 'peek': a = { t: pick(['accept', 'ignore']) }; break;
     }
-    s = B.apply(s, { ...a, p }); A.ok(s, 'langkah sah ditolak');
+    const lalu = s; s = B.apply(s, { ...a, p }); A.ok(s, 'langkah sah ditolak'); if (watch && a.t === 'target' && lalu.ctx.k === 'A') { const e = s.ev.find(e => e.k === 'perisai'), punya = B.susun(lalu.skill).includes('4') && lalu.hands[a.to].some(c => B.rank(c) === '4'); A.equal(!!e, punya, 'kartu 4 selalu menahan 2 As, dan hanya kalau memang ada'); if (e) { tahan++; A.ok(lalu.hands[a.to].includes(e.c)); A.ok(s.open.includes(e.c) || s.phase === 'over' || s.phase === 'end'); } }
   }
   return s;
 }
-let turns = 0, quits = 0, joins = 0;
+let turns = 0, quits = 0, joins = 0, tahan = 0;
 for (let i = 0; i < games; i++) play(i, true);
 for (let i = 0; i < 60; i++) { const a = play(i), b = play(i); a.gid = b.gid = 0; A.deepEqual(a, b); } // seed sama, hasil sama
-console.log(`Bagian ${part}: ${games} permainan, ${turns} langkah, ${quits} kali ada yang keluar, ${joins} kali ada yang menyusul OK`);
+console.log(`Bagian ${part}: ${games} permainan, ${turns} langkah, ${quits} kali ada yang keluar, ${joins} kali ada yang menyusul, ${tahan} kali tertahan kartu 4 OK`);

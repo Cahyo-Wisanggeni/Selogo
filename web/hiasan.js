@@ -106,6 +106,12 @@ taruh(caping().map(g => put(g, [0, .0, 0], [.1, 0, .05])), .98, -2.95, .4);
     g.userData = { big, uap, api, geser(dz) { atas.position.z = -dz; bawah.position.z = dz; if (api) api.position.z = z0 + dz; } }; return g; // geser: isi meja mengikuti ujung meja panjang
   }
 
+  /* ---------- perisai kartu 4: pinggiran emas, dan motif kawung berdaun empat di tengahnya. Menghadap z positif, tingginya kira-kira 1 ---------- */
+  function perisai() {
+    const bidang = (k, d, z) => { const s = new T.Shape(); s.moveTo(0, .5 * k); s.bezierCurveTo(.13 * k, .41 * k, .27 * k, .37 * k, .4 * k, .37 * k); s.bezierCurveTo(.42 * k, -.05 * k, .29 * k, -.36 * k, 0, -.53 * k); s.bezierCurveTo(-.29 * k, -.36 * k, -.42 * k, -.05 * k, -.4 * k, .37 * k); s.bezierCurveTo(-.27 * k, .37 * k, -.13 * k, .41 * k, 0, .5 * k); return new T.ExtrudeGeometry(s, { depth: d, bevelEnabled: true, bevelSize: .016, bevelThickness: .016, bevelSegments: 3, curveSegments: 16 }).translate(0, 0, z); };
+    return weld(dye(bidang(1, .05, -.05), '#f2b73c'), dye(bidang(.84, .012, .03), (x, y) => (x < 0 ? '#c2573a' : '#a5432b')), ...[45, 135, 225, 315].map(a => dye(put(put(ball(.5, 14, 10), [0, .14, 0], [0, 0, 0], [.105, .24, .05]), [0, -.02, .062], [0, 0, a * PI / 180]), PUTIH)), dye(put(ball(.036, 12, 9), [0, -.02, .078]), MADU));
+  }
+
   /* ---------- piala pemenang sesi ---------- */
   function piala(mat) {
     const E = '#ffc83d', o = new T.Mesh(weld(dye(put(rbox(.13, .045, .13, .014), [0, .023, 0]), '#5d3220'), dye(put(rbox(.06, .018, .006, .003), [0, .024, .066]), E), dye(lathe([[.045, .045], [.04, .058], [.016, .07], [.013, .1], [.024, .115], [.055, .14], [.072, .185], [.078, .235], [.084, .242], [.076, .246], [.068, .235], [.06, .185], [0, .14]], 30), E), ...[-1, 1].map(k => dye(put(ring(.034, .008, TAU, 20, 8), [k * .084, .19, 0], [0, 0, 0], [.85, 1.1, 1]), E))), mat.gloss);
@@ -197,5 +203,5 @@ taruh(caping().map(g => put(g, [0, .0, 0], [.1, 0, .05])), .98, -2.95, .4);
       } };
   }
 
-  Object.assign(W, { props, cat, piala, gerak, dadu, SISI });
+  Object.assign(W, { props, cat, piala, perisai, gerak, dadu, SISI });
 })(self);

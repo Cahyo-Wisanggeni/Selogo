@@ -27,6 +27,11 @@ for (let i = 0; i < 150; i++) main([[1, 2, 3], [2, 2, 2, 2], [3, 1, 3, 2]][i % 3
   }
   A.equal(Bot.langkah(B.view(meja('4C', 3), 0), 0, 3, tetap(7)).t, 'stock');
 }
+// Kartu 4: bot yang sudah mengintipnya (Mode Dadu) tidak menyerang pemegangnya dengan 2 As, dan yang belum tahu tidak terpengaruh.
+{
+  const H = [['KS', 'QS', 'AS', '9D'], ['QH', '8C', '4C', '7D'], ['JS', '10H', '5C', '6D'], ['9H', '7H', '6C', '2D']], meja = tahu => { const s = B.create({ mode: 41, sessions: 1, dadu: 2, players: H.map((_, k) => ({ id: 'b' + k, name: 'B' + k, seat: k })) }), pakai = new Set([...H.flat(), '8H', 'AH']); Object.assign(s, { hands: H.map(h => h.slice()), open: ['8H', 'AH'], stock: B.SUITS.flatMap(x => B.RANKS.map(r => r + x)).filter(c => !pakai.has(c)), fresh: H.map(() => []), turn: 0, actor: 0, drawn: true, phase: 'target', ctx: { k: 'A' }, ev: [], log: [{ k: 'lead', p: 0 }] }); s.dadu.efek = []; s.dadu.tahu = tahu; return s; };
+  let kena = 0, buta = 0; for (let i = 0; i < 90; i++) { if (Bot.langkah(B.view(meja([{ oleh: 0, p: 1, c: '4C' }]), 0), 0, 2, tetap(i)).to === 1) kena++; if (Bot.langkah(B.view(meja([{ oleh: 2, p: 1, c: '4C' }]), 0), 0, 2, tetap(i)).to === 1) buta++; } A.equal(kena, 0, 'menyerang perisai yang sudah ia lihat'); A.ok(buta > 15 && buta < 50, 'tahu dari mana? ' + buta);
+}
 // nama bot harus sama dengan daftar avatar di art.js
 global.self = global; global.document = { createElement: () => ({ getContext: () => null }) }; require('../web/art.js'); A.deepEqual(Bot.NAMA, BK.art.FOLK.map(f => f[0])); A.equal(Bot.NAMA.length, B.LOOKS);
 A.ok(!B.valid({ ...main([1, 2], 41, 5), players: [{ name: 'x', seat: 0, bot: 9 }, { name: 'y', seat: 2 }] }));

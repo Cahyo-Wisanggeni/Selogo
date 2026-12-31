@@ -82,6 +82,7 @@
     const latar = new T.Mesh(new T.CircleGeometry(1, 56), new T.MeshBasicMaterial({ fog: false, toneMapped: false })), warna = new T.Color('#c0c6ff'); latar.userData.k = 0; latar.visible = false; world.add(latar);
     const barang = W.barang(mat); world.add(...barang, barang.tumpah); // cetakannya saja; yang terbang dibuat di bekas.js
     const dadu = [0, 1, 2].map(() => { const m = W.dadu(mat); m.visible = false; pile.add(m); return m; }); let mataDadu = ''; const BESAR = 1.5;
+    const tameng = new T.Mesh(W.perisai(), mat.gloss), kilau = new T.Sprite(new T.SpriteMaterial({ map: mat.glow, color: W.MADU, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false })), gelang = new T.Mesh(new T.RingGeometry(.42, .5, 48), new T.MeshBasicMaterial({ color: W.MADU, transparent: true, opacity: 0, depthWrite: false, side: T.DoubleSide })); tameng.visible = kilau.visible = gelang.visible = false; world.add(kilau, gelang, tameng); // perisai kartu 4
     const trofi = W.piala(mat); trofi.userData.seat = null; world.add(trofi);
     const jar = W.bottle(mat); jar.visible = false; world.add(jar);
     const bits = (() => { const n = 130, m = new T.InstancedMesh(new T.PlaneGeometry(.075, .05), new T.MeshStandardMaterial({ side: T.DoubleSide, roughness: .5 }), n), c = new T.Color(); const warnai = () => { for (let i = 0; i < n; i++) m.setColorAt(i, c.set([rasa.penanda ? '#1b1a20' : '#f8c451', '#ffffff', rasa.pokok, rasa.penanda || '#f5e3b8', rasa.tepi][i % 5])); m.instanceColor.needsUpdate = true; }; warnai(); m.count = n; m.visible = false; m.frustumCulled = false; world.add(m); return { m, t: -1, at: v3(), warnai }; })();
@@ -381,6 +382,17 @@
         world.remove(m); focus = null;
       },
       async peek({ seat, to, me }) { const p = me ? null : at(seat), q = at(to); if (q) mood(q, 'oh', 1200); if (p) { const g = q ? slotWorld(q, 1, q.cards.length).p : tepi(to, .95, .16); g.lerp(p.root.localToWorld(v3(0, .8, .45)), .48); await reach(p, g, 280); await nap(260); await relax(p, 260); } },
+      // Kartu 4 menahan 2 As: tangan penyerang mengarah ke `to`, membentur perisai, lalu mundur. Kalau aku yang dilindungi, perisainya berdiri di depan mataku.
+      async perisai({ seat, to, me, kena }) {
+        const f = me ? null : at(seat), g = at(to), dekat = dariMata(), milikku = !g || g.aku, besar = !dekat ? .85 : milikku ? .34 : .5, p = () => (milikku ? (dekat ? dariLayar(cw * .5, ch * .5, 1.05) : v3(0, .6, 0)) : g3.copy(cam.position).sub(depanku.copy(tepi(to, .8, .4))).setLength(.24).add(depanku).clone()); /* sedikit ke arah kamera, supaya kipas kartunya tidak menembus */ if (g) mood(g, 'win', 2200); let bentur = false;
+        tameng.visible = kilau.visible = gelang.visible = true; focus = g && !g.aku ? g.head : null; const ulur = f && reach(f, headAt(f, .1).lerp(p(), .62), 330);
+        await tween(1250, k => {
+          const t = k * 1.25, s = (t < .3 ? EASE.back(t / .3) : t > 1.08 ? 1 - ((t - 1.08) / .17) ** 2 : 1) * besar, u = t - .34, getar = u > 0 ? Math.sin(u * 34) * Math.exp(-u * 7) : 0, titik = p(); if (u >= 0 && !bentur) { bentur = true; kena?.(); if (f) mood(f, 'oh', 1600); }
+          tameng.position.copy(titik); tameng.quaternion.copy(cam.quaternion); tameng.rotateY((t < .3 ? (1 - t / .3) * -2.4 : 0) + getar * .2); tameng.rotateZ(getar * .09); tameng.scale.setScalar(Math.max(.001, s * (1 + Math.max(0, getar) * .1)));
+          const w = Math.max(0, u) / .5, pudar = u > 0 && w < 1 ? 1 - w : 0; gelang.position.copy(titik); gelang.quaternion.copy(cam.quaternion); gelang.scale.setScalar(Math.max(.001, besar * (1 + EASE.out(Math.min(1, w)) * 1.5))); gelang.material.opacity = pudar * .85; kilau.position.copy(titik); kilau.scale.setScalar(besar * 3.2); kilau.material.opacity = (u > 0 ? .28 + .6 * Math.exp(-u * 6) : .28 * Math.min(1, t / .3)) * Math.min(1, s / besar); stir(60);
+        }, x => x);
+        tameng.visible = kilau.visible = gelang.visible = false; focus = null; if (f) { await ulur; relax(f, 260); } stir(300);
+      },
       // botol kecap diputar searah jarum jam, berhenti menunjuk pemain pertama
       async spin(seat, tick) {
         jar.visible = true; jar.scale.setScalar(.001); const a = arah(seat), start = V.az + .5; let last = 0;

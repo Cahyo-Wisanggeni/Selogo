@@ -63,6 +63,8 @@ Warna antarmukanya ada di `:root[data-latar]` (`web/style.css`), warna dunia, ca
 
 **Undian kartu skill.** Empat baris miring 15 derajat dengan garis krem, bergulir kanan, kiri, kanan, kiri, lalu berhenti satu per satu. Hasilnya dari engine; layar hanya menampilkannya. Lamanya dihitung `UNDIAN` di `bot.js` supaya bot dan timer menunggu.
 
+**Perisai kartu 4.** Pinggiran emas, bidang bata, dan bunga kawung berdaun empat, sama dengan segel di kartunya. Muncul 1,25 detik di antara penyerang dan yang diserang, atau di depan mata kalau pemain sendiri yang dilindungi. Bentuknya `perisai()` di `web/hiasan.js`, geraknya `perisai` di `web/scene.js`.
+
 **Kartu skill dadu.** Bidang 120 x 164, sinar dan warna dasarnya mengikuti latar lewat variabel CSS. Bingkai emas untuk kartu kuat, krem untuk yang ringan. Satu lambang per kartu dengan outline cokelat tua, tanpa emoji. Resepnya di `web/jurus.js`; efeknya ditulis sekali saja di `dadu.js`.
 
 **Avatar.** Delapan tokoh memakai rangka dan gerakan yang sama. Resepnya di `web/tokoh.js`: rambut, kepala, dan badan ditulis sebagai gabungan bola, telur, dan batang yang dilebur halus, lalu dijadikan permukaan. Nama dan warna latarnya di `web/art.js`, jumlahnya di `engine.js` (`LOOKS`). Wajah kecilnya (`wajah-*.webp`) dipotret dari model 3D dengan `alat/wajah.js`, jadi harus dibuat ulang kalau modelnya berubah. Di layar pilih avatar, latarnya polos mengikuti warna tokohnya. Tingkahnya (bersin, mengintip, mengawasi, dan lainnya) ada di `web/hidup.js`; jalur tangannya tidak boleh menembus kartu, kepala, atau meja, jadi periksa dari beberapa arah setelah mengubahnya.

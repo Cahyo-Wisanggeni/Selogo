@@ -35,7 +35,7 @@ Kamu pegang empat kartu. Tiap giliran ambil satu, lalu buang satu. Kartu yang lo
 
 As bernilai 11. J, Q, dan K bernilai 10. Kartu lain sesuai angkanya. Kalau dihitung, jalan ke 41 cuma satu: As ditambah tiga kartu bernilai 10, semuanya selogo. Dari situ namanya.
 
-Lalu ada tiga kartu yang bikin ribut.
+Lalu ada empat kartu yang bikin ribut.
 
 <table>
   <tr>
@@ -45,6 +45,10 @@ Lalu ada tiga kartu yang bikin ribut.
   <tr>
     <td><img src="docs/skill-3.webp" width="100" alt="Kartu 3 hati di depan kartu tertutup"></td>
     <td><b>Buang 3: ambil kartu orang.</b><br>Tunjuk lawan, tarik satu kartunya tanpa melihat. Cocok? Tekan <b>Ambil</b>. Tidak? Tekan <b>Abaikan</b>, lalu ambil dari tumpukan tertutup.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/skill-4.webp" width="100" alt="Kartu 4 wajik menutupi As waru"></td>
+    <td><b>Pegang 4: perisai.</b><br>Ada yang mengincar kartumu pakai dua As? Tertahan, dan ia tidak sempat melihat apa-apa. Kartu 4-mu langsung terbuang, lalu kalian berdua mengambil dari tumpukan tertutup.</td>
   </tr>
   <tr>
     <td><img src="docs/skill-as.webp" width="100" alt="As waru dan As wajik"></td>

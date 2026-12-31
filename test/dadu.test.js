@@ -68,6 +68,13 @@ const uji = {
 };
 for (const k of D.KUNCI) { A.ok(uji[k], 'belum diuji: ' + k); uji[k](); }
 
+/* perisai kartu 4 bersama efek dadu */
+{ const serang = (efek = [], tangan = ['4C', '9S', '7H', 'QD']) => { const s = meja('kebal', { tangan: [T4[0], tangan, T4[2]], open: ['8H', 'AH'], efek }); Object.assign(s, { drawn: true, phase: 'target', ctx: { k: 'A' } }); return jalan(tenang(s), { t: 'target', to: 1 }); };
+  let s = serang(); A.equal(s.ev[0].k, 'perisai'); A.equal(s.open.at(-1), '4C'); A.equal(s.phase, 'discard'); A.equal(s.hands[1].length, 4); A.equal(s.hands[0].length, 5);
+  for (const k of ['tangkis', 'pantul']) { s = serang([{ k, p: 1 }]); A.equal(s.ev[0].k, k); A.ok(!s.ev.some(e => e.k === 'perisai')); A.ok(!ef(s, k)); if (k === 'tangkis') A.ok(s.hands[1].includes('4C'), 'Tangkis dari dadu terpakai lebih dulu, kartu 4 tetap di tangan'); }
+  s = serang([{ k: 'gembok', p: 1, c: '4C' }]); A.equal(s.phase, 'pick', 'kartu 4 yang digembok tidak bisa dibuang, jadi tidak menahan'); s = serang([{ k: 'gembok', p: 1, c: '4C' }], ['4C', '4S', '7H', 'QD']); A.equal(s.open.at(-1), '4S');
+  s = serang([{ k: 'bungkam', p: 1, s: 0 }]); A.equal(s.phase, 'pick', 'yang dibungkam tidak bisa memakai skill, termasuk perisai');
+  s = serang([{ k: 'kuncidiri', p: 1, c: '4C', s: 1 }]); A.equal(s.open.at(-1), '4C'); A.ok(!ef(s, 'kuncidiri')); }
 /* waktu habis dan pemain hilang */
 { let s = B.pass(jalan(meja('tukarpilih'), pakai, kartu('4D')), true); empat(utuh(s)); A.deepEqual(s.hands[0], T4[0]); A.ok(!s.drawn, 'waktu habis saat memilih = Abaikan, gilirannya tetap ada'); s = B.pass(meja('kebal'), true); empat(s); A.equal(s.dadu.efek.length, 0);
   s = utuh(B.pass(jalan(meja('duapilih'), pakai), true)); empat(s); A.deepEqual(s.hands[0], T4[0], 'dua kartu yang baru diambil dibuang'); s = B.pass(jalan(meja('intipsatu'), pakai, lawan(1)), true); empat(s);
