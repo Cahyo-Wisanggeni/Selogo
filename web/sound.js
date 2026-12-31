@@ -25,24 +25,29 @@
   // Hasil kompresi bergeser beberapa milidetik, dan besarnya beda di tiap browser. Letupan kecil di awal rekaman menunjukkan pergeseran itu.
   const geserAwal = (b, tanda) => { const x = b.getChannelData(0), n = Math.min(x.length, b.sampleRate * .28); for (let i = 0; i < n; i++) if (Math.abs(x[i]) > .3) return i / b.sampleRate - tanda; return 0; };
   async function muat() {
-    try { const [d, ...b] = await awal, e = await Promise.all(b.map(x => urai(x.slice(0)))); R.efek = e.map(buf => ({ buf, geser: geserAwal(buf, d.tanda) })); R.daftar = d; R.ada = true; aturKeras(); if (want) roll(); } catch { cadangan(); }
+    try { const [d, ...b] = await awal, e = await Promise.all(b.map(x => urai(x.slice(0)))); R.efek = e.map(buf => ({ buf, geser: geserAwal(buf, d.tanda) })); R.daftar = d; R.ada = true; aturKeras(); if (want) roll(); tambahan(d).catch(() => {}); } catch { cadangan(); }
   }
+  async function tambahan(d) { const buf = await urai(await ambil('efek-tiga.aac', 'arrayBuffer')); R.efek[2] = { buf, geser: geserAwal(buf, d.tanda) }; } // bunyi Ultimate dan Oyen menyusul, jadi pembukaannya tidak menunggu
   function cadangan() { R.gagal = true; M = BK.musik?.buat({ ctx, hiss, keluar: tune, alam }) || null; pesan(); if (want) roll(); }
   function rekam(nama) { // lagu dan suasana diunduh saat dibutuhkan; yang lama dilupakan supaya hemat memori
     if (!R.simpan.has(nama)) { const p = ambil(nama + '.aac', 'arrayBuffer').then(urai); p.catch(() => R.simpan.delete(nama)); R.simpan.set(nama, p); } return R.simpan.get(nama);
   }
 
-  const MENURUT = new Set('tik henti huruf lempar kena pantul muncul detik detak klakson ember ayam meong lampu dengung piano'.split(' ')); // variannya dipilih oleh tingkat, yang lain diacak
+  const MENURUT = new Set('tik henti huruf lempar kena pantul muncul detik detak klakson ember ayam meong lampu dengung piano bolamuncul hitung'.split(' ')); // variannya dipilih oleh tingkat, yang lain diacak
   const GOYANG = { kuah: .05, basah: .06, draw: .05, deal: .06, drop: .05, flip: .05, sorot: .1, lempar: .05, kena: .05, pantul: .1, tampar: .05, ember: .05, tawa: .06, kaget: .05, marah: .05, tepuk: .03, ayam: .06, meong: .07, per: .05, meriam: .05, kembang: .06, ledak: .04 }; // sedikit beda tiap kali; yang bernada tidak digeser
-  const MENGALAH = { giliran: [1.5, .3], ingat: [1.1, .45], incar: [1.3, .35], skill: [1.1, .45], ace: [1.9, .3], dadu: [1.1, .5], cocok: [1, .5], habis: [1.1, .4], ledak: [1.6, .2], piano: [1.8, .2], undi: [5.2, .2], terpilih: [1, .45], buka: [3.4, .01], win: [6.2, .01], juara: [4.2, .02], end: [1.9, .12] }; // [detik, sisa kerasnya musik]
+  const MENGALAH = { giliran: [1.5, .3], ingat: [1.1, .45], incar: [1.3, .35], skill: [1.1, .45], ace: [1.9, .3], dadu: [1.1, .5], cocok: [1, .5], habis: [1.1, .4], ledak: [1.6, .2], piano: [1.8, .2], undi: [5.2, .2], terpilih: [1, .45], buka: [3.4, .01], win: [6.2, .01], juara: [4.2, .02], end: [1.9, .12],
+    energipenuh: [1.2, .5], bolalangka: [1.4, .4], panggung: [1.2, .45], hitung: [.9, .25], rebut: [1.3, .25], klaim: [.9, .5], klaimlangka: [1.6, .35], ulti: [2, .2], ultilangka: [2.6, .12], kabul: [2.4, .3], oyenpenuh: [1.5, .35], oyenamuk: [3, .06], oyennguap: [2.4, .15], amukreset: [2.4, .15], amuktornado: [2.4, .25], waktuhenti: [1, .001], waktumundur: [3, .001], waktulanjut: [.6, .001] }; // [detik, sisa kerasnya musik]
+  const MIRIP = { energi: 'tik', energipenuh: 'cocok', bolamuncul: 'muncul', bolalangka: 'cocok', bolasimpan: 'terbang', panggung: 'undi', hitung: 'turn', rebut: 'henti', klaim: 'ambil', klaimlangka: 'terpilih', lepas: 'per', sedot: 'steal', ulti: 'skill', ultilangka: 'ace', kabul: 'mendarat', oyenkesal: 'marah', oyensenang: 'meong', oyengeram: 'marah', oyenpenuh: 'habis', oyenamuk: 'ace', amukjudul: 'colek', oyennguap: 'meong', bisik: 'ingat', waktuhenti: 'habis', waktumundur: 'tegang', waktulanjut: 'terpilih', amukcakar: 'steal', amukekor: 'lempar', amukbongkar: 'pesta', amukzoom: 'per', amukrezeki: 'bunga', amukbisik: 'incar', amukklepto: 'steal', amuktornado: 'angin', amukkasih: 'bunga', amukreset: 'pesta' }; // penggantinya kalau rekaman Ultimate dan Oyen belum atau gagal dimuat
   const JEDALAGU = { win: 6.19, juara: 4.11, end: 2.7 }, terakhir = {}; // lagu kemenangan masuk tepat di ketukan setelah fanfarenya
+  const panjang = new Map(); // fanfare yang sedang berbunyi, supaya bisa dihentikan oleh Putar Balik Waktu
   function putarRekaman(k, x = 0, pan = 0, kuat = 1, tunda = 0) {
+    if (MIRIP[k] && !(R.efek[2] && R.daftar.efek[k])) return putarRekaman(MIRIP[k], x, pan, kuat, tunda);
     const V = R.daftar.efek[k]; if (!V) return; let i = 0;
     if (k === 'detik') i = Math.max(0, Math.min(4, x - 1)); else if (MENURUT.has(k)) { if (k === 'dengung' && x > 1) return; i = Math.min(V.length - 1, x | 0); } else if (V.length > 1) { i = Math.floor(Math.random() * (V.length - 1)); if (i >= (terakhir[k] ?? V.length)) i++; terakhir[k] = i; } // varian yang sama tidak pernah berturut-turut
     const [b, dari, lama] = V[i], s = R.efek[b], t = ctx.currentTime + .004 + tunda, n = ctx.createBufferSource(), g = ctx.createGain(); let laju = 1 + (Math.random() * 2 - 1) * (GOYANG[k] || 0), p = kuat ?? 1;
     if (k === 'genderang') { p = .35 + .65 * x; laju = .9 + .35 * x; } else if (k === 'pantul') p = .3 + .9 * p; if (GOYANG[k]) p *= .9 + Math.random() * .2;
     n.buffer = s.buf; n.playbackRate.value = laju; g.gain.value = p; n.connect(g); let u = g; if (pan && ctx.createStereoPanner) { u = ctx.createStereoPanner(); u.pan.value = Math.max(-1, Math.min(1, pan)) * .85; g.connect(u); } u.connect(fxR); n.start(t, Math.max(0, dari + s.geser), lama + .02);
-    const d = k === 'lampu' && !x ? [3.3, .12] : MENGALAH[k]; if (d) senyap(t, ...d); return () => { g.gain.setTargetAtTime(0, ctx.currentTime, .03); };
+    const d = k === 'lampu' && !x ? [3.3, .12] : MENGALAH[k]; if (d) senyap(t, ...d); if (k === 'win' || k === 'juara') { panjang.set(k, [n, g]); n.onended = () => { if (panjang.get(k)?.[0] === n) panjang.delete(k); }; } return () => { g.gain.setTargetAtTime(0, ctx.currentTime, .03); };
   }
 
   /* ---------- lagu dan suasana: berputar tanpa sambungan; lapisan ketuknya naik saat permainan memanas ---------- */
@@ -188,7 +193,12 @@
 
   BK.sound = {
     wake: safe(wake), // play(kunci, tingkat, kiri-kanan -1..1, kuat)
-    play: safe((k, x, pan, kuat, tunda = 0) => { if (ctx?.state !== 'running' || !(vol.fx > 0)) return; const kini = performance.now(); if (!tunda) { if (kini - (akhir[k] ?? -1e4) < (JEDA[k] ?? 60)) return; akhir[k] = kini; } if (R.ada) return putarRekaman(k, x, pan ?? sisi, kuat, tunda); return seimbang(k, pan ?? sisi, () => KIT[k]?.(ctx.currentTime + .005 + tunda, x, kuat)); }), // tunda: detik, dijadwalkan di jam suara supaya tetap tepat walau halaman sedang sibuk. Hasilnya fungsi untuk membatalkannya
+    play: safe((k, x, pan, kuat, tunda = 0) => { if (ctx?.state !== 'running' || !(vol.fx > 0)) return; const kini = performance.now(); if (!tunda) { if (kini - (akhir[k] ?? -1e4) < (JEDA[k] ?? 60)) return; akhir[k] = kini; } if (R.ada) return putarRekaman(k, x, pan ?? sisi, kuat, tunda); if (!KIT[k]) k = MIRIP[k]; return seimbang(k, pan ?? sisi, () => KIT[k]?.(ctx.currentTime + .005 + tunda, x, kuat)); }), // tunda: detik, dijadwalkan di jam suara supaya tetap tepat walau halaman sedang sibuk. Hasilnya fungsi untuk membatalkannya
+    henti: safe(() => { // Putar Balik Waktu: fanfare dan musiknya melambat lalu mati, seperti piringan hitam yang ditahan jari. Musik biasa kembali lewat music()
+      if (!ctx) return; const t = ctx.currentTime, pelan = n => { const r = n.playbackRate; r.cancelScheduledValues(t); r.setValueAtTime(r.value, t); r.exponentialRampToValueAtTime(.06, t + .55); };
+      for (const [n, g] of panjang.values()) { pelan(n); g.gain.setTargetAtTime(0, t + .4, .05); n.stop(t + .8); } panjang.clear();
+      if (T) { T.sumber.forEach(pelan); tutupLagu(T, t + .45, .1); T = null; } urutT++; mulaiPada = t; if (timer) { clearInterval(timer); timer = 0; if (P) M.tutup(P, t, .3); P = null; }
+    }),
     dari: pan => { sisi = pan || 0; }, // arah bawaan untuk bunyi berikutnya, 0 = tengah
     redam: safe((kuat = 1, lama = 1.5) => { if (!tutup) return; const t = ctx.currentTime, f = tutup.frequency; f.cancelScheduledValues(t); f.setValueAtTime(Math.min(f.value, 20000), t); f.exponentialRampToValueAtTime(900 - 560 * kuat, t + .03); f.setValueAtTime(900 - 560 * kuat, t + .12 + lama * .25); f.exponentialRampToValueAtTime(20000, t + .12 + lama); }), // telinga teredam sebentar
     volume: safe((f, m) => { vol = { fx: f / 100, music: m / 100 }; if (ctx) aturKeras(); }),

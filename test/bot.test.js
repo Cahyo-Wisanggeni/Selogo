@@ -26,6 +26,11 @@ for (let i = 0; i < 150; i++) main([[1, 2, 3], [2, 2, 2, 2], [3, 1, 3, 2]][i % 3
     A.ok(s.log.some(e => e.k === 'take' && e.c === '2C')); A.notEqual(s.open.at(-1), '2C'); A.equal(Bot.langkah(B.view(meja('2C', 3, 'QD'), 0), 0, 3, tetap(7)).t, 'stock');
   }
   A.equal(Bot.langkah(B.view(meja('4C', 3), 0), 0, 3, tetap(7)).t, 'stock');
+  // buangannya hanya berisi 2, 3, dan 4: tidak ada yang bisa dikorek, jadi kartu 2-nya tidak boleh dioper bot selamanya
+  for (const dadu of [0, 2]) for (const bot of [1, 2, 3]) for (const open of [['3S', '2S', '2H'], ['3C', '2C', '4C', '2S'], ['3S', '4S', '3H', '2H']]) for (const H of [[['6C', '10C', 'JC', '5H'], ['6D', '5S', 'QS', 'JS']], [['KH', 'JH', 'QH', '5H'], ['5C', '9C', '8C', '6C']]]) {
+    let s = B.create({ mode: 41, sessions: 1, dadu, seed: [5, 1, 4, 1], players: H.map((_, i) => ({ id: 'b' + i, name: 'B' + i, seat: i, look: i, bot })) }), k = 0; const pakai = new Set([...H.flat(), ...open]); Object.assign(s, { hands: H.map(h => [...h]), open: [...open], stock: [...s.stock, ...s.open, ...s.hands.flat()].filter(c => !pakai.has(c)), turn: 0, actor: 0, phase: 'draw' }); A.ok(B.valid(s)); const awal = s.stock.length;
+    while (s.phase !== 'over' && s.stock.length === awal) { s = B.apply(s, { ...(s.phase === 'dadu' ? { t: 'abaikan' } : Bot.langkah(B.view(s, s.actor), s.actor, bot, tetap(7 + k))), p: s.actor }); A.ok(++k < 80, `${Bot.TINGKAT[bot - 1]} mengoper kartu 2 terus`); }
+  }
 }
 // Kartu 4: bot yang sudah mengintipnya (Mode Dadu) tidak menyerang pemegangnya dengan 2 As, dan yang belum tahu tidak terpengaruh.
 {

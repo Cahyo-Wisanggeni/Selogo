@@ -1,4 +1,4 @@
-"""Semua efek suara SELOGO. Jalankan: python efek.py <folder hasil> [nama ...]
+"""Semua efek suara SELOGO. Jalankan: python efek.py <folder hasil> [nama ...]  (nama 'tiga' berarti semua efek Ultimate dan Oyen)
 Bahannya kartu, kayu, kalimba, marimba, gendang, dan suara jenaka. Nada-nadanya dari C D E G A, jadi selalu cocok dengan musiknya."""
 import sys, json
 from bunyi import *
@@ -354,6 +354,132 @@ efek('juara', -12.5, lambda: lapis(*_R(.3, 6), (orkes(_fanfare('F/G C C', 126, '
 efek('end', -16, lambda: ruangi(lapis(*[(mar(m, .7), t, .8) for m, t in ((76, 0), (74, .24), (72, .48), (67, .72), (72, 1.14))], *[(vib(m, .5), t, .4) for m, t in ((64, 0), (62, .24), (60, .48), (59, .72), (60, 1.14), (67, 1.14))], (N(hampar([48, 60, 64, 67], 1.6, 1, 7, 1500, .5, 1.3)), .1, .4), (nil(48, .7), 1.14, .5), (tepukan(2.4, 12, 4, .2, .4), 1.2, .16)), .26, 1.3))
 
 
+# ---------- Ultimate dan Oyen. Dikumpulkan di berkas sendiri (efek-tiga), jadi rekaman yang lama tidak ikut berubah ----------
+TIGA = set()
+def tiga(n, k, *f): efek(n, k, *f); TIGA.add(n)
+
+
+def zap(l=.22, a=2400, b=700, benih=0):
+    """Percik listrik: nada yang turun cepat dengan retakan kecil di atasnya."""
+    n, r = int(l * SR), acak(('zap', benih))
+    f = np.geomspace(a, b, n) * (1 + .05 * np.sign(np.sin(PI2 * 61 * np.arange(n) / SR)))
+    y = np.sin(PI2 * np.cumsum(f) / SR + 1.6 * np.sin(PI2 * np.cumsum(f * .5) / SR))
+    return N(y * np.linspace(1, 0, n) ** 1.4 * masuk(n, 3) + .5 * np.resize(derau(l, 1800, 5200, l / 3, .6, 1, benih, .08), n))
+
+
+def kilau(l=1.2, n=16, benih=0, dari=88, ke=108):
+    """Serbuk nada tinggi yang bertebaran."""
+    r, T = acak(('kilau', benih)), [m for m in range(dari, ke) if m % 12 in (0, 2, 4, 7, 9)]
+    return lapis(*[(gen(T[r.integers(len(T))], .4, i), l * (i / n) ** 1.1 + r.uniform(0, .03), r.uniform(.15, .5) * (1 - .5 * i / n), r.uniform(-.8, .8)) for i in range(n)])
+
+
+def kucing(l, f0, vok, amp, serak=.1, nafas=.1, skala=1.2, benih=0): return N(vokal(l, f0, vok, amp, nafas, serak, skala, benih))
+
+
+def geram(l, f=72, naik=1.25, benih=0):
+    """Geraman dari dasar tenggorokan, bergetar kira-kira 23 kali sedetik."""
+    n = int(l * SR)
+    t = np.arange(n) / SR
+    y = kucing(l, [(0, f), (.6, f * naik), (1, f * .9)], [(0, 'o'), (.5, 'a'), (1, 'o')], [(0, 0), (.2, .7), (.75, 1), (1, 0)], .7, .3, 1, benih)
+    return N(y * (.55 + .45 * np.sin(PI2 * (23 * t + .6 * np.sin(t * 5)))))
+
+
+def dengkur(l, benih=0):
+    """Dengkuran senang: hembusan pelan yang terputus-putus, keluar lalu masuk."""
+    n, r = int(l * SR), acak(('dengkur', benih))
+    t = np.arange(n) / SR
+    d = np.clip(np.sin(PI2 * 25 * t + .8 * np.sin(PI2 * 1.1 * t)), 0, 1) ** 3
+    y = saring(r.normal(size=n), 'bandpass', (110, 640)) * d + .6 * np.sin(PI2 * 50 * t) * d
+    return N(y * (.55 + .45 * np.sin(PI2 * 1.15 * t - 1)) * masuk(n, 120) * np.linspace(1, .2, n) ** .5)
+
+
+def kresek(l, n, benih=0, g=1.):
+    """Banyak kartu bergerak sekaligus."""
+    r = acak(('kresek', benih))
+    return lapis(*[(geser(.07 + .06 * r.random(), i + benih * 40, (1900 * g, 3300 * g)), l * i / n + r.uniform(0, .03), r.uniform(.3, .8), r.uniform(-.7, .7)) for i in range(n)])
+
+
+def berdetak(l, jeda, benih=0, naik=0.):
+    """Roda jam: tik, tak, tik, tak."""
+    K, t, i = [], .002, 0
+    while t < l - .05: K.append((t, 1 if i % 2 == 0 else .7)); t += jeda * (1 - naik * t / l); i += 1
+    return N(N(benturan(GIGI, l, K[::2], .0008, benih, 1.15, 5200)) + .9 * N(benturan(GIGI, l, K[1::2] or K, .0008, benih + 1, .82, 4200)) + .35 * N(benturan(KAYU, l, K, .0012, benih + 2, 2.8, 2600)))
+
+
+# energi
+tiga('energi', -30, *[lambda b=b: ruangi(lapis(*arp(kal, [[79, 84], [81, 86], [84, 88]][b], .055, .7, .01), (zap(.12, 1500 + 200 * b, 2600, b), 0, .1)), .14, .6) for b in range(3)])
+tiga('energipenuh', -17.5, lambda: ruangi(lapis((desir(.5, [(0, 260), (1, 3000)], .9, .6, 1.8, 41), 0, .4), *[(zap(.1, 900 * 1.24 ** i, 1300 * 1.24 ** i, i), .05 + i * .075, .13 + .02 * i, -.4 + .16 * i) for i in range(6)], (timpani(48), .5, .7), *arp(vib, [60, 67, 72, 76], .02, .5, .5), *arp(kal, [79, 84, 88, 91, 96], .06, .75, .5), (kilau(.9, 12, 1), .55, .3), (N(hampar([60, 67, 72, 76], .7, 1, 41, 1900, .06, 1)), .5, .35)), .28, 1.4))
+
+# bola Ultimate
+tiga('bolamuncul', -21, *[lambda x=x: ruangi(lapis((titik([260, 280, 310, 330, 360, 400][x], .09, 1.5), 0, .7), (N(kulit(110, .3, .8, .7, .03, .1, .1, x, (200, 900))), .03, .5), (vib([60, 64, 67, 69, 72, 76][x], .65), .05, .8), (kal([72, 76, 79, 81, 84, 88][x], .7), .05, .6), (kal([84, 88, 91, 93, 96, 100][x], .5), .14, .22)), .24, 1.1) for x in range(6)])
+tiga('bolalangka', -15.5, lambda: ruangi(lapis((desir(.34, [(0, 300), (1, 3400)], .92, .6, 1.9, 42), 0, .4), (timpani(48), .3, .85), (gong(65.4, 3, .7), .3, .45), (N(hampar([60, 64, 67, 71, 76], .9, 1, 42, 2000, .05, 1.3)), .3, .6), *arp(gen, [84, 88, 91, 96, 100, 103], .07, .42, .32), *arp(vib, [72, 79, 84], .07, .4, .32), (kilau(1.4, 18, 2), .4, .3)), .32, 1.8))
+tiga('bolasimpan', -24, lambda: ruangi(lapis((desir(.5, [(0, 2600), (1, 420)], .3, .6, 1.6, 43), 0, .55), *arp(kal, [91, 88, 84, 79, 72], .055, .55, .02), (titik(420, .1, -.6), .3, .4)), .24, 1))
+tiga('panggung', -17.5, lambda: ruangi(lapis((desir(.7, [(0, 160), (1, 1700)], .8, .7, 1.8, 44), 0, .5), (beduk(56, 1, 1.4), .42, .8), (N(hampar([48, 55, 62, 67], 1, 1, 43, 1500, .4, 1.1)), .15, .75), *arp(vib, [67, 74, 79], .1, .3, .45)), .3, 1.6))
+tiga('hitung', -14.5, *[lambda x=x: ruangi(lapis((beduk([62, 66, 72][x], 1, .9), 0, 1), (timpani([48, 50, 52][x]), 0, .6), (vib([72, 74, 76][x], .8), 0, .65), (N(benturan(KAYU, .3, [(.001, 1)], .0014, 45, 3.2 + .4 * x, 4200)), 0, .5), (desir(.55, [(0, 420), (1, 1500 + 500 * x)], .92, .6, 2, 45 + x), .3, .16 + .06 * x)), .22, .9) for x in range(3)])
+tiga('rebut', -12, lambda: ruangi(lapis((timpani(48), 0, .9), (beduk(58, 1), 0, .8), (simbal(4), 0, .32), (kuning([(.01, .5, m, .9) for m in (60, 67, 72, 76, 79)], .9), 0, .95), *arp(gen, [84, 91, 96, 103], .04, .4, .01), *[(G('snare', .6, i), .18 + i * .06, .22) for i in range(4)], (desir(.5, [(0, 3600), (1, 900)], .06, .7, 1.5, 48), 0, .3)), .26, 1.2))
+tiga('klaim', -17, lambda: ruangi(lapis((desir(.4, [(0, 500), (.7, 2800), (1, 1600)], .6, .55, 1.6, 49), 0, .55), *arp(mar, [67, 72, 76, 79], .06, .55, .08), (taruh(49, .8, .2), .36, .6), (vib(72, .6), .36, .5), *arp(kal, [84, 88, 91], .05, .6, .37)), .24, 1))
+tiga('klaimlangka', -14, lambda: ruangi(lapis((desir(.4, [(0, 400), (.8, 3400), (1, 2000)], .7, .6, 1.7, 50), 0, .5), (timpani(43), .34, .8), (kuning([(.02, .7, m, .75) for m in (60, 64, 67, 72)], 1), .33, .65), *arp(gen, [84, 88, 91, 96, 100], .06, .42, .36), (kilau(1.2, 16, 3), .42, .32), (N(hampar([60, 67, 72, 76], .8, 1, 44, 2000, .05, 1.2)), .34, .45)), .3, 1.6))
+tiga('lepas', -18.5, lambda: ruangi(lapis((titik(700, .12, -.7), 0, .7), (_per(.45, 420, 190), .03, .35), *arp(mar, [84, 79, 76, 72, 67], .07, .6, .06), (desir(.6, [(0, 1800), (1, 400)], .3, .6, 1.6, 51), .05, .35), (petik(48, .8), .42, .6)), .2, .9))
+tiga('sedot', -19, lambda: ruangi(lapis((desir(.62, [(0, 2600), (.5, 900), (1, 3000)], .55, .5, 1.5, 52), 0, .5), *[(zap(.12, 2600 / 1.16 ** i, 900 / 1.1 ** i, 20 + i), .04 + i * .075, .34 - .03 * i, .7 - .22 * i) for i in range(6)], *arp(kal, [76, 79, 84, 88], .05, .5, .46), (N(kulit(90, .4, .8, .6, .04, .12, .1, 52, (160, 900))), .46, .4)), .18, .8))
+tiga('ulti', -13.5, lambda: ruangi(lapis((desir(.5, [(0, 220), (1, 3400)], .92, .65, 2, 53), 0, .55), *[(zap(.09, 700 * 1.3 ** i, 1100 * 1.3 ** i, 30 + i), .08 + i * .06, .1 + .03 * i, -.5 + .2 * i) for i in range(6)], (beduk(54, 1, 1.4), .46, 1), (timpani(45), .46, .8), (simbal(5), .46, .26), (kuning([(.02, .8, m, .85) for m in (57, 64, 69, 72)], 1.2), .45, .85), *arp(vib, [69, 76, 81, 88], .05, .4, .48), *arp(gen, [81, 88, 93, 100], .06, .28, .5)), .28, 1.5))
+tiga('ultilangka', -11.5, lambda: ruangi(lapis((desir(.7, [(0, 180), (1, 3900)], .94, .7, 2.1, 54), 0, .5), *[(G('dung', .9, i % 4), i * .11, .3 + .1 * i, (-.3, .3)[i % 2]) for i in range(6)], (beduk(48, 1, 1.6), .68, 1), (gong(65.4, 3.6, .9), .68, .6), (simbal(6), .68, .32), (kuning([(.02, 1.2, m, .9) for m in (48, 60, 64, 67, 72, 76)], 1.6), .67, .95), (N(hampar([60, 64, 67, 72, 79], 1.4, 1, 45, 2100, .06, 1.4)), .68, .5), *arp(gen, [84, 88, 91, 96, 100, 103, 108], .065, .36, .72), (kilau(1.6, 22, 4), .8, .3)), .32, 2))
+tiga('kabul', -14, lambda: ruangi(lapis(*[(nil(m, .6, i), i * .042, .42 + .02 * i, -.7 + 1.4 * i / 14) for i, m in enumerate([48, 52, 55, 60, 64, 67, 72, 76, 79, 84, 86, 88, 91, 93, 96])], (N(hampar([60, 64, 67, 72, 76], 1.6, 1, 46, 2200, .5, 1.5)), .3, .75), (timpani(48), .66, .5), *arp(gen, [84, 91, 96, 100, 103, 108], .08, .4, .66), (kilau(1.7, 24, 5), .7, .36), (N(tiup([(.02, .22, 79, .5), (.26, .22, 84, .6), (.5, .9, 88, .7)], 1.7, 'suling')), .66, .32)), .34, 2))
+
+# Oyen
+tiga('oyenkesal', -18.5, lambda: ruangi(lapis((kucing(.5, [(0, 420), (.2, 640), (.6, 560), (1, 300)], [(0, 'i'), (.25, 'e'), (.7, 'a'), (1, 'o')], [(0, 0), (.1, 1), (.6, .9), (1, 0)], .42, .16, 1.2, 61), 0, 1), (N(derau(.34, 1800, 5200, .1, .7, 40, 61)), .42, .3), (G('dung', .8, 2), .02, .3)), .13, .5),
+     lambda: ruangi(lapis((kucing(.24, [(0, 520), (.4, 700), (1, 420)], [(0, 'e'), (1, 'a')], [(0, 0), (.15, 1), (.6, .8), (1, 0)], .4, .15, 1.2, 62), 0, .8), (kucing(.36, [(0, 460), (.3, 600), (1, 260)], [(0, 'a'), (.6, 'e'), (1, 'u')], [(0, 0), (.12, 1), (.6, .8), (1, 0)], .5, .16, 1.15, 63), .26, 1)), .13, .5))
+tiga('oyensenang', -20.5, lambda: ruangi(lapis((kucing(.26, [(0, 420), (.5, 620), (1, 760)], [(0, 'u'), (.5, 'e'), (1, 'i')], [(0, 0), (.2, 1), (.7, .8), (1, 0)], .12, .06, 1.22, 64), 0, .8), (dengkur(1.5, 1), .2, .75), *arp(kal, [84, 88, 91], .09, .3, .2)), .16, .8),
+     lambda: ruangi(lapis((dengkur(1.6, 2), 0, .8), (kucing(.42, [(0, 560), (.3, 700), (1, 470)], [(0, 'i'), (.4, 'e'), (1, 'u')], [(0, 0), (.2, .9), (.6, 1), (1, 0)], .05, .06, 1.22, 65), .5, .6), *arp(kal, [79, 84, 88], .09, .3, .3)), .16, .8))
+tiga('oyengeram', -19, lambda: ruangi(lapis((geram(1.1, 78, 1.3, 1), 0, 1), (N(hampar([45, 46], .8, 1, 47, 900, .2, .4)), 0, .22)), .14, .6))
+tiga('oyenpenuh', -15, lambda: ruangi(lapis((geram(1.3, 84, 1.6, 2), 0, .9), *[(beduk(60, .9, .5), .1 + i * .3, .5 + .12 * i) for i in range(4)], (desir(1.2, [(0, 200), (1, 1900)], .95, .6, 2, 55), 0, .3), (kucing(.42, [(0, 380), (.3, 720), (1, 420)], [(0, 'e'), (.4, 'a'), (1, 'o')], [(0, 0), (.12, 1), (.6, .8), (1, 0)], .5, .16, 1.15, 66), 1.05, .8)), .18, .9))
+tiga('oyenamuk', -11.5, lambda: ruangi(lapis((geram(.8, 88, 1.8, 3), 0, .7), (desir(.72, [(0, 180), (1, 2600)], .96, .7, 2, 56), 0, .4), (kucing(1.15, [(0, 330), (.14, 760), (.45, 880), (.8, 700), (1, 340)], [(0, 'e'), (.15, 'a'), (.6, 'a'), (.85, 'o'), (1, 'u')], [(0, 0), (.08, 1), (.7, 1), (1, 0)], .62, .2, 1.1, 67), .62, 1), (kucing(1.05, [(0, 240), (.14, 560), (.5, 640), (1, 250)], [(0, 'e'), (.2, 'a'), (.8, 'o'), (1, 'u')], [(0, 0), (.1, 1), (.7, .9), (1, 0)], .7, .2, .92, 68), .64, .45), (beduk(46, 1, 1.5), .66, 1), (timpani(41), .66, .7), (simbal(7), .66, .25), (kuning([(.02, .8, m, .85) for m in (41, 47, 53)], 1.1), .65, .6)), .22, 1.3))
+tiga('amukjudul', -17.5, lambda: ruangi(lapis((G('dung', .9, 1), 0, .7), (G('dung', .9, 3), .1, .8), (kuning([(.02, .12, 60, .8), (.16, .34, 66, .85)], .7), .08, .6), (kuning([(.02, .12, 55, .7), (.16, .34, 60, .75)], .7), .08, .4), (N(benturan(LOGAM, .6, [(.001, 1)], .0012, 57, 1.7, 5000)), .22, .25)), .2, .8))
+tiga('oyennguap', -17, lambda: ruangi(lapis((kucing(1.5, [(0, 360), (.25, 620), (.55, 560), (1, 190)], [(0, 'i'), (.2, 'a'), (.6, 'a'), (.85, 'o'), (1, 'u')], [(0, 0), (.25, .8), (.5, 1), (.8, .5), (1, 0)], .06, .3, 1.15, 69), 0, 1), (N(np.resize(derau(.5, 500, 2400, .3, .6, 180, 57), int(.5 * SR))), 1.05, .2), *[(petik(m, .8), 1.62 + i * .17, .6) for i, m in enumerate((60, 56, 52))], (_per(.4, 300, 140), 2.14, .3), (kal(48, .7), 2.14, .3)), .15, .7))
+_pst = lambda l, b: N(derau(l, 2100, 5000, l / 2.2, .8, 14, b)) * np.concatenate([np.linspace(.3, 1, int(l * SR) // 2), np.linspace(1, .2, int(l * SR) - int(l * SR) // 2)])
+tiga('bisik', -21, lambda: ruangi(lapis((_pst(.13, 1), 0, .5, -.3), (_pst(.2, 2), .17, .6, -.3), *arp(kal, [84, 91], .1, .5, .42), (vib(79, .4), .42, .25), (kucing(.16, [(0, 520), (1, 640)], [(0, 'u'), (1, 'i')], [(0, 0), (.3, 1), (1, 0)], .1, .5, 1.25, 70), .62, .2)), .2, .9))
+
+# bunyi khas tiap amukan
+tiga('amukcakar', -15.5, lambda: ruangi(lapis(*[(N(benturan(KARTU, .2, [(i * .011 + .001, 1) for i in range(9)], .002, k, 1.1, 5600)) * .8 + .5 * N(desir(.2, [(0, 3400), (1, 1500)], .2, .5, 1.3, 60 + k)), .02 + k * .17, .9, (-.4, .4, 0)[k]) for k in range(3)], (kucing(.4, [(0, 420), (.2, 700), (1, 380)], [(0, 'e'), (.4, 'a'), (1, 'a')], [(0, 0), (.1, 1), (.6, .8), (1, 0)], .6, .2, 1.15, 71), .1, .6), (G('dung', .9, 1), .36, .6)), .14, .6))
+tiga('amukekor', -16.5, lambda: ruangi(lapis(*[(desir(.34, [(0, 400), (.5, 1900), (1, 500)], .5, .5, 1.5, 63 + k), k * .3, .8, (-.7, .7, -.7)[k]) for k in range(3)], (N(benturan(KAYU, .4, [(.001, 1), (.09, .5), (.15, .3)], .002, 64, 1.6, 3600)), .32, .7), *arp(mar, [76, 72, 69, 64, 60], .1, .55, .34)), .16, .7))
+tiga('amukbongkar', -16, lambda: ruangi(lapis((kresek(.7, 12, 1), 0, .8), (taruh(65, .9), .1, .6), (taruh(66, 1), .34, .6), (jepret(65), .72, .9), *arp(gen, [84, 91], .08, .4, .74), (vib(72, .6), .74, .4)), .16, .8))
+tiga('amukzoom', -15.5, lambda: ruangi(lapis((_per(.5, 150, 520), 0, .6), *[(G('bongo', .8, i % 2), .1 + i * .055, .4 + .03 * i, -.6 + .15 * i) for i in range(9)], (desir(.8, [(0, 300), (.6, 3300), (1, 900)], .7, .5, 1.8, 67), .1, .75), (beduk(74, .9, .5), .74, .7), (kucing(.3, [(0, 520), (.5, 860), (1, 700)], [(0, 'i'), (1, 'a')], [(0, 0), (.15, 1), (.7, .7), (1, 0)], .1, .1, 1.22, 72), .5, .4)), .14, .6))
+tiga('amukrezeki', -16.5, lambda: ruangi(lapis(*[(N(benturan(KEPING, .3, [(.001, 1)], .0008, i, 1 + .06 * i, 5600)), i * .06, .3, -.5 + .1 * i) for i in range(9)], *arp(kal, [72, 76, 79, 84, 88, 91], .07, .6, .1), (vib(76, .6), .5, .4), (jepret(68), .54, .6), (jepret(69), .66, .6), (kilau(.8, 10, 6), .5, .25)), .24, 1.1))
+tiga('amukbisik', -20, lambda: ruangi(lapis((_pst(.13, 3), 0, .7, .3), (_pst(.13, 4), .2, .7, .3), (_pst(.26, 5), .4, .8, .3), *[(petik(m, .6), .2 + i * .2, .5) for i, m in enumerate((52, 55, 57, 60))]), .18, .8))
+tiga('amukklepto', -16.5, lambda: ruangi(lapis(*[(petik(m, .75), i * .15, .7, -.4 + .16 * i) for i, m in enumerate((45, 48, 51, 52, 56))], *[(G('jentik', .7, i), .075 + i * .15, .25) for i in range(5)], (geser(.14, 70), .74, .8), (jepret(70), .86, .8), (kucing(.3, [(0, 420), (.3, 520), (.6, 430), (1, 540)], [(0, 'e'), (1, 'i')], [(0, 0), (.2, 1), (.7, .8), (1, 0)], .2, .15, 1.2, 73), .92, .5), (_per(.3, 240, 480), .86, .22)), .15, .7))
+
+
+def _pusar(l, benih=0):
+    """Angin yang berputar mengitari pendengarnya, makin cepat lalu reda."""
+    n = int(l * SR)
+    u = np.linspace(0, 1, n)
+    x = desir(l, [(0, 260), (.35, 1100), (.6, 1700), (1, 380)], .5, .55, 1.3, benih)
+    p = np.sin(PI2 * np.cumsum(1.4 + 3.4 * np.sin(np.pi * u)) / SR)
+    return x[:, None] * (.65 + .35 * np.abs(p))[:, None] * np.stack([np.cos((p * .85 + 1) * np.pi / 4), np.sin((p * .85 + 1) * np.pi / 4)], 1) * 1.414
+
+
+tiga('amuktornado', -14.5, lambda: ruangi(lapis((_pusar(2.6, 71), 0, 1), (kresek(1.8, 26, 2, 1.1), .35, .42), (kucing(.9, [(0, 420), (.3, 700), (.6, 480), (.8, 720), (1, 400)], [(0, 'i'), (.4, 'a'), (1, 'o')], [(0, 0), (.2, .7), (.7, 1), (1, 0)], .2, .15, 1.2, 74), .9, .22), (beduk(62, .8, .8), .1, .4)), .18, 1))
+tiga('amukkasih', -17, lambda: ruangi(lapis((dengkur(1.7, 3), 0, .5), *arp(kal, [72, 76, 79, 84, 88], .12, .6, .1), *arp(vib, [60, 64, 67, 71], .12, .45, .1), (N(hampar([60, 64, 67, 71], 1.2, 1, 48, 1700, .3, 1.1)), .1, .5), (kucing(.36, [(0, 480), (.5, 640), (1, 560)], [(0, 'u'), (.5, 'e'), (1, 'i')], [(0, 0), (.2, 1), (.7, .8), (1, 0)], .05, .06, 1.24, 75), .75, .5), *[(zap(.1, 1400 * 1.2 ** i, 2000 * 1.2 ** i, 40 + i), .9 + i * .07, .1) for i in range(4)]), .26, 1.3))
+tiga('amukreset', -12.5, lambda: ruangi(lapis((desir(.8, [(0, 200), (1, 3400)], .94, .7, 2, 73), 0, .45), (kresek(1.1, 24, 3), .05, .5), (beduk(46, 1, 1.6), .84, 1), (timpani(36), .84, .7), (simbal(8), .84, .3), (kuning([(.02, .9, m, .85) for m in (48, 54, 60, 63)], 1.2), .83, .65), (kresek(.9, 18, 4, 1.15), 1, .4), *arp(mar, [84, 79, 76, 72, 67, 64, 60], .08, .4, 1)), .24, 1.5))
+
+# Putar Balik Waktu: pestanya berhenti, semuanya berjalan mundur, lalu jamnya berdetak lagi
+tiga('waktuhenti', -12, lambda: ruangi(lapis((N(np.sin(PI2 * np.cumsum(np.geomspace(620, 34, int(.62 * SR))) / SR) * np.linspace(1, .2, int(.62 * SR))) * .7 + .6 * N(desir(.62, [(0, 2900), (1, 160)], .05, .6, 1.2, 74)), 0, .9), (N(benturan(LOGAM, 2, [(.001, 1)], .002, 74, .62, 3600)), .5, .8), (beduk(40, 1, 1.8), .5, 1), (gong(49, 3.4, .9), .5, .6), (vib(60, .6), .5, .35), (vib(66, .6), .5, .3)), .34, 2))
+
+
+def _mundur():
+    w = E['win'][1][0]()[int(.5 * SR):int(4.6 * SR)][::-1]  # fanfare kemenangannya sendiri, diputar terbalik dan makin cepat
+    n = int(2.9 * SR)
+    u = np.linspace(0, 1, n)
+    k = np.cumsum(.7 + 1.5 * u ** 1.2)
+    k = k / k[-1] * (len(w) - 2)
+    x = np.stack([np.interp(k, np.arange(len(w)), w[:, c]) for c in (0, 1)], 1)
+    x = saring(x, 'lowpass', 3400) * (np.clip(u / .06, 0, 1) * np.clip((1 - u) / .08, 0, 1))[:, None]
+    return lapis((N(x), 0, .8), (berdetak(2.9, .22, 75, .72), 0, .55), (desir(2.9, [(0, 300), (1, 3200)], .95, .7, 1.7, 75), 0, .4), (N(hampar([48, 54, 60, 66], 2.2, 1, 49, 1300, 1, .6)), 0, .4))
+
+
+tiga('waktumundur', -13.5, lambda: ruangi(_mundur(), .2, 1.1))
+tiga('waktulanjut', -15.5, lambda: ruangi(lapis((beduk(56, 1, 1.2), 0, .9), (simbal(9), 0, .2), (berdetak(1, .25, 76), .12, .45), *arp(vib, [60, 67, 72, 76], .03, .55), *arp(gen, [84, 88, 91], .07, .34, .04), (desir(.7, [(0, 3000), (1, 500)], .05, .7, 1.5, 76), 0, .4), (N(hampar([60, 64, 67], .8, 1, 50, 1800, .05, 1)), 0, .45)), .28, 1.4))
+
+
 def rapikan(x, ke):
     x = saring(x, 'highpass', 38)
     x = rak(x, 6500, -2.5)
@@ -372,7 +498,7 @@ def rapikan(x, ke):
 
 if __name__ == '__main__':
     ke, catat = sys.argv[1], {}
-    for n in sys.argv[2:] or E:
+    for n in [n for a in sys.argv[2:] for n in (sorted(TIGA) if a == 'tiga' else [a])] or E:
         k, F = E[n]
         for i, f in enumerate(F):
             y = rapikan(f(), k)

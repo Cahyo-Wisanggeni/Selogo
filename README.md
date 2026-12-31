@@ -19,6 +19,7 @@ Gratis, tidak perlu daftar, dan tidak perlu memasang apa pun. Jalan di browser H
 ## Isi
 
 - [Aturannya](#aturannya) dan [Mode Dadu](#mode-dadu)
+- [Ultimate](#ultimate) dan [Oyen Mengamuk](#oyen-mengamuk), baru di New Year's Update
 - [Tiga cara main](#tiga-cara-main): online, lawan bot, satu layar
 - [Duduk di mejanya](#duduk-di-mejanya): kamera dan tombol
 - [Lempar dan jahil](#lempar-dan-jahil)
@@ -64,15 +65,58 @@ Kalau tumpukan tertutup habis duluan, skor tertinggi yang menang. Sudah bosan 41
 
 <p><img src="docs/dadu.webp" width="100%" alt="Empat kartu skill Mode Dadu diundi di depan semua pemain, masing-masing dengan angka dadunya"></p>
 
-Host boleh menyalakan 2 atau 3 dadu. Tiap game, 4 dari 30 kartu skill diacak jadi kartu aktif. Angkanya juga diacak, dan berganti lagi tiap sesi. Dadu dilempar di awal giliranmu. Kalau jumlahnya cocok, pilih **Pakai** atau **Abaikan**, lalu ambil dan buang kartu seperti biasa. Bawaannya mati, jadi SELOGO klasik tidak berubah. Keempat kartunya diundi di depan semua pemain saat game dimulai. Baru pertama kali? Ada latihan satu menit di Cara main.
+Host boleh menyalakan 2 atau 3 dadu. Tiap game, 4 dari 30 kartu skill (32 kalau Ultimate menyala) diacak jadi kartu aktif. Angkanya juga diacak, dan berganti lagi tiap sesi. Dadu dilempar di awal giliranmu. Kalau jumlahnya cocok, pilih **Pakai** atau **Abaikan**, lalu ambil dan buang kartu seperti biasa. Bawaannya mati, jadi SELOGO klasik tidak berubah. Keempat kartunya diundi di depan semua pemain saat game dimulai. Baru pertama kali? Ada latihan satu menit di Cara main.
 
-<p><img src="docs/jurus.webp" width="100%" alt="Tiga puluh kartu skill: 15 kartu kuat berbingkai emas dan 15 kartu ringan berbingkai krem"></p>
+<p><img src="docs/jurus.webp" width="100%" alt="Tiga puluh dua kartu skill: 16 kartu kuat berbingkai emas dan 16 kartu ringan berbingkai krem"></p>
+
+## Ultimate
+
+<p><img src="docs/rebut.webp" width="100%" alt="Ultimate Rush: empat bola melayang di atas meja dan tiga pemain bersiap merebutnya"></p>
+
+Host menyalakannya di ruang tunggu, terpisah dari Mode Dadu. Di awal ronde muncul bola Ultimate sebanyak pemainnya, dan semua orang melihat isinya sebelum kartu dibagikan. Kumpulkan 150 energi, ambil satu bola, lalu pakai di giliranmu sebelum mengambil kartu.
+
+<p><img src="docs/bola.webp" width="100%" alt="Empat bola Ultimate: Mata Sang Pencuri merah, Takdir Baru biru, serta Permintaan Terakhir emas dan Putar Balik Waktu ungu yang legendary"></p>
+
+| Bola | Kegunaannya |
+| --- | --- |
+| Mata Sang Pencuri | Lihat kartu semua lawan, lalu ambil satu. Perisai kartu 4 pun tembus |
+| Takdir Baru | Lihat seluruh tumpukan tertutup, lalu ambil satu |
+| Permintaan Terakhir | Sebut satu kartu. Kartunya datang, sekalipun sedang dipegang orang |
+| Putar Balik Waktu | Ada yang menang? Batalkan dalam tiga detik pertama. Gilirannya juga dilewati |
+
+| Energi datang dari | Dapat |
+| --- | --- |
+| Menyelesaikan giliran | +25 |
+| Mengambil kartu dengan skill 2 | +10 |
+| Mengambil kartu lawan dengan skill 3 atau dua As | +15 |
+| Kartumu diambil lawan | +15 |
+| Kartu 4-mu menahan serangan | +20 |
+
+Energi semua pemain terlihat, jadi kamu tahu siapa yang sebentar lagi berbahaya. Memakai Ultimate mengosongkan energimu.
+
+**Ultimate Rush.** Energi dua orang atau lebih sudah penuh? Permainan berhenti, lalu 3, 2, 1, REBUT! Yang paling cepat menyentuh bolanya yang dapat. Di satu layar tidak ada adu cepat: HP dioper, dan yang lebih dulu penuh memilih lebih dulu.
+
+Kalau Mode Dadu ikut menyala, ada dua kartu skill tambahan. **Sedot Energi** mencuri sampai 15 energi dari tiap lawan, **Vampir Energi** mengambil semuanya. Lawan yang sudah menyimpan bola terpaksa mengembalikannya ke meja.
+
+## Oyen Mengamuk
+
+<p><img src="docs/oyen.webp" width="100%" alt="Tornado Oyen: si oyen berputar di atas meja dan kartu semua pemain ikut terbang"></p>
+
+Oyen makin kesal tiap kali ada keributan. Petasan, piano, skill, semuanya ia hitung. Marahnya sampai 100, ia mengamuk begitu giliran yang berjalan selesai. Ini selalu aktif, di semua cara main.
+
+Ketuk Oyen untuk memilih **Usil** (marahnya naik 20) atau **Elus** (turun 10). Boleh kapan saja, tetapi setelah itu tunggu 20 detik.
+
+<p><img src="docs/amukan.webp" width="100%" alt="Sebelas kejadian: Cakar Acak, Kejar Ekor, Kartu Kebongkar, Zoomies, Rezeki Oyen, Prank Oyen, dan Bisikan Oyen, ditambah Oyen Klepto, Tornado Oyen, Oyen Pilih Kasih, dan Reset Nasib"></p>
+
+Baris atas selalu bisa keluar: buangan teracak, arah giliran berbalik, kartu teratas terbuka untuk semua orang, giliran tinggal lima detik, atau Oyen cuma ketiduran. Baris bawah baru ikut diundi kalau host menyalakan **Full Chaos**. Yang ini menyentuh kartu di tanganmu, dan Reset Nasib mengocok semuanya. Ada yang kebetulan jadi pas 41? Ia menang, dan kalau berdua, menang bersama.
+
+Lama satu ronde hampir tidak berubah. Hasil ukur dan keputusan aturannya ada di [docs/ULTIMATE.md](docs/ULTIMATE.md).
 
 ## Tiga cara main
 
 <p><img src="docs/layar.webp" width="100%" alt="Tiga layar HP: ruang online dengan kode dan QR, permainan tegak dari mata pemain, dan mode satu layar yang meminta HP diserahkan ke pemain berikutnya"></p>
 
-**Online.** Sampai enam orang, masuk lewat tautan, kode, atau QR. Telat datang? Masuk saja, kamu menonton dulu lalu ikut main di ronde berikutnya selama kursinya masih ada. Sinyal putus sebentar tidak masalah, kursimu tetap disimpan. Host bisa mengeluarkan pemain dari ruang tunggu, dan menentukan aturannya: target, jumlah sesi, skill mana yang jalan, dadu, dan timer giliran 10 sampai 30 detik. Kalau waktumu habis, satu kartu tertutup diambil dan langsung dibuang untukmu.
+**Online.** Sampai enam orang, masuk lewat tautan, kode, atau QR. Telat datang? Masuk saja, kamu menonton dulu lalu ikut main di ronde berikutnya selama kursinya masih ada. Sinyal putus sebentar tidak masalah, kursimu tetap disimpan. Host bisa mengeluarkan pemain dari ruang tunggu, dan menentukan aturannya: target, jumlah sesi, skill mana yang jalan, dadu, Ultimate, Full Chaos, dan timer giliran 10 sampai 30 detik. Kalau waktumu habis, satu kartu tertutup diambil dan langsung dibuang untukmu.
 
 **Lawan bot.** Satu sampai lima bot. Ada Santai, Biasa, dan Jago. Yang Jago mengingat semua kartu buangan dan menang sekitar 7 dari 10 permainan melawan Biasa.
 
@@ -91,6 +135,7 @@ Kamu melihat dari mata tokohmu sendiri. Kartunya di tanganmu, lawan duduk di dep
 | Klik kanan | Memperbesar pandangan |
 | `T`, `B` | Mengambil dari tumpukan atau dari buangan |
 | `1` sampai `5`, lalu `Enter` | Memilih kartu, lalu membuang atau mengambilnya. Berlaku untuk kartu di tangan, kartu pemain lain, dan pilihan kartu di skill. Angkanya tertulis di tiap kartu |
+| `U` | Mengambil atau memakai Ultimate, dan memutar balik waktu |
 | `Spasi` | Menurunkan kartu |
 | `Z` `X` `C` `A` `S` | Melempar donat, sandal, bunga, mangkok mie, atau menyiram air ke arah bidikan |
 | `F` | Mengambil lalu memakai barang jahil |
@@ -109,11 +154,11 @@ Urutan giliran dan arahnya selalu terlihat di atas layar. Saat giliranmu tiba ad
 
 **Lima barang lemparan.** Donat, sandal, bunga, mangkok mie, dan segelas air. Barangnya benar-benar terbang, memantul, dan meninggalkan bekas di wajah. Kalau kamu yang kena, layarmu ikut belepotan. Bot membalas, dan bisa dendam.
 
-**Barang jahil.** Sesekali ada yang muncul di mejamu: petasan, klakson, tangan karet, ember, ayam, dan piano besar. Klik atau tekan `F` untuk mengambilnya, lihat ke pemain yang mau diganggu, lalu tekan `F` lagi. Pianonya paling langka (mythic, peluangnya 2%): jatuh menimpa orangnya sampai kartunya berhamburan di meja, lalu langsung dipungut lagi. Isi kartu dan gilirannya tidak berubah. Lampu di atas meja dan si oyen juga bisa diusili.
+**Barang jahil.** Sesekali ada yang muncul di mejamu: petasan, klakson, tangan karet, ember, ayam, dan piano besar. Klik atau tekan `F` untuk mengambilnya, lihat ke pemain yang mau diganggu, lalu tekan `F` lagi. Pianonya paling langka (mythic, peluangnya 2%): jatuh menimpa orangnya sampai kartunya berhamburan di meja, lalu langsung dipungut lagi. Isi kartu dan gilirannya tidak berubah. Lampu di atas meja juga bisa diusili.
 
 **Ekspresi.** Ketuk avatarmu: tokohmu bisa tertawa, kaget, marah, atau bertepuk tangan, dan ada kalimat siap pakai seperti "Cepetan dong".
 
-Semuanya cuma tontonan. Kartu dan giliran tidak pernah berubah karenanya.
+Kartu dan giliran tidak pernah berubah karena lemparan. Barang jahil punya satu akibat: Oyen makin kesal.
 
 ## Meja yang hidup
 
@@ -186,7 +231,7 @@ Semua pilihan ini hanya berlaku di layarmu. Aturan permainan ditentukan host.
 
 ## Di balik mejanya
 
-Game ini tidak punya berkas model 3D, dan semua suaranya buatan sendiri. Delapan tokoh dan lima latarnya dibentuk dari rumus di browsermu (`web/tokoh.js`, `web/world.js`, dan `web/hiasan.js`). Enam lagu dan 69 efek suaranya ditulis dan dihitung dari kode juga (`alat/suara`), lalu disimpan di `web/suara`. Kartu tema Selogo juga digambar dari kode.
+Game ini tidak punya berkas model 3D, dan semua suaranya buatan sendiri. Delapan tokoh dan lima latarnya dibentuk dari rumus di browsermu (`web/tokoh.js`, `web/world.js`, dan `web/hiasan.js`). Enam lagu dan 105 efek suaranya ditulis dan dihitung dari kode juga (`alat/suara`), lalu disimpan di `web/suara`. Kartu tema Selogo juga digambar dari kode.
 
 Tidak ada framework dan tidak ada paket npm. Satu-satunya pustaka adalah three.js, dan itu sudah ikut di repo.
 
@@ -209,14 +254,16 @@ Buka alamat yang muncul, biasanya `http://localhost:3000`. Teman di Wi-Fi yang s
 | Perintah | Gunanya |
 | --- | --- |
 | `npm start` | Menyalakan server |
-| `npm test` | Menguji aturan, kocokan, bot, dan server. Ia juga memainkan 2.000 permainan acak sampai selesai, dua sampai enam pemain, termasuk yang pemainnya kabur atau menyusul di tengah jalan |
+| `npm test` | Menguji aturan, kocokan, bot, dan server. Ia juga memainkan 2.000 permainan acak sampai selesai, dua sampai enam pemain, termasuk yang pemainnya kabur atau menyusul di tengah jalan, ditambah 288 permainan yang mencampur dadu, Ultimate, dan Full Chaos |
 | `npm run balance` | Mengukur kekuatan bot |
 | `npm run balance:dadu` | Mengukur pengaruh tiap kartu Mode Dadu |
+| `npm run balance:ultimate` | Mengukur pengaruh Ultimate dan Oyen |
 | `npm run cek -- https://alamat-gamemu` | Memeriksa server yang sudah terpasang |
 | `npm run pasang` | Memasang ke Cloudflare |
 
 ```
 engine.js, dadu.js, bot.js   aturan, Mode Dadu, dan cara bot berpikir
+ultimate.js, oyen.js         energi dan bola Ultimate, kemarahan dan amukan Oyen
 ruang.js, server.js          ruang online dan server Node.js
 cloudflare/                  server untuk Cloudflare Workers
 web/                         semua yang dilihat dan didengar pemain
@@ -227,6 +274,7 @@ docs/                        gambar, video, dan panduan
 
 - [Pasang di akunmu sendiri](docs/PASANG.md): Cloudflare gratis, Render, atau Docker
 - [Peta kode](docs/KODE.md): berkas mana mengurus apa
+- [Ultimate dan Oyen Mengamuk](docs/ULTIMATE.md): keputusan aturan dan hasil ukur
 - [Sudut pandang orang pertama](docs/POV.md): keputusan di balik kameranya
 - [Arah seni](docs/SENI.md): warna, bentuk, gerak, dan suara
 

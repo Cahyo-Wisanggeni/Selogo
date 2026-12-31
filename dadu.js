@@ -1,4 +1,4 @@
-// Aturan Mode Dadu: 30 kartu skill yang jalan lewat lemparan dadu. Murni, sama seperti engine.js yang memanggilnya.
+// Aturan Mode Dadu: 30 kartu skill yang jalan lewat lemparan dadu, ditambah 2 kartu pencuri energi kalau Ultimate juga menyala. Murni, sama seperti engine.js yang memanggilnya.
 // Di awal giliran dadu dilempar. Kalau jumlahnya cocok dengan salah satu dari 4 kartu aktif, pemainnya memilih Pakai atau Abaikan.
 (function (root) {
   // Kunci, nama, kuat atau ringan, langkah memilih, dan efeknya. Langkah: K kartu sendiri, L lawan, B kartu tertutup lawan itu, T kartu dari tumpukan terbuka, + kartu sendiri termasuk yang baru dipungut.
@@ -33,19 +33,22 @@
     ['kuncidiri', 'Kunci Diri', 0, 'K', '1 kartumu tidak bisa diambil atau ditukar selama satu putaran.'],
     ['duapilih', 'Dua Pilih', 0, '', 'Ambil 2 kartu tertutup, lalu buang 2.'],
     ['lemparulang', 'Lempar Ulang', 0, '', 'Lempar dadu sekali lagi.'],
+    ['sedotenergi', 'Sedot Energi', 0, '', 'Curi sampai 15 energi dari setiap lawan.'],
+    ['vampirenergi', 'Vampir Energi', 1, '', 'Curi semua energi setiap lawan.'],
   ];
   const KARTU = Object.fromEntries(DAFTAR.map(([k, nama, kuat, langkah, teks], i) => [k, { no: i + 1, nama, kuat: !!kuat, langkah, teks }])), KUNCI = DAFTAR.map(x => x[0]);
   const DADU = [0, 2, 3], ANGKA = { 2: { kuat: [3, 4, 10, 11], ringan: [4, 5, 6, 8, 9, 10] }, 3: { kuat: [5, 6, 7, 14, 15, 16], ringan: [7, 8, 9, 12, 13, 14] } }; // jumlah dadu yang boleh jadi angka kartu: kartu kuat memakai yang lebih jarang keluar
+  const ENERGI = { sedotenergi: 15, vampirenergi: Infinity }; // hanya diundi kalau Ultimate menyala
   const BERTIGA = ['balikarah', 'adutukar', 'intipsemua']; // tidak berguna saat berdua
   const FASE = ['dadu', 'dpilih', 'dlihat'];
 
   const PUNGUT = 5, teratas = s => s.open.slice(-PUNGUT); // Pungut dibatasi: memilih dari seluruh buangan terlalu kuat (lihat test/balance-dadu.js)
-  let K = null; // alat dari engine.js: random, shuffle, score, merit, takeable, suit, value, note, settle, pull
+  let K = null; // alat dari engine.js: random, shuffle, score, merit, takeable, suit, value, note, settle, pull, marah, kuras, tambahEnergi, energi
   const pasang = kit => { K = kit; };
 
   const kosong = () => ({ efek: [], tahu: [], arah: 1, sudah: false, ulang: false, lagi: false, terakhir: '', mata: null });
   function siapkan(s, n) { // empat kartu aktif untuk satu game: 2 kuat, 2 ringan
-    const pilih = kuat => K.shuffle(s, KUNCI.filter(k => KARTU[k].kuat === kuat && !(s.players.length < 3 && BERTIGA.includes(k)))).slice(0, 2);
+    const pilih = kuat => K.shuffle(s, KUNCI.filter(k => KARTU[k].kuat === kuat && !(s.players.length < 3 && BERTIGA.includes(k)) && !(ENERGI[k] && !s.ulti))).slice(0, 2);
     s.dadu = { n, aktif: [...pilih(true), ...pilih(false)].map(k => ({ k, j: 0 })), ...kosong() }; angkai(s);
   }
   function angkai(s) { // angka keempat kartu diacak lagi tiap sesi, tanpa ada yang kembar
@@ -60,7 +63,7 @@
   const beri = (s, e) => { s.dadu.efek = [...s.dadu.efek.filter(x => !(x.k === e.k && x.p === e.p)), e]; }; // efek yang sama menggantikan yang lama
   const bungkam = (s, p) => !!efek(s, 'bungkam', p), terkunci = (s, p, c) => kena(s, 'kuncidiri', p, c), tergembok = (s, p, c) => kena(s, 'gembok', p, c), tertutup = (s, p) => !!efek(s, 'wajibtertutup', p);
   const sasaran = (s, me) => s.players.map((_, i) => i).filter(i => i !== me && !efek(s, 'kebal', i));
-  const berikut = (s, p) => { const n = s.players.length; return (p + (s.dadu ? s.dadu.arah : 1) + n) % n; };
+  const berikut = (s, p) => { const n = s.players.length; return (p + (s.dadu ? s.dadu.arah : s.oyen ? s.oyen.arah : 1) + n) % n; }; // tanpa dadu, arahnya hanya bisa dibalik Oyen
   // Kartu yang sudah berpindah tangan tidak lagi terkunci, tergembok, terbuka, atau diketahui.
   function rapi(s) { const ada = e => e.c === undefined || s.hands[e.p].includes(e.c); s.dadu.efek = s.dadu.efek.filter(ada); s.dadu.tahu = s.dadu.tahu.filter(ada); return s; }
   const kocok = (s, p) => { K.shuffle(s, s.hands[p]); if (s.dadu) s.dadu.tahu = s.dadu.tahu.filter(t => t.p !== p); };
@@ -99,6 +102,7 @@
     if (k === 'intiptumpukan' || k === 'tukartumpukan') return s.stock.length > 0;
     if (k === 'pungut') return teratas(s).some(K.takeable);
     if (k === 'tukarterbuka') return K.takeable(s.open[s.open.length - 1]);
+    if (ENERGI[k]) return sasaran(s, p).some(i => K.energi(s, i) > 0);
     if (KARTU[k].langkah.includes('L') || ['geser', 'tukaracak', 'intipsemua'].includes(k)) return L > 0;
     return true;
   }
@@ -135,6 +139,8 @@
   /* ---------- efek tiap kartu ---------- */
   const ambilAcak = (s, p, n = 1, hindar = []) => { const H = s.hands[p].filter(c => !terkunci(s, p, c)), baru = H.filter(c => !hindar.includes(c)); return K.shuffle(s, (baru.length >= n ? baru : H).slice()).slice(0, n); };
   const lemah = (s, p, n = 1) => { const H = s.hands[p].slice(), o = []; while (o.length < n) { const c = H.map(c => [c, K.merit(K.score(H.filter(x => x !== c)).total, s.mode)]).sort((a, b) => b[1] - a[1])[0][0]; H.splice(H.indexOf(c), 1); o.push(c); } return o; };
+  const kartuAcak = (s, p) => (s.dadu ? ambilAcak(s, p) : K.shuffle(s, s.hands[p].slice()))[0]; // untuk Oyen: kartu yang dikunci pemiliknya tetap aman
+  const lupa = s => { if (!s.dadu) return; s.dadu.tahu = []; s.dadu.efek = s.dadu.efek.filter(e => e.c === undefined); }; // semua tangan dibagi ulang: yang pernah diketahui atau dikunci tidak berlaku lagi
   const ganti = (s, p, lama, baru) => { s.hands[p][s.hands[p].indexOf(lama)] = baru; s.fresh[p] = [...s.fresh[p].filter(c => c !== lama), baru]; };
   const pindah = (s, a) => K.note(s, { k: 'pindah', a }); // [dari, ke, jumlah]; -1 tumpukan tertutup, -2 tumpukan terbuka
   function tukar(s, p, P, q, Q) { P.forEach((c, i) => { ganti(s, p, c, Q[i]); ganti(s, q, Q[i], c); }); pindah(s, [[p, q, P.length], [q, p, P.length]]); }
@@ -153,7 +159,7 @@
     const d = s.dadu, x = s.ctx, k = x.id, me = s.actor; let u = me, v = x.lawan[0];
     if (k === 'lewati' || k === 'wajibtertutup') v = berikut(s, me);
     if (k === 'tukaracak') { const L = sasaran(s, me); v = L[K.random(s, L.length)]; }
-    K.note(s, { k: 'pakai', p: me, id: k, ...(x.tiru ? { tiru: true } : {}), ...(v !== undefined ? { q: v } : {}), ...(x.lawan[1] !== undefined ? { q2: x.lawan[1] } : {}) }); d.terakhir = k;
+    K.note(s, { k: 'pakai', p: me, id: k, ...(x.tiru ? { tiru: true } : {}), ...(v !== undefined ? { q: v } : {}), ...(x.lawan[1] !== undefined ? { q2: x.lawan[1] } : {}) }); d.terakhir = k; K.marah(s, 'dadu');
 
     // tanpa sasaran tertentu
     if (k === 'kebal' || k === 'pantul' || k === 'tangkis') { beri(s, { k, p: me, ...(k === 'kebal' ? { s: me } : {}) }); return selesai(s); }
@@ -172,6 +178,7 @@
       ring.forEach((p, i) => ganti(s, p, C[i], C[(i - 1 + ring.length) % ring.length])); pindah(s, ring.map((p, i) => [p, ring[(i + 1) % ring.length], 1])); return selesai(s);
     }
     if (k === 'intipsemua') { const kartu = []; for (const p of sasaran(s, me)) if (!tahan(s, p)) { const c = ambilAcak2(s, me, p, 1); kenal(s, me, p, c); kartu.push([p, c[0]]); } return kartu.length ? lihat(s, me, { kartu }, true) : selesai(s); }
+    if (ENERGI[k]) { let n = 0; for (const p of sasaran(s, me)) if (!tahan(s, p)) { const e = K.kuras(s, p, ENERGI[k]); n += e; if (e) K.note(s, { k: 'sedot', p: me, q: p, n: e }); } K.tambahEnergi(s, me, n); return selesai(s); } // Tangkis dan Pantul melindungi pemiliknya; kelebihannya hangus
     if (k === 'adutukar') { // Pantul: pemakainya yang menggantikan tempatnya
       const L = x.lawan.slice(); for (const i of [0, 1]) { const t = tahan(s, L[i]); if (t === 'tangkis') return selesai(s); if (t) L[i] = me; } if (L[0] !== L[1]) tukar(s, L[0], ambilAcak(s, L[0]), L[1], ambilAcak(s, L[1])); return selesai(s);
     }
@@ -225,6 +232,6 @@
   // Pilihan aman saat waktunya habis atau pemainnya hilang.
   const otomatis = s => { const x = s.ctx; if (s.phase === 'dlihat') return { t: 'lanjut' }; if (!x.wajib) return { t: 'abaikan' }; const P = pilihan(s, s.actor); return { t: 'kartu', c: P[P.length - 1] }; };
 
-  const api = { DADU, ANGKA, KARTU, KUNCI, BERTIGA, FASE, pasang, siapkan, angkai, bersihkan, mulai, maju, lempar, bisa, apply, pilihan, sasaran, berikut, bungkam, terkunci, tergembok, tertutup, rapi, kocok, tahanRemi, keluar, ulangPilih, view, valid, otomatis };
+  const api = { DADU, ANGKA, KARTU, KUNCI, BERTIGA, FASE, pasang, siapkan, angkai, bersihkan, mulai, maju, lempar, bisa, apply, pilihan, sasaran, berikut, bungkam, terkunci, tergembok, tertutup, rapi, kocok, kartuAcak, ganti, lupa, ENERGI, tahanRemi, keluar, ulangPilih, view, valid, otomatis };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.SelogoDadu = api;
 })(typeof self !== 'undefined' ? self : globalThis);

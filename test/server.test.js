@@ -4,7 +4,7 @@ const http = require('http'), A = require('assert');
 const orig = http.Server.prototype.listen; let port;
 http.Server.prototype.listen = function (...a) { this.once('listening', () => { port = this.address().port; }); return orig.apply(this, a); };
 console.log = (l => (...a) => /^(SELOGO|HP di)/.test(a[0]) || l(...a))(console.log);
-require('../bot.js').jeda = () => 3; // di sini bot tidak perlu menunggu animasi
+require('../bot.js').pikir = () => 3; require('../tempo.js').tampil = () => 0; // di sini bot tidak perlu menunggu animasi
 require('../server.js');
 const B = require('../engine.js');
 const tok = n => ('token-pemain-' + n).padEnd(24, 'x');

@@ -7,8 +7,11 @@ Aturan main ada di `engine.js`, cara bot berpikir ada di `bot.js`. Keduanya dipa
 | Berkas | Isi |
 | --- | --- |
 | `engine.js` | Giliran, skill, skor, dan peringkat, termasuk skill yang dimatikan host. Fungsi murni, tidak tahu soal layar |
-| `dadu.js` | Aturan Mode Dadu: 30 kartu skill, efek yang berjalan, dan siapa yang boleh melihat apa. Dipanggil `engine.js`; tidak menyentuh apa pun kalau modenya mati |
-| `bot.js` | Dari kartu yang terlihat di satu kursi menjadi satu langkah |
+| `dadu.js` | Aturan Mode Dadu: 32 kartu skill (dua di antaranya hanya kalau Ultimate menyala), efek yang berjalan, dan siapa yang boleh melihat apa. Dipanggil `engine.js`; tidak menyentuh apa pun kalau modenya mati |
+| `ultimate.js` | Energi, bola, klaim, Ultimate Rush, pengaktifan, dan Putar Balik Waktu. `s.ult` tidak ada kalau modenya mati |
+| `oyen.js` | Marahnya Oyen, 11 kejadian, dan peluangnya. Selalu aktif; `s.chaos` menambah empat kejadian |
+| `tempo.js` | Lama tiap kejadian tampil di layar. Dipakai aturan, bot, dan server supaya tenggatnya tidak mendahului animasi |
+| `bot.js` | Dari kartu yang terlihat di satu kursi menjadi satu langkah. `antre()` berisi semua yang jalan di luar giliran: bot mengambil bola, mengusili Oyen, dan tenggat yang habis |
 | `ruang.js` | Ruang online: gabung, keluar, melewati giliran, dan timer giliran. Kartu lawan disaring di sini sebelum dikirim |
 | `server.js` | Server untuk Node.js |
 | `cloudflare/`, `wrangler.jsonc` | Server untuk Cloudflare Workers, satu Durable Object per ruang |
@@ -23,7 +26,10 @@ Aturan main ada di `engine.js`, cara bot berpikir ada di `bot.js`. Keduanya dipa
 | `index.html`, `style.css`, `*.woff2` | Halaman, gaya, dan huruf |
 | `klasik.webp` | Tema kartu Klasik, dirakit `alat/klasik.py`. Hanya diunduh kalau dipilih |
 | `art.js` | Kartu, logo, dan ikon sebagai SVG, serta daftar avatar |
-| `jurus.js` | Gambar 30 kartu skill Mode Dadu dan muka dadu, juga SVG |
+| `jurus.js` | Gambar 32 kartu skill Mode Dadu, muka dadu, bola Ultimate, dan kejadian Oyen, juga SVG |
+| `panggung.js` | Tampilan Ultimate dan Oyen: meteran energi dan marah, layar pilih dan rebut bola, Putar Balik Waktu, spanduk amukan, dan jendela bantuan |
+| `bola.js` | Bola Ultimate 3D di atas meja |
+| `ngamuk.js` | Adegan Oyen mengamuk, satu gerak dan satu kamera per kejadian |
 | `tokoh.js`, `wajah-*.webp` | Delapan avatar 3D dan foto wajahnya |
 | `world.js`, `scene.js` | Dunia 3D: lima latar, meja, cahaya, kamera, dan animasi |
 | `pov.js` | Kamera orang pertama: menoleh, membidik, tangan dan kartu di depan mata. Rancangannya di [POV.md](POV.md) |
@@ -41,7 +47,7 @@ Aturan main ada di `engine.js`, cara bot berpikir ada di `bot.js`. Keduanya dipa
 | `efek.js` | Tahap akhir gambar: pantulan lantai, pendar benda menyala, dan penyelarasan warna tiap latar |
 | `potret-*.webp` | Foto beranda tiap latar, tampil sebelum dunia 3D siap |
 | `sound.js` | Pemutar suara: efek, lagu berlapis, suasana, arah bunyi, dan volume |
-| `suara/` | Rekaman hasil `alat/suara` (AAC) dan `daftar.json`, letak tiap efek di dalamnya. Lagu diunduh saat latarnya dipakai |
+| `suara/` | Rekaman hasil `alat/suara` (AAC) dan `daftar.json`, letak tiap efek di dalamnya. Lagu diunduh saat latarnya dipakai. Efek Ultimate dan Oyen ada di `efek-tiga.aac` dan diunduh setelah pembuka; selama belum tiba, `MIRIP` di `sound.js` memilih penggantinya |
 | `musik.js` | Cadangan kalau `suara/` gagal dimuat: lagu sederhana yang disintesis di browser, bersama `KIT` di `sound.js` |
 | `qr.js` | Pembuat kode QR undangan |
 | `three.js` | Pustaka 3D (r187, lisensi MIT) |
@@ -54,11 +60,19 @@ Berkas baru di `web/` harus didaftarkan di `FILES` (`berkas.js`), lalu servernya
 
 **Kelancaran** diatur `judge` di `scene.js`. Targetnya sekitar 55 gambar per detik. Kalau kurang, isi `TANGGA` dijalankan satu per satu: ketajaman dulu, lalu pantulan dan tekstur, terakhir bayangan dijarangkan. Kalau GPU ternyata longgar, satu tingkat dikembalikan. Paling banyak dua gambar mengantre di GPU, supaya gerak mouse langsung terasa.
 
+**Waktu.** `apply()` tidak pernah membaca jam sendiri. Pemanggilnya menyertakan `kini`, dan engine menyimpannya di `s.jam`. Server yang menentukan `kini`, jadi klaim sebelum hitung mundur selesai selalu ditolak, seberapa pun cepat jam pemainnya.
+
+**Dua nomor versi.** `s.v` naik di setiap perubahan. `s.vg` hanya naik kalau gilirannya ikut berubah. Mengusili Oyen, mengelus, dan mengklaim bola tidak menaikkan `vg`, supaya langkah pemain lain yang sedang di perjalanan tidak ditolak.
+
+**Panggung.** Fase `rebut` dan `menang` menghentikan permainan. Langkah yang terpotong disimpan di `s.sela` dan dilanjutkan sesudahnya. Urutan di akhir giliran: kemenangan, Oyen, Ultimate Rush, lalu giliran berikutnya.
+
+**Kejadian Oyen baru.** Tambahkan nama, teks, dan akibatnya di `oyen.js`, lamanya di `AMUK` (`tempo.js`), gambarnya di `AMUK` (`jurus.js`), geraknya di `ngamuk.js`, dan suaranya sebagai `amuk<nama>`.
+
 ## Lainnya
 
 | Folder | Isi |
 | --- | --- |
-| `test/` | Uji aturan, kocokan, bot, server, dan simulasi. `npm run balance` untuk keseimbangan bot, `npm run balance:dadu` untuk pengaruh tiap kartu dadu ke peluang menang |
+| `test/` | Uji aturan, kocokan, bot, server, dan simulasi. `npm run balance` untuk keseimbangan bot, `npm run balance:dadu` untuk pengaruh tiap kartu dadu ke peluang menang, `npm run balance:ultimate` untuk Ultimate dan Oyen. `worker.test.js` menjalankan kode Cloudflare yang asli dengan Durable Object tiruan, `kacau.test.js` mencampur semua pengaturan dengan pemain yang keluar, terputus, dan asal pencet |
 | `alat/` | Pemotret `web/wajah-*.webp` (lima ekspresi per avatar) dari model 3D, dan perakit `web/klasik.webp` |
 | `alat/suara/` | Pembuat semua suara (Python dengan numpy dan scipy). Lihat di bawah |
 | `docs/` | Gambar, video, dan panduan |
@@ -75,4 +89,12 @@ python rakit.py H
 node kemas.js H                # mengompres lewat Chrome atau Edge yang terpasang, hasilnya ke web/suara
 ```
 
-Efek baru: tulis `efek('nama', keras, fungsi)` di `efek.py`, lalu panggil `sound.play('nama')`. Efek dengan beberapa fungsi punya beberapa varian; variannya diacak, kecuali namanya ada di `MENURUT` (`web/sound.js`), yang memilihnya dari tingkat.
+Efek Ultimate dan Oyen punya berkas sendiri. Yang ini tidak menyentuh rekaman lain:
+
+```
+python efek.py H/efek tiga
+python rakit.py H tiga
+node kemas.js H
+```
+
+Efek baru: tulis `efek('nama', keras, fungsi)` di `efek.py` (atau `tiga(...)` untuk berkas ketiga), lalu panggil `sound.play('nama')`. Efek dengan beberapa fungsi punya beberapa varian; variannya diacak, kecuali namanya ada di `MENURUT` (`web/sound.js`), yang memilihnya dari tingkat.

@@ -57,7 +57,7 @@
     const pile = new T.Group(); world.add(pile);
     const cardMesh = (f, b) => { const m = new T.Mesh(C.geo(f || 'back', b || 'back'), C.mat); m.castShadow = m.receiveShadow = true; return m; };
     const heap = (f, b) => { const m = new T.InstancedMesh(C.geo(f, b), C.mat, 60); m.count = 0; m.castShadow = m.receiveShadow = true; m.frustumCulled = false; pile.add(m); return m; };
-    const stock = heap('blank', 'back'), dead = heap('blank', 'blank'), top = cardMesh('back'); top.visible = false; pile.add(top);
+    const stock = heap('blank', 'back'), dead = heap('blank', 'blank'), top = cardMesh('back'), puncak = cardMesh('back'); top.visible = puncak.visible = false; pile.add(top, puncak); let atas = null; // puncak: kartu tertutup teratas yang sedang terbuka (Kartu Kebongkar)
     const PX = { stock: -.315, open: .315 }, count = { stock: 0, open: 0 }; let face = null;
     { const m = new T.Matrix4(), p = v3(), q = new T.Quaternion(), s = v3(PILE, PILE, PILE); for (let i = 0; i < 60; i++) { const a = Math.sin(i * 12.9) * .5, b = Math.cos(i * 7.7) * .5; stock.setMatrixAt(i, m.compose(p.set(PX.stock + a * .008, GAP * (i + .5), b * .008), q.setFromEuler(new T.Euler(Math.PI / 2, 0, a * .02)), s)); dead.setMatrixAt(i, m.compose(p.set(PX.open + a * .02, GAP * (i + .5), b * .02), q.setFromEuler(new T.Euler(-Math.PI / 2, 0, b * .2)), s)); } }
     const plane = (w, h, o) => { const m = new T.Mesh(new T.PlaneGeometry(w, h).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ transparent: true, depthWrite: false, ...o })); m.renderOrder = 3; return m; };
@@ -173,9 +173,10 @@
     /* ---------- waktu ---------- */
     const jobs = new Set(); let now = performance.now(), quiet = !!opt.calm, busyTo = 0, rush = 1, dead3 = true; // dead3: putaran gambar berhenti sampai start() dipanggil
     let wake = () => {}; const stir = ms => { busyTo = Math.max(busyTo, performance.now() + ms); wake(); };
+    let bolaku = null, amukan = null, mundurT = null; // bola Ultimate (bola.js), amukan Oyen (ngamuk.js), dan waktu yang sedang berjalan mundur
     const tween = (ms, f, e = EASE.out) => (quiet || document.hidden || dead3 ? (f(1), stir(80), Promise.resolve()) : new Promise(ok => { f(0); jobs.add({ t: performance.now(), ms: ms / rush, f, e, ok }); }));
     const nap = ms => tween(ms, () => {});
-    const flush = () => { for (const j of jobs) { jobs.delete(j); try { j.f(1); } catch { /* yang penting gilirannya lanjut */ } j.ok(); } };
+    const flush = () => { for (const j of jobs) { jobs.delete(j); try { j.f(1); } catch { /* yang penting gilirannya lanjut */ } j.ok(); } bolaku?.tuntas(); amukan?.tuntas(); mundurT?.habis(); };
     document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); else { stir(400); wake(); } });
 
     /* ---------- kamera ---------- */
@@ -202,6 +203,14 @@
       const swing = Math.abs(to.az - from.az) > .4 && next.name === 'play';
       return tween(ms, k => { for (const n in to) V[n] = lerp(from[n], to[n], k); pv.k = lerp(k0, k1, k); if (swing) V.pitch -= Math.sin(k * Math.PI) * .22; if (!pv.siap && shot === next && (k >= 1 || Math.abs(to.az - V.az) < .3)) { pv.siap = true; akui(); if (meja) kipas(meja.fans); } stir(60); }, EASE.sine); // pindah kursi: orang yang dituju baru menjadi aku, tanpa kepala, setelah kamera sampai padanya
     }
+    // Kamera pandu: Ultimate dan Oyen meminjam kamera sebentar. k mengejar mau dalam dua tahap, jadi berangkat dan pulangnya lembut; letaknya sendiri juga dikejar, jadi pindah bidikan tidak meloncat.
+    const pandu = { k: 0, m: 0, mau: 0, laju: 6, p: new T.Vector3(), l: new T.Vector3(), fov: 48, tp: new T.Vector3(), tl: new T.Vector3(), tf: 48, q: new T.Quaternion(), M: new T.Matrix4() };
+    function panduan(p, l, fov, laju = 6) { if (!p) { if (pandu.mau) { pandu.mau = 0; stir(1400); } return; } pandu.tp.copy(p); pandu.tl.copy(l); pandu.tf = fov; pandu.laju = laju; if (!pandu.mau && pandu.k < .02) { pandu.p.copy(p); pandu.l.copy(l); pandu.fov = fov; } pandu.mau = 1; }
+    function pinjamKamera() {
+      const e = quiet ? 1 : 1 - Math.exp(-selang * 11), g = quiet ? 1 : 1 - Math.exp(-selang * pandu.laju); pandu.m += (pandu.mau - pandu.m) * e; pandu.k += (pandu.m - pandu.k) * e; if (!pandu.mau && pandu.k < .0015) pandu.k = pandu.m = 0; if (!pandu.k) return;
+      if (pandu.mau) { pandu.p.lerp(pandu.tp, g); pandu.l.lerp(pandu.tl, g); pandu.fov += (pandu.tf - pandu.fov) * g; } pandu.q.setFromRotationMatrix(pandu.M.lookAt(pandu.p, pandu.l, Y)); { const naik = Math.min(.5, cam.position.distanceTo(pandu.p) * .17) * Math.sin(pandu.k * Math.PI); cam.position.lerp(pandu.p, pandu.k); cam.position.y += naik; } /* berangkatnya melengkung ke atas, melewati tangan dan kepala orang */ cam.quaternion.slerp(pandu.q, pandu.k); cam.fov = lerp(cam.fov, pandu.fov, pandu.k);
+      if (mata) { cam.rotateY(mata.kick[0] * .5 * pandu.k); cam.rotateX(mata.kick[1] * .5 * pandu.k); cam.rotateZ(mata.kick[2] * .5 * pandu.k); if (pv.k <= 0) mata.langkah(selang, 0, { az: V.az, ulur: V.ul, aspek: cw / ch, tenang: quiet }); } busyTo = Math.max(busyTo, now + 60); // hentakan kepala tetap terasa di kamera ini
+    }
     function aim(t) {
       const ikut = quiet || shot?.name === 'play' ? 0 : 1, e = r => (quiet ? 1 : 1 - Math.exp(-selang * r)), e1 = e(18), e2 = e(12); // dikejar dua tahap terhadap waktu: berangkat dan berhentinya sama-sama lembut
       lean.k += (ikut - lean.k) * e(5); lean.mu += (lean.x - lean.mu) * e1; lean.mv += (lean.y - lean.mv) * e1; lean.u += (lean.mu - lean.u) * e2; lean.v += (lean.mv - lean.v) * e2;
@@ -209,9 +218,9 @@
       cam.position.set(V.tx + Math.sin(az) * Math.cos(p) * D, V.ty + Math.sin(p) * D, V.tz + Math.cos(az) * Math.cos(p) * D); cam.lookAt(V.tx, V.ty, V.tz);
       cam.fov = 2 * Math.atan(ch / 2 / V.f) * 180 / Math.PI; cam.aspect = cw / ch; const K = pv.k;
       if (mata) { if (K > 0) { mata.langkah(selang, t, { az: V.az, ulur: V.ul, aspek: cw / ch, tenang: quiet }); cam.position.lerp(mata.pos, K); cam.quaternion.slerp(mata.q, K); cam.fov = lerp(cam.fov, mata.fov, K); } efek.gerak?.set(quiet || K < 1 ? 0 : mata.vYaw, quiet || K < 1 ? 0 : mata.vPitch); }
-      cam.setViewOffset(cw, ch, (cw / 2 - V.px) * (1 - K), (ch / 2 - V.py) * (1 - K), cw, ch); cam.updateMatrixWorld();
-      const sum = az * 7 + p * 11 + D * 13 + V.f + V.px * 17 + V.py * 19 + V.tx * 23 + V.tz * 29 + (K > 0 ? K + cam.quaternion.x * 31 + cam.quaternion.y * 37 + cam.position.y * 41 + cam.fov : 0); if (sum !== seen) { seen = sum; rev++; } // nama dan tombol ikut pindah setelah kamera benar-benar berubah
-      rig.rotation.y = shot?.name === 'win' ? az : V.az; const low = V.pitch < .72 || K > .02; hut.root.visible = low; if (hut.keliling.visible !== K > .4) { hut.keliling.visible = K > .4; for (const o of hut.lurus) o.visible = K <= .4; } motes.visible = low || !!rasa.kunang; hut.lamp.visible = !['home', 'judul', 'cermin', 'win'].includes(shot?.name); hut.roof.visible = cam.position.y < 2.2 || K > .4;
+      pinjamKamera(); const pk = pandu.k, geser = (1 - K) * (1 - pk); cam.setViewOffset(cw, ch, (cw / 2 - V.px) * geser, (ch / 2 - V.py) * geser, cw, ch); cam.updateMatrixWorld();
+      const sum = az * 7 + p * 11 + D * 13 + V.f + V.px * 17 + V.py * 19 + V.tx * 23 + V.tz * 29 + (K > 0 || pk > 0 ? K + pk * 3 + cam.position.x * 43 + cam.position.z * 47 + cam.quaternion.x * 31 + cam.quaternion.y * 37 + cam.position.y * 41 + cam.fov : 0); if (sum !== seen) { seen = sum; rev++; } // nama dan tombol ikut pindah setelah kamera benar-benar berubah
+      rig.rotation.y = shot?.name === 'win' ? az : V.az; const low = V.pitch < .72 || K > .02 || pk > .02, luas = K > .4 || pk > .2; hut.root.visible = low; if (hut.keliling.visible !== luas) { hut.keliling.visible = luas; for (const o of hut.lurus) o.visible = !luas; } motes.visible = low || !!rasa.kunang; hut.lamp.visible = !['home', 'judul', 'cermin', 'win'].includes(shot?.name); hut.roof.visible = cam.position.y < 2.2 || luas;
       for (const p of props.userData.big) { const hide = !low && p.position.x * Math.sin(az) + p.position.z * Math.cos(az) > .6; p.userData.k0 ??= p.scale.x; p.userData.k = lerp(p.userData.k ?? 1, hide ? .001 : 1, quiet ? 1 : .12); p.scale.setScalar(p.userData.k * p.userData.k0); p.visible = p.userData.k > .01; }
     }
     const spot = p => { const q = p.clone().project(cam); return { x: (q.x + 1) / 2 * cw, y: (1 - q.y) / 2 * ch }; };
@@ -221,7 +230,7 @@
       return { p: cam.position.clone().addScaledVector(dir, d / dir.dot(f)), q: cam.quaternion.clone(), s: r.width * d / V.f };
     }
     const local = (p, q, s) => { pile.updateWorldMatrix(true, false); return { p: pile.localToWorld(p), q: pile.getWorldQuaternion(new T.Quaternion()).multiply(q), s: s * pile.scale.x }; };
-    const topPose = (k, c) => local(v3(PX[k], GAP * (count[k] + .6), 0), k === 'stock' ? DOWN : UP.clone().multiply(euler(0, 0, tilt(c))), PILE);
+    const topPose = (k, c) => local(v3(PX[k], GAP * (count[k] + .6), 0), k === 'stock' ? (atas ? UP.clone() : DOWN) : UP.clone().multiply(euler(0, 0, tilt(c))), PILE);
 
     /* ---------- kartu bergerak ---------- */
     let focus = null, ganti = Promise.resolve(); const g3 = v3(), depanku = v3(), dibelakang = p => g3.copy(p).applyMatrix4(cam.matrixWorldInverse).z > -.12;
@@ -235,7 +244,7 @@
     async function greet(f) { mood(f, 'win', 1700); const from = f.hand[1].clone(); await tween(300, k => f.hand[1].lerpVectors(from, WAVE, k), EASE.out); await tween(820, k => { f.hand[1].copy(WAVE); f.hand[1].x += Math.sin(k * Math.PI * 5) * .085; }, k => k); await relax(f, 320, 1); }
     const pegangan = f => { g2.copy(f.hold.position); f.root.worldToLocal(g2); g2.y -= .02; g2.z -= .1; if (!f.aku) { if (f.cards.length) { g3.set(0, .15, 0).add(f.fan.position); const k = clamp((.62 - g2.distanceTo(g3)) / .34, 0, 1); g2.lerp(g3.set(-.31, .06, -.03).add(f.fan.position), k * k * (3 - 2 * k)); } } return g2; }; // letak tangan yang membawa kartu; dekat kipasnya sendiri ia berhenti di sisi kanan, dan kartunya masuk sendiri
     const letGo = f => { if (f.hold) { f.hand[0].copy(f.aku ? f.root.worldToLocal(f.hold.position.clone()) : pegangan(f)); f.hold = null; } };
-    function heapTo(k, n, c) { count[k] = n; if (k === 'stock') stock.count = Math.min(60, n); else { const seen = c && n > 0; dead.count = Math.min(60, Math.max(0, seen ? n - 1 : n)); top.visible = !!seen; face = c || null; if (seen) { top.geometry = C.geo(c); top.position.set(PX.open, GAP * (n - .5), 0); top.quaternion.copy(UP).multiply(euler(0, 0, tilt(c))); top.scale.setScalar(PILE); } } rev++; stir(80); }
+    function heapTo(k, n, c) { count[k] = n; if (k === 'stock') { const buka = atas && n > 0; stock.count = Math.min(60, buka ? n - 1 : n); puncak.visible = !!buka; if (buka) { puncak.geometry = C.geo(atas); puncak.position.set(PX.stock, GAP * (n - .5), 0); puncak.quaternion.copy(UP); puncak.scale.setScalar(PILE); } } else { const seen = c && n > 0; dead.count = Math.min(60, Math.max(0, seen ? n - 1 : n)); top.visible = !!seen; face = c || null; if (seen) { top.geometry = C.geo(c); top.position.set(PX.open, GAP * (n - .5), 0); top.quaternion.copy(UP).multiply(euler(0, 0, tilt(c))); top.scale.setScalar(PILE); } } rev++; stir(80); }
     const alisZ = (m, s) => (m === 'bust' || m === 'oh' ? -.38 * s : m === 'marah' ? .5 * s : 0), alisY = m => (m === 'oh' ? .022 : m === 'win' ? .012 : m === 'marah' ? -.02 : 0);
     const bibir = (f, name) => { if (f.bibir === name) return; f.bibir = name; for (const k in f.mouth) f.mouth[k].visible = k === name; };
     const mood = (f, name, ms = 1400) => { if (!f) return; f.mood = name; f.until = ms ? performance.now() + ms : Infinity; bibir(f, name); f.happy.visible = name === 'win'; f.eyes.visible = name !== 'win'; stir(300); };
@@ -244,6 +253,11 @@
     const usil = BK.jahil?.({ world, cam, mat, noda, oyen, tween, EASE, stir, mood, mata, az: () => V.az, spot, dibelakang, folks: () => folks.filter(f => f.on), jam: () => jam, kartu: () => cardMesh('back'), bolehLepas: f => !f.hold && !f.dance && f.cards.every(m => m.visible) && !(f.aku && pv.tarik), suara: (n, x, p, kuat = 1) => { let pan = 0; if (p) { g3.copy(p).applyMatrix4(cam.matrixWorldInverse); pan = clamp(g3.x / (Math.abs(g3.z) + .4), -.85, .85); } opt.suara?.(n, x, pan, kuat); } });
 
     const raya = BK.pesta?.({ world, cam, mat, noda, stir, kartu: c => cardMesh(c), hemat: () => !efek.mutu, layar: (u, v, d) => dariLayar(u * cw, v * ch, d), suara: (n, x, p, kuat) => opt.suara?.(n, x, p ? clamp(spot(p).x / cw * 2 - 1, -1, 1) * .7 : 0, kuat) }); // meriam konfeti, kembang api, dan piala di layar pemenang
+
+    const fokus = x => { focus = x; }, pinjam = { world, cam, mat, noda, stir, at, az: () => V.az, aspek: () => cw / ch, pandu: panduan, fokus, laju: () => rush, mood: (f, n, ms) => mood(f, n, ms), kartu: c => cardMesh(c), folks: () => folks.filter(f => f.on), depanku: (x, y, z) => v3(x, y, z).applyQuaternion(cam.quaternion).add(cam.position), kejut: (x, y, z) => { if (!quiet) mata?.hentak(x, y, z); } };
+    const tumpukan = k => { pile.updateWorldMatrix(true, false); return pile.localToWorld(v3(PX[k], GAP * (count[k] + .8), 0)); }; tumpukan.besar = () => PILE * pile.scale.x;
+    bolaku = BK.bola?.({ ...pinjam, titikLayar(p, r) { const a = spot(p), b = spot(g3.set(0, r, 0).applyQuaternion(cam.quaternion).add(p)); return { x: a.x, y: a.y, r: Math.hypot(a.x - b.x, a.y - b.y) }; } }) || null;
+    amukan = BK.ngamuk?.({ ...pinjam, oyen, tepi, jam: () => jam, panjang: () => panjang, tumpukan, bola: bolaku }) || null; if (bolaku) await bolaku.siap();
 
     const ukur = (f, ms, g, e) => { const no = f.ukurKe = (f.ukurKe || 0) + 1; if (!ms) { f.size = g(1); return; } tween(ms, k => { if (f.ukurKe === no) f.size = g(k); }, e); }; // hanya perintah terakhir yang berlaku: kalau layar berpindah cepat, tokoh yang sudah pergi tidak muncul lagi di kursi orang lain
     const api = {
@@ -259,7 +273,7 @@
       // samakan meja dengan keadaan permainan, tanpa animasi
       sync(isi) {
         const { stock: n, open, top: c, fans, turn, me, hot } = meja = isi;
-        heapTo('stock', n); heapTo('open', open, c); akui(); kipas(fans);
+        atas = isi.atas || null; heapTo('stock', n); heapTo('open', open, c); akui(); kipas(fans);
         api.turn(turn, me); api.hot(hot || {}); api.piala(isi.piala ?? null, me); if (String(isi.dadu || '') !== mataDadu) api.dadu(isi.dadu || null);
       },
       turn(seat, me) {
@@ -326,13 +340,13 @@
       },
       // Suasana di sekitar meja. ramai: 0 sepi, 1 dan 2 berpenonton. tatap: semua menoleh ke kursi ini. tegang: 0..1, cahaya di luar meja meredup.
       ramai(n) { banyak = n; stir(600); }, sorak(ms, kuat) { if (!quiet) { hut.ramai.sorak(jam, ms, kuat); stir(ms + 400); } }, angin() { if (!quiet && banyak) { hut.ramai.angin(jam); stir(4600); } },
-      tatap(seat) { tatapan = seat ?? null; stir(400); }, tegang(k) { if (mauTegang !== k) { mauTegang = k; stir(1500); } }, oyenNaik() { if (quiet || panjang || !banyak) return false; oyen.aksi('naik', jam); stir(11500); return true; },
+      tatap(seat) { tatapan = seat ?? null; stir(400); }, tegang(k) { if (mauTegang !== k) { mauTegang = k; stir(1500); } }, oyenNaik() { if (quiet || panjang || !banyak) return false; if (!oyen.aksi('naik', jam)) return false; stir(11500); return true; },
       pandang(on) { on = on && !!mata; if (on === pv.on) return; pv.on = on; akui(); stir(1200); }, get mata() { return mata; }, // true: dari mata pemain
       pegang(g) { if (mata) mata.gaya = g ? 1 : 0; stir(900); }, // letak kartu di tanganku
       dariMata, toleh(dx, dy) { mata?.toleh(dx, dy, performance.now()); }, lepas(x, y) { mata?.lepas(x, y); }, zoom(b) { if (mata) mata.mauZoom = b; }, turunkan(b) { pv.mauTurun = b; },
       sorot(c) { if (pv.sorot === c) return false; pv.sorot = c; stir(600); return true; }, pilih(c, redup = []) { pv.pilih = c; pv.redup = redup; stir(700); }, tarik(p) { pv.tarik = p; },
       hover(k, on) { rings[k].userData.up = on; stir(300); },
-      view, spot, fromRect, mood: (seat, name, ms) => mood(at(seat), name, ms), nap,
+      view(next, ms) { clearInterval(gilir); view(next, ms); if (next?.name === 'win') bergilir(next.rect, 3300); }, spot, fromRect, mood: (seat, name, ms) => mood(at(seat), name, ms), nap,
       // tampilkan satu avatar dari depan; kalau baru berganti, ia menyapa
       mirror(look, rect, ms) {
         const tampil = () => { const was = at(0), f = folk(look); meja = null; api.people([{ seat: 0, look }]); setFan(f, 0); api.turn(null); if (was !== f) greet(f); };
@@ -359,7 +373,7 @@
       /* gerakan permainan. me = kartu milik pemain layar ini, rect = tempat kartunya di DOM */
       async take({ seat, from, c, me, rect, next, left, land }) {
         const f = me && !dariMata() ? null : at(seat); if (!f && !rect) return heapTo(from, left ?? count[from] - 1, from === 'open' ? next : null);
-        const m = flyer(from === 'open' ? c : (me && c) || 'back', topPose(from, c)); heapTo(from, left ?? count[from] - 1, from === 'open' ? next : null);
+        const m = flyer(from === 'open' ? c : (me && c) || atas || 'back', topPose(from, c)); if (from === 'stock') atas = null; heapTo(from, left ?? count[from] - 1, from === 'open' ? next : null);
         if (f) { focus = m; await reach(f, m.position, 230); f.hold = m; m.userData.held = true; const n = f.cards.length; await fly(m, f.aku ? () => slotWorld(f, n, n + 1) : slotWorld(f, n, n + 1), f.aku ? 460 : 400, f.aku ? .1 : .22); letGo(f); world.remove(m); addCard(f, n, f.aku && me ? c : undefined); if (f.aku) land?.(); relax(f); }
         else { const p = topPose(from); p.p.y += .22; if (from === 'open') p.q = m.quaternion.clone(); await fly(m, p, 130, 0, EASE.out); await fly(m, fromRect(rect), 400, .1); land?.(); world.remove(m); }
         focus = null; stir(500);
@@ -407,8 +421,14 @@
         for (let r = 0; r < 4; r++) for (const s of order) { const f = s === me && !dariMata() ? null : at(s), kartuku = s === me && faces && faces[r], m = flyer(kartuku || 'back', topPose('stock')); heapTo('stock', count.stock - 1); done?.(r, s, 'go'); all.push(f ? fly(m, f.aku ? () => slotWorld(f, r, r + 1) : slotWorld(f, r, r + 1), f.aku ? 420 : 330, f.aku ? .14 : .3).then(() => { world.remove(m); if (f.cards.length < 4) addCard(f, f.cards.length, kartuku || undefined); if (f.aku) done?.(r, s, 'in'); }) : fly(m, fromRect(rects[r]), 360, .2).then(() => { world.remove(m); done?.(r, s, 'in'); })); await nap(72); }
         await Promise.all(all); focus = null;
       },
-      async cheer(seat, rect, pas, meriah) { noda.bersih(); usil?.bersih(); const f = at(seat); pesta = !!pas; api.piala(null); api.turn(null); folks.forEach(g => { if (g.on) { mood(g, g === f ? 'win' : 'bust', 0); g.dance = g === f ? 1 : 0; } }); if (!f) return; if (rect) view({ name: 'win', rect, seat }, 1000); if (!quiet) { bits.t = 0; bits.at.copy(f.home); bits.m.visible = true; if (meriah) raya?.mulai(f, pas); } stir(900); await nap(900); }, // meriah: baru saja menang, bukan layar hasil yang dibuka lagi
-      calmDown() { pesta = false; raya?.berhenti(); noda.bersih(); usil?.bersih(); folks.forEach(f => { f.dance = f.riang = 0; if (!f.aku) f.root.position.copy(f.home); mood(f, 'idle', 0); f.hand.forEach((h, i) => h.copy(f.rest[i])); f.reveal = false; }); bits.m.visible = false; bits.t = -1; },
+      async cheer(seat, rect, pas, meriah, lain = []) { noda.bersih(); usil?.bersih(); clearInterval(gilir); const f = at(seat), J = juaraku = [f, ...lain.map(at)].filter(Boolean); pesta = !!pas; api.piala(null); api.turn(null); folks.forEach(g => { if (g.on) { const menang = J.includes(g); mood(g, menang ? 'win' : 'bust', 0); g.dance = menang ? 1 : 0; } }); if (!f) return; if (rect) view({ name: 'win', rect, seat }, 1000); if (!quiet) { bits.t = 0; bits.at.copy(f.home); bits.m.visible = true; if (meriah) { raya?.mulai(f, pas, J.slice(1)); if (rect) bergilir(rect, 1500); } } stir(900); await nap(900); }, // meriah: baru saja menang, bukan layar hasil yang dibuka lagi
+      calmDown() { pesta = false; juaraku = []; clearInterval(gilir); raya?.berhenti(); noda.bersih(); usil?.bersih(); folks.forEach(f => { f.dance = f.riang = 0; if (!f.aku) f.root.position.copy(f.home); mood(f, 'idle', 0); f.hand.forEach((h, i) => h.copy(f.rest[i])); f.reveal = false; }); bits.m.visible = false; bits.t = -1; },
+      bola: bolaku, oyen: amukan,
+      // Putar Balik Waktu: semuanya diam sekejap, lalu tarian, hiasan, dan konfetinya berjalan ke belakang. Yang bergerak menurut jam cukup diberi jam yang mundur; butiran konfetinya diurus pesta.js.
+      mundur({ seat }) {
+        clearInterval(gilir); mundurT?.habis(); if (quiet || dead3 || document.hidden) return Promise.resolve(); const DIAM = .45, LAMA = 2.9; stir(LAMA * 1000 + 600);
+        return new Promise(ok => { mundurT = { t: 0, lama: LAMA, diam: DIAM, mulai: false, seat, habis() { if (mundurT !== this) return; mundurT = null; efek.waktu = 0; api.calmDown(); setTimeout(() => { if (!amukan?.aktif && !bolaku?.nyala) panduan(null); }, 620 / rush); ok(); } /* kameranya baru dilepas setelah permainannya kembali, jadi tidak sempat menengok pemenangnya lagi */ }; });
+      },
       calm(b) { quiet = b; if (b) flush(); stir(300); wake(); },
       size() { const b = canvas.getBoundingClientRect(); if (!b.width) return; cw = b.width; ch = b.height; R.setPixelRatio(efek.ukur(cw, ch, dpr)); if (!dinilai && !opt.fixed) { dinilai = true; susunJejak(); } R.setSize(cw, ch, false); if (shot) Object.assign(V, solve(shot), { az: V.az }); rev++; stir(200); wake(); },
       again() { if (shot) Object.assign(V, solve(shot)); rev++; stir(100); },
@@ -516,10 +536,16 @@
     const BAHU = [v3(-.262, .57, .14), v3(.262, .57, .14)]; // letak bahu saat duduk biasa
     const utuh = v => Number.isFinite(v.x + v.y + v.z); // satu letak yang rusak (NaN) menular lewat tatapan: kepala yang menolehnya ikut hilang dan tidak pulih
     let jam = 0, selang = .016; const mx = new T.Matrix4(), mp = v3(), mq = new T.Quaternion(), me2 = new T.Euler(), one = v3(1, 1, 1);
+    let geserJam = 0, gilir = 0, juaraku = []; const bergilir = (rect, ms) => { clearInterval(gilir); if (juaraku.length < 2 || quiet) return; let i = 0; gilir = setInterval(() => { if (shot?.name !== 'win' || !juaraku.length) return clearInterval(gilir); view({ name: 'win', rect, seat: juaraku[++i % juaraku.length].seat }, 800); }, ms / rush); }; // // geserJam: selisih jam dunia dengan jam sebenarnya setelah waktunya pernah mundur. gilir: kamera berpindah dari satu pemenang ke pemenang berikutnya
+    function kebelakang(dt) { // satu bingkai Putar Balik Waktu: jam dunianya berhenti, lalu mundur makin cepat, lalu melambat
+      const m = mundurT, k = (m.t += dt * rush) < m.diam ? 0 : clamp((m.t - m.diam) / (m.lama - m.diam), 0, 1), laju = m.t < m.diam ? 0 : -2.4 * Math.sin(Math.min(1, k * 1.15) * Math.PI) - .15; geserJam += dt * (laju - 1); efek.waktu = Math.min(1, m.t / .16) * (1 - clamp((k - .86) / .14, 0, 1)); if (!m.mulai && k > 0) { m.mulai = true; raya?.mundur((m.lama - m.diam) * .92, PX_DUNIA()); } mata?.hentak(0, 0, Math.sin(m.t * 9) * dt * 7);
+      if (k > .5) { panduan(g3.set(Math.sin(V.az) * 1.9, 1.35, Math.cos(V.az) * 1.9), depanku.set(0, .1, 0), lerp(62, 48, clamp((cw / ch - .55) / 1.05, 0, 1)), 5); } if (m.t >= m.lama) m.habis();
+    }
+    const PX_DUNIA = () => tumpukan('open');
     function animate(t, dt) {
-      jam = t; selang = dt; if (focus && !utuh(focus.getWorldPosition(mp))) focus = null;
+      if (mundurT) kebelakang(dt); t += geserJam; jam = t; selang = dt; if (focus && !utuh(focus.getWorldPosition(mp))) focus = null;
       aim(t); pile.rotation.y += near(pile.rotation.y, shot?.name === 'win' ? pile.rotation.y : V.az); pile.position.x = -Math.sin(V.az) * .2 * pv.k; pile.position.z = -Math.cos(V.az) * .2 * pv.k; pile.scale.setScalar(1 - .24 * pv.k); /* dari mata pemain tumpukannya dekat, jadi dikecilkan */ for (const f of folks) live(f, t, dt);
-      if (usil?.langkah(dt, t)) busyTo = Math.max(busyTo, now + 60); efek.padam = usil?.padam || 0; { const b = efek.padam < .5; hut.lamp.children[1].visible = b; hut.halo.visible = b; if (hut.untai) hut.untai.visible = b; }
+      if (usil?.langkah(dt, t)) busyTo = Math.max(busyTo, now + 60); if (bolaku?.langkah(dt, t)) busyTo = Math.max(busyTo, now + 60); if (amukan?.langkah(dt, t)) busyTo = Math.max(busyTo, now + 60); efek.padam = Math.max(usil?.padam || 0, amukan?.padam || 0); { const b = efek.padam < .5; hut.lamp.children[1].visible = b; hut.halo.visible = b; if (hut.untai) hut.untai.visible = b; }
       if (raya?.langkah(dt, t)) busyTo = Math.max(busyTo, now + 60);
       if (noda.langkah(dt, t, cw / ch)) busyTo = Math.max(busyTo, now + 60);
       const w = .5 + .5 * Math.sin(t * 4.2); for (const k of ['stock', 'open']) { const r = rings[k], on = r.userData.on; r.material.opacity += ((on ? .72 + .28 * w : 0) - r.material.opacity) * Math.min(1, dt * 10); r.visible = r.material.opacity > .01; r.position.y = GAP * (count[k] + .8) + (on ? w * .01 : 0); const s = 1 + (r.userData.up ? .05 : 0); r.scale.set(s, 1, s); }
@@ -532,7 +558,7 @@
       { const jauh = hut.root.visible, boleh = !quiet && R.shadowMap.enabled; hut.hias.jalan(t, jauh, boleh); hut.ramai.jalan(t, boleh && (jauh || pv.k > .5) ? (efek.mutu > 0 ? banyak : Math.min(1, banyak)) : 0, focus ? focus.getWorldPosition(mp) : at(beam.userData.seat)?.home); if (hut.ramai.sibuk) busyTo = Math.max(busyTo, now + 60); for (const o of hut.angin) { const k = quiet ? 0 : (Math.sin(t * 1.15 - o.userData.angin * .9) * .5 + Math.sin(t * .47) * .5 + .35) * .2; o.matrix.set(1, k, 0, 0, 0, 1, 0, FLOOR + .02, 0, k * .25, 1, 0, 0, 0, 0, 1); o.matrixWorldNeedsUpdate = true; } } // HP yang kewalahan (bayangannya sudah dimatikan) tidak menggambar hiasan bergerak
       if (props.userData.api) { const o = props.userData.api, a = Math.sin(t * 7.3) * .5 + Math.sin(t * 11.9 + 1) * .3 + Math.sin(t * 3.1) * .4; o.children[0].rotation.set(a * .1, 0, a * .16); o.children[0].scale.set(1 + a * .05, 1 + a * .13, 1 + a * .05); o.children[1].material.opacity = .72 + a * .1; o.children[2].material.opacity = .4 + a * .06; } // api lilin
       { const k = pesta && shot?.name === 'win' ? 1 : 0; if (terang !== k) { const n = quiet || Math.abs(k - terang) < .004 || terang < 0 ? k : terang + (k - terang) * Math.min(1, dt * 3.5); terang = n; for (const o of lentera) o.userData.terang(n); hut.halo.scale.setScalar(1.1 + n * 1.5); hut.halo.material.opacity = Math.min(1, rasa.halo[1] + n * .45); if (hut.untai) hut.untai.material.color.setScalar(1 + n * .5); hemi.intensity = rasa.hemi[2] * (1 + n * .1); } }
-      { const k = shot?.name === 'play' ? mauTegang : 0; tegang += (k - tegang) * (quiet ? 1 : 1 - Math.exp(-dt * 1.6)); efek.tegang = tegang < .004 ? 0 : tegang * (quiet ? 1 : 1 + Math.sin(t * 5.6) * .06); }
+      { const k = bolaku?.nyala ? .8 : shot?.name === 'play' ? mauTegang : 0; tegang += (k - tegang) * (quiet ? 1 : 1 - Math.exp(-dt * 1.6)); efek.tegang = tegang < .004 ? 0 : tegang * (quiet ? 1 : 1 + Math.sin(t * 5.6) * .06); }
       { alirK += ((alirMau && shot?.name === 'play' ? 1 : 0) - alirK) * (quiet ? 1 : Math.min(1, dt * 5)); alir.forEach((m, i) => { const n = m.userData.n || 0; if (i >= n) return; m.visible = alirK > .01; const g = quiet ? .5 : Math.max(0, 1 - Math.abs(((t * .9 - i * .16) % 1 + 1) % 1 - .25) * 4); m.material.opacity = alirK * (.5 + .5 * g); m.scale.setScalar(1 + g * .16); }); }
       motes.rotation.y = t * .02; motes.position.y = Math.sin(t * .2) * .1;
       if (oyen.hidup(t, dt, focus ? focus.getWorldPosition(mp) : null, quiet)) busyTo = Math.max(busyTo, now + 60);
@@ -595,11 +621,11 @@
     // siapkan shader dan tekstur di belakang layar, sedikit demi sedikit, sebelum gambar pertama
     hero.visible = rays.visible = bits.m.visible = jar.visible = mark.visible = true; folks.forEach(f => { f.root.visible = true; }); await rest();
     R.setRenderTarget(efek.utama); const pesan = R.compileAsync(S, cam); R.setRenderTarget(null); try { await pesan; } catch { /* browser lama: shader disiapkan saat gambar pertama */ }
-    const seenT = new Set(); S.traverse(o => { const m = o.material; if (m && m.map) seenT.add(m.map); }); for (const t of seenT) { R.initTexture(t); await done(); }
+    const seenT = new Set(); S.traverse(o => { const m = o.material; if (m && m.map) seenT.add(m.map); }); for (const t of bolaku?.tekstur || []) seenT.add(t); for (const t of seenT) { R.initTexture(t); await done(); }
     { // gambar tiap benda sekali di kanvas mungil: bentuknya terkirim ke GPU satu per satu, bukan sekaligus di bingkai pertama
       const parts = [...world.children, ...hut.root.children, ...rig.children.filter(o => !o.isLight && o !== hut.root)], was = parts.map(o => o.visible), culled = []; R.setPixelRatio(1); R.setSize(48, 48, false); efek.ukur(48, 48, 1); S.traverse(o => { if (o.frustumCulled) { culled.push(o); o.frustumCulled = false; } });
       for (const o of parts) { for (const q of parts) q.visible = q === o; R.setRenderTarget(efek.utama); R.render(S, cam); R.setRenderTarget(null); await done(); }
-      parts.forEach((o, i) => { o.visible = was[i]; }); R.shadowMap.needsUpdate = true; noda.tampak(true); usil?.tampak(true); raya?.tampak(true); gambar(); noda.tampak(false); usil?.tampak(false); raya?.tampak(false); await done(); for (const o of culled) o.frustumCulled = true;
+      parts.forEach((o, i) => { o.visible = was[i]; }); R.shadowMap.needsUpdate = true; noda.tampak(true); usil?.tampak(true); raya?.tampak(true); bolaku?.tampak(true); amukan?.tampak(true); gambar(); noda.tampak(false); usil?.tampak(false); raya?.tampak(false); bolaku?.tampak(false); amukan?.tampak(false); await done(); for (const o of culled) o.frustumCulled = true;
     }
     rays.visible = bits.m.visible = jar.visible = mark.visible = false; folks.forEach(f => { f.root.visible = false; });
     return api;

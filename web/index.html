@@ -89,6 +89,8 @@
     <div class="alat" role="group" aria-label="Lempar dan reaksi"></div>
     <div class="klik" id="klik" hidden><b>Klik untuk main</b><p><span><kbd>H</kbd>daftar tombol</span><span><kbd>Esc</kbd>menu</span></p></div>
   </div>
+  <div id="keadaan" hidden></div>
+  <div id="panggung" class="panggung" hidden></div>
 </main>
 
 <dialog id="d-rules" class="papan"><div>
@@ -103,6 +105,8 @@
     <article><div id="rA"></div><div><h4>Punya 2 As</h4><p>Wajib buang 1 As. Lihat semua kartu satu lawan, lalu Ambil atau Abaikan.</p></div></article>
     <article id="rD"><div id="rdadu"></div><div><h4>Mode Dadu</h4><p>Tiap game punya 4 kartu skill. Angkanya diacak lagi tiap sesi. Dadu dilempar di awal giliran. Jumlahnya cocok: pilih Pakai atau Abaikan, lalu ambil 1 dan buang 1 seperti biasa.</p><button class="btn kedua" id="latihdadu" type="button" data-do="practice" data-v="dadu">Latihan dadu</button></div></article>
     <div class="semuajurus" id="semuajurus"></div>
+    <article id="rU"><div id="rulti"></div><div><h4>Ultimate</h4><p>Kumpulkan 150 energi, ambil satu bola dari meja, lalu pakai sebelum mengambil kartu. Energi datang dari menyelesaikan giliran, memakai kartu skill, dan kartumu yang diambil lawan.</p><button class="btn kedua" type="button" data-do="bantu" data-v="ulti">Lihat semua Ultimate</button></div></article>
+    <article id="rO"><div id="royen"></div><div><h4>Oyen Mengamuk</h4><p>Oyen makin kesal tiap kali diusili dan tiap ada keributan di meja. Marahnya sampai 100: ia mengamuk begitu giliran selesai. Elus supaya reda.</p><button class="btn kedua" type="button" data-do="bantu" data-v="chaos">Lihat semua kejadian</button></div></article>
   </div>
 </div></dialog>
 <dialog id="d-menu" class="papan"><div><div class="row"><h2>Setelan</h2><button class="btn alt" data-do="close">Tutup</button></div>
@@ -128,7 +132,7 @@
   <div class="acts"><button class="btn alt" data-do="rules">Cara main</button><button class="btn alt" id="menuquit" data-do="quit">Keluar permainan</button></div></div></dialog>
 <dialog id="d-info" class="papan"><div><div class="row"><h2>Skor</h2><button class="btn alt" data-do="close">Tutup</button></div><div class="info" id="info"></div></div></dialog>
 <dialog id="d-tombol" class="papan"><div><div class="row"><h2>Tombol</h2><button class="btn alt" data-do="close">Tutup</button></div>
-  <div class="tombol pc"><section><h3>Kartu</h3><ul><li><span><kbd>T</kbd></span>Ambil dari tumpukan</li><li><span><kbd>B</kbd></span>Ambil dari buangan</li><li><span><kbd>1</kbd>sampai<kbd>5</kbd></span>Pilih kartu, di tangan atau saat mengambil dari pemain lain</li><li><span><kbd>Enter</kbd></span>Buang atau ambil kartu yang dipilih</li><li data-pov><span><kbd>Spasi</kbd></span>Tahan untuk menurunkan kartu</li></ul></section>
+  <div class="tombol pc"><section><h3>Kartu</h3><ul><li><span><kbd>T</kbd></span>Ambil dari tumpukan</li><li><span><kbd>B</kbd></span>Ambil dari buangan</li><li><span><kbd>1</kbd>sampai<kbd>5</kbd></span>Pilih kartu, di tangan atau saat mengambil dari pemain lain</li><li><span><kbd>Enter</kbd></span>Buang atau ambil kartu yang dipilih</li><li><span><kbd>U</kbd></span>Ambil atau pakai Ultimate</li><li data-pov><span><kbd>Spasi</kbd></span>Tahan untuk menurunkan kartu</li></ul></section>
   <section data-pov><h3>Mouse</h3><ul><li><span><kbd>Mouse</kbd></span>Menoleh dan membidik</li><li><span><kbd>Klik kiri</kbd></span>Pilih, atau tahan untuk menarik kartu ke meja</li><li><span><kbd>Klik kanan</kbd></span>Tahan untuk memperbesar</li><li><span><kbd>Alt</kbd></span>Tahan untuk memunculkan kursor</li><li><span><kbd>Tab</kbd></span>Bebaskan atau kunci kursor</li></ul></section>
   <section data-pov><h3>Usil</h3><ul><li><span><kbd>Z</kbd><kbd>X</kbd><kbd>C</kbd></span>Lempar donat, sandal, atau bunga</li><li><span><kbd>A</kbd><kbd>S</kbd></span>Lempar mie, atau siram air</li><li><span><kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd><kbd>R</kbd></span>Ganti raut muka</li><li><span><kbd>V</kbd></span>Kirim kalimat</li><li><span><kbd>F</kbd></span>Ambil atau pakai barang jahil</li></ul></section>
   <section><h3>Lainnya</h3><ul><li><span><kbd>Esc</kbd></span>Menu</li><li><span><kbd>H</kbd></span>Daftar tombol ini</li></ul></section></div>
@@ -141,8 +145,12 @@
 <div id="sinyal" role="status" hidden>Menyambung ulang</div>
 <div id="sapa" class="papan" role="dialog" aria-label="Reaksi" hidden></div>
 <div id="toast" role="status" hidden></div>
+<dialog id="d-bantu" class="papan"><div id="isibantu"></div></dialog>
 <div id="kabar" aria-live="polite"></div>
+<script src="tempo.js"></script>
 <script src="dadu.js"></script>
+<script src="ultimate.js"></script>
+<script src="oyen.js"></script>
 <script src="engine.js"></script>
 <script src="bot.js"></script>
 <script src="bahasa.js"></script>
@@ -153,6 +161,7 @@
 <script src="net.js"></script>
 <script src="qr.js"></script>
 <script src="hidup.js"></script>
+<script src="panggung.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

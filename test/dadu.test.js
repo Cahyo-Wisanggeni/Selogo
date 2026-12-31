@@ -1,4 +1,4 @@
-// Mode Dadu: aturan umum dan tiap kartu dari 30 kartu skill.
+// Mode Dadu: aturan umum dan tiap kartu dari 30 kartu skill. Dua kartu pencuri energi diuji di ultimate.test.js.
 const A = require('assert'), B = require('../engine.js'), D = B.DADU; const DEK = B.SUITS.flatMap(s => B.RANKS.map(r => r + s)), salin = s => JSON.parse(JSON.stringify(s));
 // Meja buatan: tangan ditentukan, giliran pemain 0, kartu k sedang ditawarkan.
 const T4 = [['KS', '9H', '5C', '4D'], ['QH', '8S', '6C', '7D'], ['JC', '10H', '3S', '6D'], ['QD', '9S', '7H', '4C'], ['10C', '8D', '5S', '6H'], ['JS', '9C', '7S', '3H']];
@@ -11,7 +11,7 @@ const jalan = (s, ...as) => { for (const a of as) { const x = B.apply(s, { p: s.
 const pakai = { t: 'pakai' }, kartu = c => ({ t: 'kartu', c }), lawan = to => ({ t: 'lawan', to }), buta = i => ({ t: 'buta', i }), empat = s => { A.ok(s.hands.every(h => h.length === 4), 'tangan harus kembali 4 kartu'); A.equal(s.phase, 'draw'); A.equal(s.actor, 0); return s; }, ef = (s, k) => s.dadu.efek.find(e => e.k === k), buang = s => jalan(s, { t: 'stock' }, { t: 'discard', c: s.hands[s.actor].find(c => !['2', '3'].includes(B.rank(c)) && c !== ef(s, 'gembok')?.c) }), tenang = s => { s.dadu.aktif = s.dadu.aktif.map(a => ({ ...a, j: 99 })); return s; }; // tenang: dadu berikutnya tidak pernah cocok
 
 /* aturan umum */
-A.equal(D.KUNCI.length, 30); A.equal(D.KUNCI.filter(k => D.KARTU[k].kuat).length, 15); A.equal(new Set(D.KUNCI.map(k => D.KARTU[k].nama)).size, 30);
+const BIASA = D.KUNCI.filter(k => !D.ENERGI[k]); A.equal(D.KUNCI.length, 32); A.equal(D.KUNCI.filter(k => D.KARTU[k].kuat).length, 16); A.equal(D.KUNCI.filter(k => !D.ENERGI[k]).length, 30); A.equal(new Set(D.KUNCI.map(k => D.KARTU[k].nama)).size, 32);
 { const s = B.create({ mode: 41, sessions: 1, players: [0, 1].map(i => ({ id: i, name: 'x', seat: i })) }); A.ok(!('dadu' in s), 'mode klasik tidak berubah'); A.ok(!s.ev.some(e => e.k === 'dadu')); A.equal(s.phase === 'draw' || s.phase === 'ace', true); }
 for (const n of [2, 3]) for (let i = 0; i < 200; i++) {
   const p = 2 + i % 5, s = B.create({ mode: 41, sessions: 1, dadu: n, players: Array.from({ length: p }, (_, k) => ({ id: k, name: 'x', seat: k })) }), a = s.dadu.aktif; A.equal(a.length, 4); A.equal(new Set(a.map(x => x.k)).size, 4); const K = a.filter(x => D.KARTU[x.k].kuat).map(x => x.j), R = a.filter(x => !D.KARTU[x.k].kuat).map(x => x.j);
@@ -66,7 +66,7 @@ const uji = {
   duapilih() { let s = jalan(meja('duapilih'), pakai); A.equal(s.hands[0].length, 6); tolak(s, { t: 'abaikan' }); tolak(s, { t: 'stock' }); s = jalan(s, kartu('2C')); tolak(s, kartu('2C')); s = empat(jalan(s, kartu('4D'))); A.deepEqual(s.open.slice(-2), ['2C', '4D']); A.ok(s.hands[0].includes('10D')); },
   lemparulang() { let ada = 0; for (let i = 0; i < 200; i++) { const m = meja('lemparulang'); m.dadu.aktif = [{ k: 'lemparulang', j: 7 }, { k: 'kebal', j: 6 }, { k: 'tangkis', j: 8 }, { k: 'pantul', j: 5 }]; m.rng = [i * 2654435761 >>> 0, i * 40503 + 7, 0x9e3779b9 ^ i, i * 7919 + 1]; const s = jalan(m, pakai), j = s.dadu.mata[0] + s.dadu.mata[1]; A.equal(s.ev.filter(e => e.k === 'dadu').length, 1); if (j === 7) { A.equal(s.phase, 'draw', 'hanya sekali per giliran'); ada++; } else if ([5, 6, 8].includes(j)) A.equal(s.phase, 'dadu'); } A.ok(ada); },
 };
-for (const k of D.KUNCI) { A.ok(uji[k], 'belum diuji: ' + k); uji[k](); }
+for (const k of D.KUNCI.filter(k => !D.ENERGI[k])) { A.ok(uji[k], 'belum diuji: ' + k); uji[k](); }
 
 /* perisai kartu 4 bersama efek dadu */
 { const serang = (efek = [], tangan = ['4C', '9S', '7H', 'QD']) => { const s = meja('kebal', { tangan: [T4[0], tangan, T4[2]], open: ['8H', 'AH'], efek }); Object.assign(s, { drawn: true, phase: 'target', ctx: { k: 'A' } }); return jalan(tenang(s), { t: 'target', to: 1 }); };
@@ -80,7 +80,7 @@ for (const k of D.KUNCI) { A.ok(uji[k], 'belum diuji: ' + k); uji[k](); }
   s = utuh(B.pass(jalan(meja('duapilih'), pakai), true)); empat(s); A.deepEqual(s.hands[0], T4[0], 'dua kartu yang baru diambil dibuang'); s = B.pass(jalan(meja('intipsatu'), pakai, lawan(1)), true); empat(s);
   s = B.pass(tenang(meja('tukarpilih'))); A.equal(s.actor, 1, 'pemain hilang: satu giliran penuh dilewati'); utuh(s); s = B.pass(tenang(jalan(meja('lewati', { n: 2 }), pakai))); A.equal(s.actor, 0); A.equal(s.ev.filter(e => e.k === 'drop').length, 1, 'tidak melewati dua giliran sekaligus'); }
 /* pemain keluar di tengah skill */
-for (const k of D.KUNCI) for (const keluar of [0, 1, 2, 3]) for (const langkah of [0, 1, 2, 3]) {
+for (const k of BIASA) for (const keluar of [0, 1, 2, 3]) for (const langkah of [0, 1, 2, 3]) {
   let s = meja(k, { n: 4, open: ['3D', 'QC', '9D', '8H'], terakhir: 'tukardua', efek: [{ k: 'kebal', p: 3, s: 3 }, { k: 'gembok', p: 2, c: 'JC' }, { k: 'bongkar', p: 1, c: 'QH', s: 0 }], tahu: [{ oleh: 0, p: 1, c: 'QH' }] });
   for (let i = 0; i < langkah && D.FASE.includes(s.phase); i++) { const x = s.ctx, me = s.actor, a = s.phase === 'dadu' ? pakai : s.phase === 'dlihat' ? { t: 'lanjut' } : x.butuh === 'L' ? lawan(D.sasaran(s, me).find(q => !x.lawan.includes(q))) : x.butuh === 'B' ? buta(1) : x.butuh === 'T' ? { t: 'terbuka', c: 'QC' } : kartu(D.pilihan(s, me)[0]); s = jalan(s, a); }
   if (s.phase === 'end') continue; const x = B.quit(s, keluar); utuh(x); A.equal(x.players.length, 3); A.ok(x.dadu.efek.every(e => e.c === undefined || x.hands[e.p].includes(e.c))); if (x.actor >= 0) { const y = B.pass(x); A.ok(y, k + ' macet setelah ada yang keluar'); utuh(y); }

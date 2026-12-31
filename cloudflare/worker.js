@@ -79,7 +79,7 @@ export class Ruang {
     for (const q of was) if (!r.players.includes(q)) for (const w of (out?.usir && this.send(q, { usir: out.usir }), this.ctx.getWebSockets(q.id))) { this.mati.add(w); w.close(1000, 'keluar'); }
     if (!r.players.length) { this.r = null; this.ctx.storage.deleteAlarm(); this.ctx.storage.deleteAll(); return json({}); }
     if (out?.sig) for (const q of r.players) this.send(q, { sig: out.sig });
-    if (!SEPI.includes(op)) this.tell();
+    if (!SEPI.includes(op) || out?.ubah) this.tell();
     const aku = r.players.find(q => q.token === b.token); return json(aku ? { room: view(r, aku, this.on) } : {});
   }
   send(p, o) { const d = JSON.stringify(o); for (const w of this.ctx.getWebSockets(p.id)) if (!this.mati.has(w)) try { w.send(d); } catch { /* sedang menutup */ } }
@@ -91,7 +91,7 @@ export class Ruang {
   alarm() { // giliran bot atau pemain yang hilang, atau ruang yang sudah lama sepi
     const r = this.r; if (!r) return; const ms = otomatis(r, this.on);
     if (ms > 200) return this.ctx.storage.setAlarm(Date.now() + ms); // terbangun terlalu dini
-    if (ms !== null && jalan(r, this.on)) return this.tell();
+    if (ms !== null) { if (jalan(r, this.on)) return this.tell(); const lagi = otomatis(r, this.on); if (lagi !== null) return this.ctx.storage.setAlarm(Date.now() + Math.max(150, lagi)); } // langkahnya batal: jadwalkan yang berikutnya
     if (Date.now() - r.at < IDLE - 1000) return this.ctx.storage.setAlarm(r.at + IDLE);
     for (const w of this.ctx.getWebSockets()) w.close(1000, 'sepi');
     this.r = null; return this.ctx.storage.deleteAll();

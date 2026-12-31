@@ -67,6 +67,14 @@ Warna antarmukanya ada di `:root[data-latar]` (`web/style.css`), warna dunia, ca
 
 **Kartu skill dadu.** Bidang 120 x 164, sinar dan warna dasarnya mengikuti latar lewat variabel CSS. Bingkai emas untuk kartu kuat, krem untuk yang ringan. Satu lambang per kartu dengan outline cokelat tua, tanpa emoji. Resepnya di `web/jurus.js`; efeknya ditulis sekali saja di `dadu.js`.
 
+**Bola Ultimate.** Satu warna per bola di semua latar, supaya langsung dikenali: merah jambu Mata Sang Pencuri, biru Takdir Baru, emas Permintaan Terakhir, ungu Putar Balik Waktu. Yang legendary punya cincin emas dan sinar. Warnanya di `WARNA` (`web/jurus.js`), dipakai bersama oleh bola 3D, ikon, dan spanduk. Bola yang disorot membesar dan maju; keterangannya muncul di bawah, bukan di atas bola lain.
+
+**Energi dan marah.** Meteran energi biru, lalu kuning madu dan berpendar saat penuh karena saat itu ada yang bisa ditekan. Energi lawan cukup angka kecil di atas namanya. Marah Oyen ditunjukkan wajahnya lebih dulu (santai, melirik, sebal, marah, mengamuk, dan tidur), angkanya hanya pendamping.
+
+**Oyen mengamuk.** Urutannya selalu sama: Oyen marah di pojoknya, melompat ke meja, membuat onar dengan satu gerak khas, lalu pulang dan tertidur. Nama kejadian dan akibatnya tertulis di bawah. Lamanya 5 sampai 8 detik, dan tetap lucu: ia kucing kampung yang sama. Kartu yang beterbangan hanya tiruan, hasilnya sudah ditentukan aturan.
+
+**Putar Balik Waktu.** Musik dan fanfare melambat seperti piringan yang ditahan, warna dunia memudar keunguan dan beriak, lalu tarian, konfeti, dan kartunya bergerak mundur. Warnanya kembali saat permainan lanjut. Di mode gerak minim tidak ada yang bergerak mundur, cukup jeda dan tulisannya.
+
 **Avatar.** Delapan tokoh memakai rangka dan gerakan yang sama. Resepnya di `web/tokoh.js`: rambut, kepala, dan badan ditulis sebagai gabungan bola, telur, dan batang yang dilebur halus, lalu dijadikan permukaan. Nama dan warna latarnya di `web/art.js`, jumlahnya di `engine.js` (`LOOKS`). Wajah kecilnya (`wajah-*.webp`) dipotret dari model 3D dengan `alat/wajah.js`, jadi harus dibuat ulang kalau modelnya berubah. Di layar pilih avatar, latarnya polos mengikuti warna tokohnya. Tingkahnya (bersin, mengintip, mengawasi, dan lainnya) ada di `web/hidup.js`; jalur tangannya tidak boleh menembus kartu, kepala, atau meja, jadi periksa dari beberapa arah setelah mengubahnya.
 
 **Anggaran.** Sekitar 60 sampai 150 panggilan gambar dan 70 sampai 200 ribu segitiga per bingkai, termasuk bayangan. Kualitas turun sendiri kalau perangkat kewalahan: resolusi, lalu bayangan, lalu pindah ke meja 2D. Persiapan 3D dan pembentukan avatar dicicil supaya halaman tidak pernah membeku lebih dari sekitar sepertiga detik di HP lambat.

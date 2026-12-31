@@ -3,11 +3,11 @@
 // node test/balance-dadu.js [ulangan per kartu] [kunci,kunci]   `npm run balance:dadu` menjalankan semuanya bersamaan.
 const B = require('../engine.js'), O = require('../bot.js'), D = B.DADU, { fork } = require('child_process');
 const salin = s => JSON.parse(JSON.stringify(s)), acak = n => Math.floor(Math.random() * n);
-const langkah = (s, t) => { const a = O.langkah(B.view(s, s.actor), s.actor, t); return B.apply(s, { ...a, p: s.actor }); };
+const langkah = (s, t) => { if (s.ult) { const e = O.antre(s)[0]; if (e && (e.t === 'klaim' || B.ULTI.PANGGUNG.includes(s.phase))) return O.laksana(s, e, Math.max(s.jam, e.at)); } const a = O.langkah(B.view(s, s.actor), s.actor, t); return B.apply(s, { ...a, p: s.actor }); };
 function mulai(k, mode) { // giliran acak di tengah permainan, saat kartu k memang bisa dipakai
   for (;;) {
     const n = 2 + acak(5); if (n < 3 && D.BERTIGA.includes(k)) continue;
-    let s = B.create({ mode, sessions: 1, dadu: 2, players: Array.from({ length: n }, (_, i) => ({ id: 'p' + i, name: 'P' + i, seat: i })) }); const target = acak(Math.floor(28 / 1)); if (k === 'kocoktangan' || k === 'tiru') { /* keadaannya sama saja */ }
+    let s = B.create({ mode, sessions: 1, dadu: 2, ulti: !!D.ENERGI[k], players: Array.from({ length: n }, (_, i) => ({ id: 'p' + i, name: 'P' + i, seat: i, bot: 2 })) }); const target = acak(Math.floor(28 / 1)); if (k === 'kocoktangan' || k === 'tiru') { /* keadaannya sama saja */ }
     for (let i = 0, g = 0; s.phase !== 'over' && g < 900; g++) { if (s.phase === 'draw' && !s.drawn && s.dadu.sudah && i++ >= target && D.bisa(s, s.actor, k)) return s; s = langkah(s, 2); }
   }
 }

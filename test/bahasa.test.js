@@ -2,7 +2,7 @@
 // node test/bahasa.test.js daftar   mencetak semua kalimatnya
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
 const A = path.join(__dirname, '..'), baca = f => fs.readFileSync(path.join(A, f), 'utf8'), B = require('../engine.js'), BOT = require('../bot.js');
-const app = baca('web/app.js'), hidup = baca('web/hidup.js'), html = baca('web/index.html'), K = new Set(), tambah = (...x) => x.flat().forEach(k => K.add(k));
+const app = baca('web/app.js'), panggung = baca('web/panggung.js'), hidup = baca('web/hidup.js'), html = baca('web/index.html'), K = new Set(), tambah = (...x) => x.flat().forEach(k => K.add(k));
 
 // Membaca satu template dari tanda ` pembukanya, juga kalau di dalam ${} ada template lain. Isian menjadi {0}, {1}, dan seterusnya.
 function template(s, i) {
@@ -12,12 +12,12 @@ function template(s, i) {
 function kurung(s, i) { for (let d = 1; ; i++) { const c = s[i]; if (c === '`') i = template(s, i).i; else if (c === "'" || c === '"') { for (i++; s[i] !== c; i++) if (s[i] === '\\') i++; } else if (c === '{') d++; else if (c === '}' && !--d) return i; } }
 const kutip = s => [...s.matchAll(/'((?:[^'\\\n]|\\.)*)'/g)].map(m => m[1].replace(/\\(.)/g, '$1')), antara = (s, a, b) => { const i = s.indexOf(a); assert(i >= 0, a); return s.slice(i + a.length, s.indexOf(b, i + a.length)); };
 
-for (const m of app.matchAll(/\btr`/g)) tambah(template(app, m.index + 2).t);
-for (const m of app.matchAll(/\b(?:trn?|ramai)\('((?:[^'\\]|\\.)*)'(?! \+)/g)) tambah(m[1]);
+for (const s of [app, panggung]) for (const m of s.matchAll(/\btr`/g)) tambah(template(s, m.index + 2).t);
+for (const s of [app, panggung]) for (const m of s.matchAll(/\b(?:trn?|ramai)\('((?:[^'\\]|\\.)*)'(?! \+)/g)) tambah(m[1]);
 tambah('Buang {0} kartu', 'Pilih {0} kartumu', kutip(antara(app, 'const LOGO = {', '}')).map(x => '{0} ' + x), kutip(antara(app, 'const JURUS = {', '}')).filter(x => / /.test(x)));
 tambah(kutip(antara(app, 'const KENA = {', '};')), kutip(antara(app, 'const KENAKU = {', '};')), kutip(antara(app, ", KATA = [", ']')));
 tambah([...antara(app, 'const RAUT = [', ']]').matchAll(/\['([^']+)'/g)].map(m => m[1]), kutip(antara(app, "LANGKA = [", ']')).filter(Boolean), kutip(antara(app, 'const tip = () =>', "[G.phase] || '')")).filter(x => / /.test(x)), 'landscape', 'portrait');
-tambah(Object.values(B.DADU.KARTU).flatMap(x => [x.nama, x.teks]), BOT.TINGKAT);
+tambah(Object.values(B.DADU.KARTU).flatMap(x => [x.nama, x.teks]), BOT.TINGKAT, Object.values(B.ULTI.BANK).flatMap(x => [x.nama, x.teks]), Object.values(B.OYEN.NAMA), Object.values(B.OYEN.TEKS), 'waru', 'hati', 'keriting', 'wajik');
 { const w = {}; w.self = w; w.document = { createElement: () => ({ style: {} }) }; vm.runInNewContext(baca('web/art.js'), w); const a = w.BK.art; tambah([...a.LATAR], [...a.KARTU], a.BARANG.filter((_, i) => i !== 4).map(x => 'Lempar ' + x[0]), a.JAHIL.filter(x => x[1]).map(x => x[0])); }
 const obrolan = [...kutip(antara(hidup, 'const SIFAT = [', '  ];')), ...kutip(antara(hidup, 'const UMUM = {', '  };'))]; tambah(obrolan);
 for (const f of ['ruang.js', 'server.js', 'cloudflare/worker.js', 'web/net.js']) tambah(kutip(baca(f)).filter(x => /^[A-Z][a-z]+ .*\.$/.test(x) && !/maksimal/.test(x)));

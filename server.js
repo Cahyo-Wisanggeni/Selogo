@@ -10,9 +10,11 @@ const rooms = new Map(), wires = new WeakMap(), timers = new WeakMap(); // wires
 const on = p => !!p.bot || (wires.get(p)?.size || 0) > 0;
 const send = (p, o) => { const d = `data: ${JSON.stringify(o)}\n\n`; for (const s of wires.get(p) || []) s.write(d); };
 function tell(r) { // kabari semua orang di ruang
-  r.at = Date.now(); r.rev++; const ms = otomatis(r, on), g = r.game; for (const p of r.players) send(p, view(r, p, on));
-  clearTimeout(timers.get(r)); if (ms === null) return; // giliran bot, atau pemain yang hilang
-  timers.set(r, setTimeout(() => { if (r.game === g && otomatis(r, on) !== null && jalan(r, on)) tell(r); }, ms));
+  r.at = Date.now(); r.rev++; const ms = otomatis(r, on); for (const p of r.players) send(p, view(r, p, on)); jadwal(r, ms);
+}
+function jadwal(r, ms) { // giliran bot, tenggat, atau pemain yang hilang. Kalau terbangun terlalu dini atau langkahnya batal, dijadwalkan lagi
+  clearTimeout(timers.get(r)); if (ms === null) return; const g = r.game;
+  timers.set(r, setTimeout(() => { if (r.game !== g) return; const n = otomatis(r, on); if (n === null) return; if (n <= 200 && jalan(r, on)) tell(r); else jadwal(r, otomatis(r, on)); }, ms));
 }
 function find(code, token) {
   const r = rooms.get(String(code || '').toUpperCase()); if (!r) throw new Oops('Ruang tidak ditemukan. Cek lagi kodenya.');
@@ -28,7 +30,7 @@ function run(op, b) {
   for (const q of was) if (!r.players.includes(q)) { if (out?.usir) send(q, { usir: out.usir }); for (const s of wires.get(q) || []) s.end(); }
   if (!r.players.length) rooms.delete(r.code);
   if (out?.sig) for (const q of r.players) send(q, { sig: out.sig });
-  if (!SEPI.includes(op)) tell(r);
+  if (!SEPI.includes(op) || out?.ubah) tell(r);
   return r;
 }
 const lan = () => { const a = Object.values(os.networkInterfaces()).flat().find(x => x.family === 'IPv4' && !x.internal); return a ? `http://${a.address}:${server.address().port}` : ''; };
